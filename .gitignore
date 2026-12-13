@@ -95,3 +95,8 @@ Thumbs.db
 # Misc
 # =========================
 *.local
+
+# =========================
+# Local AI assistant / editor settings
+# =========================
+.claude/
