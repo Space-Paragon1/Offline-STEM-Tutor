@@ -307,3 +307,31 @@ code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   font-size: 12px;
 }
+
+/* --- Backend status + answer provenance --------------------------------- */
+.statusDot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+  background: #9aa0ad;
+}
+.statusDot.good { background: #1f9d55; }
+.statusDot.warn { background: #d69e2e; }
+.statusDot.bad { background: #e53e3e; }
+
+.routeBadge {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: #4a5568;
+  background: #edf0f7;
+}
+.routeBadge.tool {
+  color: #22543d;
+  background: #e6f6ec;
+}

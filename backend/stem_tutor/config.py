@@ -1,0 +1,76 @@
+"""Typed application settings, read from environment variables.
+
+Every setting can be overridden with an environment variable prefixed with
+``STEM_TUTOR_`` (for example ``STEM_TUTOR_LLM_PROVIDER=fake``) or from a ``.env``
+file in the working directory.
+"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# backend/ — the directory that holds models/ and data/ in a source checkout.
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="STEM_TUTOR_",
+        env_file=".env",
+        extra="ignore",
+    )
+
+    # --- Server -------------------------------------------------------------
+    host: str = "127.0.0.1"
+    port: int = 8123
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    cors_origins: list[str] = Field(
+        default_factory=lambda: [
+            "http://localhost:1420",
+            "http://127.0.0.1:1420",
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+            "tauri://localhost",
+        ]
+    )
+
+    # --- LLM ----------------------------------------------------------------
+    llm_provider: Literal["llama_cpp", "fake"] = "llama_cpp"
+    model_path: Path = BACKEND_DIR / "models" / "model.gguf"
+    n_ctx: int = Field(2048, ge=256)
+    n_threads: int | None = Field(None, ge=1, description="Defaults to half the CPU cores.")
+    n_batch: int = Field(64, ge=1)
+    max_tokens: int = Field(350, ge=1)
+    temperature: float = Field(0.2, ge=0.0, le=2.0)
+    top_p: float = Field(0.9, gt=0.0, le=1.0)
+
+    # --- Retrieval ----------------------------------------------------------
+    data_dir: Path = BACKEND_DIR / "data"
+    embedding_model: str = "all-MiniLM-L6-v2"
+    enable_vector_search: bool = True
+    retrieval_top_k: int = Field(3, ge=1, le=20)
+    retrieval_candidates: int = Field(8, ge=1, le=100)
+    chunk_size: int = Field(900, ge=100)
+    chunk_overlap: int = Field(150, ge=0)
+    max_context_chars: int = Field(800, ge=100)
+
+    # --- Conversation -------------------------------------------------------
+    history_turns: int = Field(6, ge=0, description="Messages of history kept in the prompt.")
+
+    @property
+    def docs_dir(self) -> Path:
+        return self.data_dir / "docs"
+
+    @property
+    def index_dir(self) -> Path:
+        return self.data_dir / "index"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
