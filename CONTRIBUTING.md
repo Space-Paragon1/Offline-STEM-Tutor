@@ -5,7 +5,7 @@ you from clone to a passing pull request.
 
 ## Setup
 
-You need Python 3.10+ and Node.js 18+.
+You need Python 3.10+ and Node.js 22+.
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate

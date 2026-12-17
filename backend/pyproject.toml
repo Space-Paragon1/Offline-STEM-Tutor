@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stem-tutor"
-version = "0.2.0"
+version = "0.3.0"
 description = "Offline-first AI tutor for Computer Science and Chemistry: local LLM, hybrid RAG, and deterministic tools."
 requires-python = ">=3.10"
 authors = [{ name = "Alex Umeasalugo" }]
@@ -23,6 +23,7 @@ dependencies = [
     "rank-bm25>=0.2.2",
     "pypdf>=4.0",
     "numpy>=1.26",
+    "python-multipart>=0.0.9",  # document uploads
 ]
 
 [project.optional-dependencies]

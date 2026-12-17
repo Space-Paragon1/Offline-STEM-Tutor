@@ -1,15 +1,15 @@
 // Typed client for the backend's /v1 API.
 
+import { SSEParser } from "./lib/sse";
+
 export const API_BASE_URL: string =
   import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8123";
 
 export type Subject = "cs" | "chem";
 export type Mode = "explain" | "socratic" | "hints" | "quiz";
+export type Role = "user" | "assistant";
 
-export type HistoryItem = {
-  role: "user" | "assistant";
-  content: string;
-};
+export type HistoryItem = { role: Role; content: string };
 
 export type Citation = {
   source: string;
@@ -19,58 +19,161 @@ export type Citation = {
   score: number;
 };
 
-export type AskResponse = {
-  answer: string;
-  /** What produced the answer: "tool:<name>", "llm", or "error". */
-  route: string;
-  citations: Citation[];
-  latency_ms: number;
+export type AskRequest = {
+  question: string;
+  subject: Subject;
+  mode: Mode;
+  history?: HistoryItem[];
+  conversation_id?: string | null;
 };
 
 export type HealthResponse = {
   ok: boolean;
   version: string;
-  llm: { provider: string; ready: boolean; error: string | null; model_path: string | null };
-  index: { chunks: number; vectors: boolean; docs_dir: string };
+  llm: { provider: string; ready: boolean; error: string | null; model: string | null };
+  index: { chunks: number; documents: number; vectors: boolean; docs_dir: string };
   tools: number;
 };
 
+export type Conversation = {
+  id: string;
+  title: string;
+  subject: Subject;
+  mode: Mode;
+  created_at: string;
+  updated_at: string;
+  message_count: number;
+};
+
+export type StoredMessage = {
+  id: number;
+  role: Role;
+  content: string;
+  created_at: string;
+  route: string | null;
+  latency_ms: number | null;
+  citations: Citation[];
+};
+
+export type ConversationDetail = Conversation & { messages: StoredMessage[] };
+
+export type DocumentInfo = {
+  name: string;
+  kind: string;
+  size_bytes: number;
+  modified_at: string;
+  chunks: number;
+};
+
+export type DocumentsChanged = { documents: DocumentInfo[]; chunks: number };
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+async function errorFrom(res: Response): Promise<ApiError> {
+  let detail: unknown = null;
+  try {
+    detail = ((await res.json()) as { detail?: unknown }).detail;
+  } catch {
+    // non-JSON error body
+  }
+  const message =
+    typeof detail === "string"
+      ? detail
+      : Array.isArray(detail)
+        ? detail.map((d: { msg?: string }) => d.msg).join("; ")
+        : `Backend error (${res.status})`;
+  return new ApiError(message, res.status);
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, init);
-
-  let data: unknown = null;
-  try {
-    data = await res.json();
-  } catch {
-    // non-JSON body; handled below
-  }
-
-  if (!res.ok) {
-    const detail = (data as { detail?: unknown } | null)?.detail;
-    const msg =
-      typeof detail === "string"
-        ? detail
-        : Array.isArray(detail)
-          ? detail.map((d: { msg?: string }) => d.msg).join("; ")
-          : `Backend error (${res.status})`;
-    throw new Error(msg);
-  }
-  return data as T;
+  if (!res.ok) throw await errorFrom(res);
+  if (res.status === 204) return undefined as T;
+  return (await res.json()) as T;
 }
 
-export function askTutor(
-  question: string,
-  subject: Subject,
-  mode: Mode,
-  history: HistoryItem[] = []
-): Promise<AskResponse> {
-  return request<AskResponse>("/v1/ask", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ question, subject, mode, history }),
-  });
+const json = (method: string, body: unknown): RequestInit => ({
+  method,
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+});
+
+// --- System -------------------------------------------------------------------
+export const getHealth = () => request<HealthResponse>("/v1/health");
+
+// --- Conversations ------------------------------------------------------------
+export const listConversations = () => request<Conversation[]>("/v1/conversations");
+export const getConversation = (id: string) =>
+  request<ConversationDetail>(`/v1/conversations/${encodeURIComponent(id)}`);
+export const createConversation = (subject: Subject, mode: Mode) =>
+  request<Conversation>("/v1/conversations", json("POST", { subject, mode }));
+export const renameConversation = (id: string, title: string) =>
+  request<Conversation>(`/v1/conversations/${encodeURIComponent(id)}`, json("PATCH", { title }));
+export const deleteConversation = (id: string) =>
+  request<void>(`/v1/conversations/${encodeURIComponent(id)}`, { method: "DELETE" });
+export const conversationExportUrl = (id: string) =>
+  `${API_BASE_URL}/v1/conversations/${encodeURIComponent(id)}/export`;
+
+// --- Documents ----------------------------------------------------------------
+export const listDocuments = () => request<DocumentInfo[]>("/v1/documents");
+export const deleteDocument = (name: string) =>
+  request<DocumentsChanged>(`/v1/documents/${encodeURIComponent(name)}`, { method: "DELETE" });
+export function uploadDocuments(files: File[]): Promise<DocumentsChanged> {
+  const form = new FormData();
+  for (const f of files) form.append("files", f);
+  return request<DocumentsChanged>("/v1/documents", { method: "POST", body: form });
+}
+export function documentUrl(name: string, page?: number): string {
+  const url = `${API_BASE_URL}/v1/documents/${encodeURIComponent(name)}/file`;
+  return page && page > 0 ? `${url}#page=${page}` : url;
 }
 
-export function getHealth(): Promise<HealthResponse> {
-  return request<HealthResponse>("/v1/health");
+// --- Asking -------------------------------------------------------------------
+export type StreamHandlers = {
+  onStart?: (e: { route: string; citations: Citation[]; conversation_id: string | null }) => void;
+  onToken?: (text: string) => void;
+  onError?: (message: string) => void;
+  onDone?: (e: {
+    answer: string;
+    route: string;
+    latency_ms: number;
+    conversation_id: string | null;
+  }) => void;
+};
+
+/**
+ * Ask a question and receive the answer token by token.
+ * Abort `signal` to stop generation; the promise then rejects with an AbortError.
+ */
+export async function streamAsk(
+  req: AskRequest,
+  handlers: StreamHandlers,
+  signal?: AbortSignal
+): Promise<void> {
+  const res = await fetch(`${API_BASE_URL}/v1/ask/stream`, { ...json("POST", req), signal });
+  if (!res.ok) throw await errorFrom(res);
+  if (!res.body) throw new ApiError("Streaming is not supported by this browser", 0);
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  const parser = new SSEParser();
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    for (const msg of parser.push(decoder.decode(value, { stream: true }))) {
+      const data = JSON.parse(msg.data);
+      if (msg.event === "start") handlers.onStart?.(data);
+      else if (msg.event === "token") handlers.onToken?.(data.text);
+      else if (msg.event === "error") handlers.onError?.(data.message);
+      else if (msg.event === "done") handlers.onDone?.(data);
+    }
+  }
 }

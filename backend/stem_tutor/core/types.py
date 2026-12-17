@@ -51,3 +51,35 @@ class TutorAnswer:
     route: str
     citations: list[Citation] = field(default_factory=list)
     latency_ms: float = 0.0
+
+
+# ---------------------------------------------------------------------------
+# Streaming events, emitted by Tutor.stream() in this order:
+#   StartEvent → TokenEvent* → [ErrorEvent] → DoneEvent
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class StartEvent:
+    route: str
+    citations: list[Citation]
+
+
+@dataclass(frozen=True)
+class TokenEvent:
+    text: str
+
+
+@dataclass(frozen=True)
+class ErrorEvent:
+    message: str
+
+
+@dataclass(frozen=True)
+class DoneEvent:
+    answer: str
+    route: str
+    latency_ms: float
+
+
+TutorEvent = StartEvent | TokenEvent | ErrorEvent | DoneEvent

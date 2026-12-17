@@ -8,6 +8,26 @@ const host = process.env.TAURI_DEV_HOST;
 export default defineConfig(async () => ({
   plugins: [react()],
 
+  // Split big, rarely-changing libraries into their own cacheable chunks.
+  build: {
+    // KaTeX + its mhchem extension is one ~560 KB chunk. This is a desktop app that
+    // loads from local disk, so that's acceptable; everything else stays well under.
+    chunkSizeWarningLimit: 600,
+    rollupOptions: {
+      output: {
+        manualChunks(id: string) {
+          if (!id.includes("node_modules")) return undefined;
+          if (id.includes("/katex/")) return "katex";
+          if (/\/(highlight\.js|lowlight)\//.test(id)) return "highlight";
+          if (/\/(react-markdown|remark-|rehype-|micromark|mdast-|hast-|unified|unist-)/.test(id))
+            return "markdown";
+          if (/\/(react|react-dom|scheduler)\//.test(id)) return "react";
+          return undefined;
+        },
+      },
+    },
+  },
+
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
   //
   // 1. prevent Vite from obscuring rust errors

@@ -7,14 +7,19 @@
 An AI tutor for **Computer Science** and **Chemistry** that runs entirely on a
 student's laptop. No cloud APIs, no internet, no data leaving the device.
 
-- **Local LLM** (any GGUF model through llama.cpp; tested with Phi-3 Mini 3.8B on an 8 GB CPU-only laptop)
+- **Local LLM** through llama.cpp (any GGUF model) or Ollama; tested with Phi-3 Mini 3.8B on an 8 GB CPU-only laptop
+- **Streams answers token by token** over Server-Sent Events, with a Stop button that frees the model immediately
+- **Saved conversations** in SQLite: search back through past chats, export any of them to Markdown
+- **Your own library**: drag PDFs into the app, and click a citation to open the exact page
+- **Renders the notation STEM needs**: LaTeX math, `\ce{}` chemical equations and highlighted code
 - **Hybrid retrieval** over your own PDFs and notes: BM25 + embeddings, fused with Reciprocal Rank Fusion, with citations
 - **Exact tools before the model**: molar mass, molarity and algorithm complexity are computed, not guessed, and show their working
 - **Plugin system**: add tools as Python packages through entry points
 - **Four teaching modes**: Explain, Socratic, Hints, Quiz
 
-> **Status:** Phase 1 (Foundations) of the [roadmap](docs/ROADMAP.md) is done.
-> Next up: token streaming, an Ollama provider and a model manager.
+> **Status:** Phases 1 (Foundations) and 2 (Real-time experience) of the
+> [roadmap](docs/ROADMAP.md) are done, apart from the model manager. Next up:
+> auto-graded quizzes and a student model.
 
 ## How it works
 
@@ -33,7 +38,7 @@ how long it took. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for details.
 
 ## Quick start
 
-Requires Python 3.10+ and Node.js 18+.
+Requires Python 3.10+ and Node.js 22+.
 
 ```bash
 git clone https://github.com/Space-Paragon1/Offline-STEM-Tutor.git
@@ -56,6 +61,13 @@ make install-full    # adds llama-cpp-python and sentence-transformers
 # Put a GGUF model at backend/models/model.gguf (e.g. Phi-3 Mini Q4_K_M, ~2.2 GB)
 make ingest          # index the documents in backend/data/docs
 make serve
+```
+
+**Or use Ollama** instead of a GGUF file:
+
+```bash
+ollama pull phi3:mini
+STEM_TUTOR_LLM_PROVIDER=ollama make serve
 ```
 
 Pre-built `llama-cpp-python` wheels are listed on its
@@ -85,9 +97,30 @@ stem-tutor ingest    # re-index documents
 
 The backend serves interactive docs at `http://127.0.0.1:8123/docs`.
 
+Stream an answer (this is what the UI uses):
+
+```bash
+curl -N -X POST http://127.0.0.1:8123/v1/ask/stream \
+  -H 'Content-Type: application/json' \
+  -d '{"question": "Why is phenol acidic?", "subject": "chem"}'
+```
+
+```text
+event: start
+data: {"route": "llm", "citations": [{"source": "Phenol.pdf", "page": 12, ...}], "conversation_id": null}
+
+event: token
+data: {"text": "Phenol"}
+...
+event: done
+data: {"answer": "Phenol is weakly acidic because…", "route": "llm", "latency_ms": 5120.4, "conversation_id": null}
+```
+
+Or get the whole answer in one response:
+
 ```http
 POST /v1/ask
-{"question": "Why is phenol acidic?", "subject": "chem", "mode": "explain", "history": []}
+{"question": "Why is phenol acidic?", "subject": "chem", "mode": "explain"}
 ```
 
 ```json
@@ -105,12 +138,22 @@ POST /v1/ask
 | `GET` | `/v1/tools` | Registered tools |
 | `POST` | `/v1/ingest` | Re-index `backend/data/docs` |
 | `POST` | `/v1/ask` | Ask a question |
+| `POST` | `/v1/ask/stream` | Ask a question; stream the answer as SSE |
+| `GET` `POST` | `/v1/conversations` | List or start conversations |
+| `GET` `PATCH` `DELETE` | `/v1/conversations/{id}` | Read, rename or delete one |
+| `GET` | `/v1/conversations/{id}/export` | Download as Markdown |
+| `GET` `POST` | `/v1/documents` | List or upload documents (re-indexes) |
+| `DELETE` | `/v1/documents/{name}` | Remove a document (re-indexes) |
+| `GET` | `/v1/documents/{name}/file` | Open the original file |
+
+Pass `conversation_id` to `/v1/ask` or `/v1/ask/stream` and the backend loads
+that chat's history and saves the new exchange.
 
 ## Configuration
 
 Set `STEM_TUTOR_*` environment variables or copy `.env.example` to `.env`.
 Common ones: `STEM_TUTOR_MODEL_PATH`, `STEM_TUTOR_N_CTX`,
-`STEM_TUTOR_LLM_PROVIDER` (`llama_cpp` or `fake`),
+`STEM_TUTOR_LLM_PROVIDER` (`llama_cpp`, `ollama` or `fake`), `STEM_TUTOR_OLLAMA_MODEL`,
 `STEM_TUTOR_ENABLE_VECTOR_SEARCH`. The full list is in
 [`backend/stem_tutor/config.py`](backend/stem_tutor/config.py).
 
@@ -121,14 +164,15 @@ backend/
 ├── stem_tutor/
 │   ├── api/        FastAPI app, /v1 routes, schemas
 │   ├── core/       Tutor pipeline, prompts, domain types
-│   ├── llm/        Provider interface: llama.cpp, fake
+│   ├── llm/        Provider interface: llama.cpp, Ollama, fake
 │   ├── rag/        Chunking, BM25, embeddings, rank fusion
+│   ├── storage/    SQLite conversations, document library
 │   ├── tools/      Tool registry; chemistry and CS tools
 │   ├── config.py   Settings
 │   └── cli.py      stem-tutor command
 ├── tests/          pytest suite (no model or network needed)
 └── data/docs/      Your PDFs, Markdown and text files
-src/                React UI
+src/                React UI (components/, hooks/, lib/), Vitest tests
 src-tauri/          Desktop shell
 docs/               Roadmap and architecture
 ```
@@ -136,7 +180,7 @@ docs/               Roadmap and architecture
 ## Development
 
 ```bash
-make check     # ruff, mypy --strict, pytest, frontend build: the same as CI
+make check     # ruff, mypy --strict, pytest, ESLint, tsc, Vitest, build: the same as CI
 make test
 make format
 ```
@@ -149,5 +193,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for adding tools and providers.
 |---|---|
 | UI says "Model unavailable" | Check `GET /v1/health`; the `llm.error` field says why |
 | `Failed to create llama_context` | Free up RAM (4+ GB needed for a 3.8B Q4 model) or lower `STEM_TUTOR_N_CTX` |
-| No citations | Put documents in `backend/data/docs` and run `stem-tutor ingest` |
+| No citations | Add documents from the Library panel, or put them in `backend/data/docs` and run `stem-tutor ingest` |
+| "Can't reach Ollama" | Start it with `ollama serve`; check `STEM_TUTOR_OLLAMA_URL` |
 | Upgrading from 0.1 | Re-run `stem-tutor ingest`; the old pickle indexes are no longer read |

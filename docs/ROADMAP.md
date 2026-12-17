@@ -65,13 +65,13 @@ a test suite.*
 
 **Goal:** make it feel as responsive as ChatGPT on a CPU-only laptop.
 
-- [ ] **Token streaming** over Server-Sent Events (`POST /v1/ask/stream`); the UI renders tokens as they arrive and can cancel generation
-- [ ] **Ollama provider** alongside llama.cpp, so users can pick any local model
+- [x] **Token streaming** over Server-Sent Events (`POST /v1/ask/stream`); the UI renders tokens as they arrive and can cancel generation
+- [x] **Ollama provider** alongside llama.cpp, so users can pick any local model
 - [ ] **Model manager**: list, download (with SHA-256 checks) and switch GGUF models from the UI; first-run setup wizard
-- [ ] **Persistent conversations** in SQLite: sidebar of past chats, rename, delete, export to Markdown
-- [ ] **Document library UI**: drag-and-drop PDFs, ingestion progress, per-document enable/disable, click a citation to open the page
-- [ ] UI overhaul: LaTeX math (KaTeX), syntax-highlighted code, chemical formulas with subscripts, dark mode, keyboard shortcuts, accessible (WCAG AA)
-- [ ] Frontend tooling: ESLint, Prettier, Vitest + React Testing Library, Playwright smoke test
+- [x] **Persistent conversations** in SQLite: sidebar of past chats, delete, export to Markdown *(rename is in the API; no UI for it yet)*
+- [x] **Document library UI**: drag-and-drop PDFs, click a citation to open the page *(still to do: ingestion progress, per-document enable/disable)*
+- [x] UI overhaul: LaTeX math (KaTeX), syntax-highlighted code, chemical equations (mhchem), dark mode, keyboard shortcuts *(a full WCAG AA audit is still to do)*
+- [x] Frontend tooling: ESLint, Vitest + React Testing Library, in CI *(still to do: Prettier, Playwright smoke test)*
 
 **Resume line:** *Built token streaming over SSE and a model manager for local
 LLMs, cutting time-to-first-token from ~N s to ~M ms on an 8 GB laptop.*

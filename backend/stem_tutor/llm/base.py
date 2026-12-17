@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Generator
 from dataclasses import dataclass, field
 from typing import Protocol
 
@@ -15,7 +16,7 @@ class GenerationParams:
 
 
 class LLMUnavailableError(RuntimeError):
-    """The model could not be loaded (missing file, not enough RAM, missing package)."""
+    """The model could not be loaded (missing file, not enough RAM, server down…)."""
 
 
 class LLMProvider(Protocol):
@@ -31,10 +32,23 @@ class LLMProvider(Protocol):
         """Why the model failed to load, if it did."""
         ...
 
+    @property
+    def model_name(self) -> str | None:
+        """Human-readable name of the model in use, if known."""
+        ...
+
     def load(self) -> None:
-        """Load the model. Must be safe to call more than once."""
+        """Load the model. Must be safe to call more than once and from several threads."""
         ...
 
     def generate(self, prompt: str, params: GenerationParams) -> str:
-        """Return the completion for ``prompt``. Raises :class:`LLMUnavailableError`."""
+        """Return the full completion for ``prompt``. Raises :class:`LLMUnavailableError`."""
+        ...
+
+    def stream(self, prompt: str, params: GenerationParams) -> Generator[str, None, None]:
+        """Yield the completion piece by piece as it is generated.
+
+        Closing the iterator early must stop generation and release the model.
+        Raises :class:`LLMUnavailableError`.
+        """
         ...

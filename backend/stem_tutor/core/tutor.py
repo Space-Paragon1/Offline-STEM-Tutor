@@ -4,16 +4,37 @@ from __future__ import annotations
 
 import logging
 import time
-from collections.abc import Sequence
+from collections.abc import Generator, Sequence
+from contextlib import closing
+from dataclasses import dataclass
 
 from stem_tutor.config import Settings
 from stem_tutor.core.prompts import STOP_SEQUENCES, ContextBlock, build_prompt
-from stem_tutor.core.types import Citation, Message, Mode, Subject, TutorAnswer
+from stem_tutor.core.types import (
+    Citation,
+    DoneEvent,
+    ErrorEvent,
+    Message,
+    Mode,
+    StartEvent,
+    Subject,
+    TokenEvent,
+    TutorAnswer,
+    TutorEvent,
+)
 from stem_tutor.llm.base import GenerationParams, LLMProvider, LLMUnavailableError
 from stem_tutor.rag.hybrid import HybridRetriever
 from stem_tutor.tools.base import ToolRegistry
 
 log = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class _Generation:
+    """A question that needs the LLM: the prompt to send and the sources behind it."""
+
+    prompt: str
+    citations: list[Citation]
 
 
 class Tutor:
@@ -22,6 +43,9 @@ class Tutor:
     1. **Tools.** If a registered tool matches, it answers deterministically.
     2. **Retrieval.** Otherwise the hybrid retriever finds relevant chunks.
     3. **Generation.** The LLM answers using the chunks and recent history.
+
+    :meth:`stream` yields the answer as it is produced; :meth:`ask` waits for
+    the whole answer. Both go through the same code path.
     """
 
     def __init__(
@@ -36,6 +60,56 @@ class Tutor:
         self.retriever = retriever
         self.tools = tools
 
+    # -- public API ----------------------------------------------------------
+    def stream(
+        self,
+        question: str,
+        subject: Subject = Subject.CS,
+        mode: Mode = Mode.EXPLAIN,
+        history: Sequence[Message] = (),
+    ) -> Generator[TutorEvent, None, None]:
+        """Yield ``StartEvent``, then ``TokenEvent``s, then ``DoneEvent``.
+
+        Closing the iterator early (e.g. the user pressed Stop) stops generation
+        and releases the model.
+        """
+        start = time.perf_counter()
+
+        def elapsed() -> float:
+            return round((time.perf_counter() - start) * 1000, 1)
+
+        plan = self._plan(question.strip(), subject, mode, history)
+
+        if isinstance(plan, TutorAnswer):  # answered without the LLM
+            yield StartEvent(plan.route, plan.citations)
+            yield TokenEvent(plan.answer)
+            done = DoneEvent(plan.answer, plan.route, elapsed())
+            self._log(subject, mode, done)
+            yield done
+            return
+
+        yield StartEvent("llm", plan.citations)
+        parts: list[str] = []
+        route = "llm"
+        try:
+            with closing(self.llm.stream(plan.prompt, self._params())) as pieces:
+                for piece in pieces:
+                    if not parts:
+                        piece = piece.lstrip()  # models often start with a space or newline
+                        if not piece:
+                            continue
+                    parts.append(piece)
+                    yield TokenEvent(piece)
+        except LLMUnavailableError as e:
+            route = "error"
+            message = f"Generation stopped: {e}"
+            parts.append(("\n\n" if parts else "") + message)
+            yield ErrorEvent(message)
+
+        done = DoneEvent("".join(parts).strip(), route, elapsed())
+        self._log(subject, mode, done)
+        yield done
+
     def ask(
         self,
         question: str,
@@ -43,21 +117,19 @@ class Tutor:
         mode: Mode = Mode.EXPLAIN,
         history: Sequence[Message] = (),
     ) -> TutorAnswer:
-        start = time.perf_counter()
-        answer = self._answer(question.strip(), subject, mode, history)
-        answer.latency_ms = round((time.perf_counter() - start) * 1000, 1)
-        log.info(
-            "subject=%s mode=%s route=%s latency_ms=%.1f",
-            subject.value,
-            mode.value,
-            answer.route,
-            answer.latency_ms,
-        )
-        return answer
+        """Answer in one go (the non-streaming form of :meth:`stream`)."""
+        citations: list[Citation] = []
+        for event in self.stream(question, subject, mode, history):
+            if isinstance(event, StartEvent):
+                citations = event.citations
+            elif isinstance(event, DoneEvent):
+                return TutorAnswer(event.answer, event.route, citations, event.latency_ms)
+        raise RuntimeError("Tutor.stream ended without a DoneEvent")  # pragma: no cover
 
-    def _answer(
+    # -- internals -----------------------------------------------------------
+    def _plan(
         self, question: str, subject: Subject, mode: Mode, history: Sequence[Message]
-    ) -> TutorAnswer:
+    ) -> TutorAnswer | _Generation:
         if not question:
             return TutorAnswer("Please type a question.", route="error")
 
@@ -70,10 +142,6 @@ class Tutor:
 
         s = self.settings
         hits = self.retriever.retrieve(question, s.retrieval_top_k, s.retrieval_candidates)
-        context = [
-            ContextBlock(h.chunk.text[: s.max_context_chars], h.chunk.source, h.chunk.page)
-            for h in hits
-        ]
         citations = [
             Citation(
                 source=h.chunk.source,
@@ -85,20 +153,37 @@ class Tutor:
             for h in hits
         ]
 
+        self.llm.load()  # waits if the background loader is still reading the model
+        if not self.llm.is_ready:
+            return TutorAnswer(
+                "The language model isn't available, so I can only use my built-in tools "
+                f"right now.\n\nReason: `{self.llm.error}`\n\nCheck `/v1/health` for details.",
+                route="error",
+                citations=citations,
+            )
+
+        context = [
+            ContextBlock(h.chunk.text[: s.max_context_chars], h.chunk.source, h.chunk.page)
+            for h in hits
+        ]
         prompt = build_prompt(subject, question, mode, context, history, s.history_turns)
-        params = GenerationParams(
+        return _Generation(prompt, citations)
+
+    def _params(self) -> GenerationParams:
+        s = self.settings
+        return GenerationParams(
             max_tokens=s.max_tokens,
             temperature=s.temperature,
             top_p=s.top_p,
             stop=STOP_SEQUENCES,
         )
-        try:
-            text = self.llm.generate(prompt, params)
-        except LLMUnavailableError as e:
-            return TutorAnswer(
-                f"The language model isn't available, so I can only use my built-in tools "
-                f"right now.\n\nReason: `{e}`\n\nCheck `/v1/health` for details.",
-                route="error",
-                citations=citations,
-            )
-        return TutorAnswer(text, route="llm", citations=citations)
+
+    @staticmethod
+    def _log(subject: Subject, mode: Mode, done: DoneEvent) -> None:
+        log.info(
+            "subject=%s mode=%s route=%s latency_ms=%.1f",
+            subject.value,
+            mode.value,
+            done.route,
+            done.latency_ms,
+        )

@@ -1,0 +1,125 @@
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import App from "./App";
+import { HEALTH, jsonResponse, mockFetch, sse, streamResponse } from "./test/mockBackend";
+
+const CONV = {
+  id: "c1",
+  title: "New chat",
+  subject: "chem",
+  mode: "explain",
+  created_at: "2026-12-17T10:00:00Z",
+  updated_at: "2026-12-17T10:00:00Z",
+  message_count: 0,
+};
+
+describe("App", () => {
+  it("creates a conversation and streams the answer into the chat", async () => {
+    const conversations: (typeof CONV)[] = [];
+    const { calls } = mockFetch({
+      "GET /v1/health": () => jsonResponse(HEALTH),
+      "GET /v1/conversations": () => jsonResponse(conversations),
+      "POST /v1/conversations": () => {
+        conversations.push({ ...CONV, title: "Why is phenol acidic?", message_count: 2 });
+        return jsonResponse(CONV, 201);
+      },
+      "POST /v1/ask/stream": () =>
+        streamResponse([
+          sse("start", {
+            route: "llm",
+            citations: [{ source: "Phenol.pdf", page: 12, chunk_id: "k", snippet: "", score: 1 }],
+            conversation_id: "c1",
+          }),
+          sse("token", { text: "Resonance " }),
+          sse("token", { text: "stabilises phenoxide." }),
+          sse("done", {
+            answer: "Resonance stabilises phenoxide.",
+            route: "llm",
+            latency_ms: 1200,
+            conversation_id: "c1",
+          }),
+        ]),
+    });
+
+    const user = userEvent.setup();
+    render(<App />);
+    expect(await screen.findByText("fake ready")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("radio", { name: "Chemistry" }));
+    await user.type(screen.getByLabelText("Your question"), "Why is phenol acidic?{Enter}");
+
+    expect(await screen.findByText("Resonance stabilises phenoxide.")).toBeInTheDocument();
+    expect(screen.getByText("Local model · 1.2 s")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Phenol.pdf, p. 12" })).toBeInTheDocument();
+
+    const ask = calls.find((c) => c.path === "/v1/ask/stream")!;
+    expect(ask.body).toMatchObject({
+      question: "Why is phenol acidic?",
+      subject: "chem",
+      conversation_id: "c1",
+    });
+
+    // The sidebar refreshes and shows the newly titled conversation.
+    const sidebar = screen.getByRole("complementary", { name: "Conversations" });
+    expect(await within(sidebar).findByText("Why is phenol acidic?")).toBeInTheDocument();
+  });
+
+  it("loads a saved conversation from the sidebar", async () => {
+    mockFetch({
+      "GET /v1/health": () => jsonResponse(HEALTH),
+      "GET /v1/conversations": () => jsonResponse([{ ...CONV, title: "Sorting", subject: "cs" }]),
+      "GET /v1/conversations/c1": () =>
+        jsonResponse({
+          ...CONV,
+          title: "Sorting",
+          subject: "cs",
+          mode: "quiz",
+          messages: [
+            { id: 1, role: "user", content: "Quiz me", created_at: "", route: null,
+              latency_ms: null, citations: [] },
+            { id: 2, role: "assistant", content: "1. What is a stable sort?", created_at: "",
+              route: "llm", latency_ms: 900, citations: [] },
+          ],
+        }),
+    });
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole("button", { name: /^Sorting/ }));
+
+    expect(await screen.findByText("What is a stable sort?", { exact: false })).toBeInTheDocument();
+    expect(screen.getByLabelText("Mode")).toHaveValue("quiz");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Sorting");
+  });
+
+  it("shows a clear error when the backend is down", async () => {
+    vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("Failed to fetch"));
+    const user = userEvent.setup();
+    render(<App />);
+    expect(await screen.findByText("Backend offline")).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText("Your question"), "hello{Enter}");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't reach the backend");
+  });
+
+  it("starts from example prompts", async () => {
+    mockFetch({
+      "GET /v1/health": () => jsonResponse(HEALTH),
+      "GET /v1/conversations": () => jsonResponse([]),
+    });
+    render(<App />);
+    expect(await screen.findByText("What are we learning today?")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /time complexity of quicksort/ })).toBeVisible();
+  });
+
+  it("switches theme and remembers it", async () => {
+    mockFetch({ "GET /v1/health": () => jsonResponse(HEALTH) });
+    const user = userEvent.setup();
+    render(<App />);
+    const toggle = screen.getByRole("button", { name: /Switch to (dark|light) mode/ });
+    const before = document.documentElement.dataset.theme;
+    await user.click(toggle);
+    await waitFor(() => expect(document.documentElement.dataset.theme).not.toBe(before));
+    expect(localStorage.getItem("stem-tutor-theme")).toBe(document.documentElement.dataset.theme);
+  });
+});
