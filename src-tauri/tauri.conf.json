@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "ai-stem-tutor",
+  "productName": "Offline STEM Tutor",
   "version": "0.1.0",
   "identifier": "com.stem.ai.tutor",
   "build": {
@@ -12,9 +12,9 @@
   "app": {
     "windows": [
       {
-        "title": "ai-stem-tutor",
-        "width": 800,
-        "height": 600
+        "title": "Offline STEM Tutor",
+        "width": 1100,
+        "height": 760
       }
     ],
     "security": {

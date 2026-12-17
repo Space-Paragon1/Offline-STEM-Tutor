@@ -15,6 +15,9 @@ __pycache__/
 # Python tooling
 .pytest_cache/
 .coverage
+coverage.xml
+*.egg-info/
+build/
 htmlcov/
 .mypy_cache/
 .ruff_cache/
@@ -52,6 +55,8 @@ backend/*.faiss
 backend/*.index
 backend/*.pkl
 backend/*.pickle
+# Built by `stem-tutor ingest`; regenerate instead of committing
+backend/data/index/
 
 # =========================
 # Node / Frontend
@@ -59,6 +64,7 @@ backend/*.pickle
 node_modules/
 dist/
 dist-ssr/
+.vite/
 
 # =========================
 # Tauri / Rust

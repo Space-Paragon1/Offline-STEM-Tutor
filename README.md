@@ -1,220 +1,153 @@
 # Offline STEM Tutor
 
-An offline-first AI tutoring system for **Computer Science** and **Chemistry**, built to run entirely on consumer hardware with no cloud APIs or internet required.
+[![CI](https://github.com/Space-Paragon1/Offline-STEM-Tutor/actions/workflows/ci.yml/badge.svg)](https://github.com/Space-Paragon1/Offline-STEM-Tutor/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+![Typed](https://img.shields.io/badge/mypy-strict-blue)
 
-The backend uses a local LLM (Phi-3 Mini 3.8B via llama.cpp) combined with hybrid RAG retrieval (BM25 + vector search) and deterministic chemistry tools. The frontend is a lightweight React + Tauri desktop app with markdown-rendered responses and conversation history.
+An AI tutor for **Computer Science** and **Chemistry** that runs entirely on a
+student's laptop. No cloud APIs, no internet, no data leaving the device.
 
-## Features
+- **Local LLM** (any GGUF model through llama.cpp; tested with Phi-3 Mini 3.8B on an 8 GB CPU-only laptop)
+- **Hybrid retrieval** over your own PDFs and notes: BM25 + embeddings, fused with Reciprocal Rank Fusion, with citations
+- **Exact tools before the model**: molar mass, molarity and algorithm complexity are computed, not guessed, and show their working
+- **Plugin system**: add tools as Python packages through entry points
+- **Four teaching modes**: Explain, Socratic, Hints, Quiz
 
-### Core Tutor
-- Ask questions in **Computer Science** or **Chemistry**
-- Four pedagogical modes:
-  - **Explain** -- step-by-step explanation with examples
-  - **Socratic** -- guided questions to help discover the answer
-  - **Hints** -- one hint at a time without spoiling
-  - **Quiz** -- 3 practice questions on the topic
-- **Conversation history** -- the tutor remembers the last 3 exchanges for multi-turn dialogue
-- **Markdown rendering** -- responses display formatted text, code blocks, tables, and lists
+> **Status:** Phase 1 (Foundations) of the [roadmap](docs/ROADMAP.md) is done.
+> Next up: token streaming, an Ollama provider and a model manager.
 
-### Chemistry Tools (Deterministic)
-Bypasses the LLM for accuracy and speed:
-- **Molar mass** -- supports formulas like `Ca(OH)2`, `H2SO4`, `NaCl`
-- **Molarity** -- from moles + volume, or from mass + formula + volume
-- Improved formula extraction with scoring (prefers tokens containing digits/parentheses)
+## How it works
 
-### Retrieval-Augmented Generation (RAG)
-- **Hybrid search**: BM25 (keyword) + sentence-transformers (semantic/vector)
-- Chunked PDFs, TXT, and MD documents
-- Context injection into the LLM prompt
-- Citations returned to the frontend with source and page info
-
-### Frontend UI
-- Chat-style interface with subject and mode selectors
-- Markdown-rendered assistant responses (via react-markdown + remark-gfm)
-- Citation rendering under answers
-- "Thinking..." animation during LLM inference
-- Clear / Send / Loading states
-
-## Project Structure
-
-```
-AI-Stem-tutor/
-├── backend/
-│   ├── main.py                  # FastAPI app, routes, LLM loader
-│   ├── requirements.txt         # Python dependencies (pinned)
-│   ├── tools_chem.py            # Molar mass & molarity tools
-│   ├── tools_cs.py              # CS tools (placeholder)
-│   ├── models/
-│   │   └── model.gguf           # Local GGUF model (Phi-3 Mini Q4_K_M)
-│   ├── tutor/
-│   │   ├── prompts.py           # Prompt builder (system prompts, modes, history)
-│   │   ├── llm.py               # LLM utilities
-│   │   ├── ingest.py            # Tutor-level ingestion helpers
-│   │   └── retriever.py         # Tutor-level retrieval helpers
-│   ├── rag/
-│   │   ├── ingest.py            # Document chunking (PDF/TXT/MD)
-│   │   ├── retriever_bm25.py    # BM25 keyword retrieval
-│   │   └── retriever_vec.py     # Vector/semantic retrieval
-│   └── data/
-│       ├── docs/                # Source documents (place PDFs here)
-│       └── index/
-│           ├── chunks.jsonl     # Chunked document index
-│           ├── bm25.pkl         # BM25 index
-│           └── vec.pkl          # Vector index (after /ingest)
-│
-├── src/
-│   ├── App.tsx                  # Main React component
-│   ├── api.ts                   # API client (askTutor, types)
-│   ├── App.css                  # Styles (markdown prose, animations)
-│   └── main.tsx                 # React entry point
-│
-├── src-tauri/                   # Tauri 2 desktop wrapper config
-├── package.json                 # Frontend dependencies
-├── vite.config.ts               # Vite config
-└── README.md
+```mermaid
+flowchart LR
+    Q[Question] --> T{Tool matches?}
+    T -- yes --> A1[Exact answer<br/>with working]
+    T -- no --> R[Hybrid retrieval<br/>BM25 + vectors → RRF]
+    R --> P[Prompt: subject + mode<br/>+ sources + history]
+    P --> L[Local LLM]
+    L --> A2[Answer + citations]
 ```
 
-## Requirements
+Every answer is labelled with where it came from (`tool:molar_mass`, `llm`) and
+how long it took. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for details.
 
-### System
-- Windows / macOS / Linux
-- CPU-only (tested on Intel i5, 8 GB RAM)
-- **4-6 GB free RAM** required to load the model
+## Quick start
 
-### Backend
-- Python 3.10+
-- Key packages: `fastapi`, `uvicorn`, `llama-cpp-python`, `rank-bm25`, `sentence-transformers`
-
-### Frontend
-- Node.js 18+
-- Vite + React 19 + TypeScript
-
-## Getting Started
-
-### 1. Backend Setup
+Requires Python 3.10+ and Node.js 18+.
 
 ```bash
-cd backend
-
-# Install dependencies (use the project venv)
-.venv/Scripts/python.exe -m pip install -r requirements.txt   # Windows
-# source .venv/bin/activate && pip install -r requirements.txt # macOS/Linux
+git clone https://github.com/Space-Paragon1/Offline-STEM-Tutor.git
+cd Offline-STEM-Tutor
+python3 -m venv .venv && source .venv/bin/activate    # Windows: .venv\Scripts\activate
 ```
 
-Place a GGUF model file at `backend/models/model.gguf`. The project uses **Phi-3 Mini 3.8B Q4_K_M** (~2.2 GB).
-
-Start the backend:
+**Try it without a model** (tools work; the LLM is replaced by a stub):
 
 ```bash
-.venv/Scripts/python.exe -m uvicorn main:app --host 127.0.0.1 --port 8123 --reload
+make install
+make serve-fake      # backend on http://127.0.0.1:8123
+make frontend        # in a second terminal: UI on http://localhost:1420
 ```
 
-Verify it's running:
-
-```
-GET http://127.0.0.1:8123/health
-```
-
-The health endpoint reports model status, loaded chunks, and index state.
-
-### 2. Add Documents (RAG)
-
-Place PDF, TXT, or MD files into `backend/data/docs/`, then build the index:
-
-```
-POST http://127.0.0.1:8123/ingest
-```
-
-This chunks the documents and builds both BM25 and vector indexes.
-
-### 3. Frontend Setup
-
-From the project root:
+**Full setup with a real model:**
 
 ```bash
-npm install
-npm run dev
+make install-full    # adds llama-cpp-python and sentence-transformers
+# Put a GGUF model at backend/models/model.gguf (e.g. Phi-3 Mini Q4_K_M, ~2.2 GB)
+make ingest          # index the documents in backend/data/docs
+make serve
 ```
 
-Open: **http://localhost:5173**
+Pre-built `llama-cpp-python` wheels are listed on its
+[releases page](https://github.com/abetlen/llama-cpp-python/releases) if a build
+from source fails. Run the desktop app with `npm run tauri dev` (needs Rust).
 
-## Example Queries
+### Command line
 
-### Chemistry
-- "What is the molar mass of Ca(OH)2?"
-- "What is the molarity of 0.5 mol in 250 mL?"
-- "What is the molarity of 10 g NaCl in 500 mL?"
+```bash
+stem-tutor ask -s chem "What is the molar mass of CuSO4·5H2O?"
+stem-tutor ask -s cs -m socratic "Why does merge sort need extra memory?"
+stem-tutor tools     # list built-in and plugin tools
+stem-tutor ingest    # re-index documents
+```
 
-### Computer Science
-- "Explain recursion in Python"
-- "Give me hints for binary search"
-- "Quiz me on linked lists"
+## Examples
 
-## API Endpoints
+| Question | Answered by |
+|---|---|
+| What is the molar mass of Ca(OH)2? | `molar_mass` tool, with per-element table |
+| Molarity of 10 g NaCl in 500 mL? | `molarity` tool, step by step |
+| Time complexity of quicksort? | `complexity` tool |
+| Why is phenol acidic? | LLM + citations from your PDFs |
+| Quiz me on linked lists | LLM in Quiz mode |
 
-| Method | Path      | Description                          |
-|--------|-----------|--------------------------------------|
-| GET    | `/health` | System status, model info, index state |
-| POST   | `/ingest` | Chunk documents and build RAG indexes |
-| POST   | `/ask`    | Ask a question (returns answer + citations) |
+## API
 
-### POST /ask
+The backend serves interactive docs at `http://127.0.0.1:8123/docs`.
+
+```http
+POST /v1/ask
+{"question": "Why is phenol acidic?", "subject": "chem", "mode": "explain", "history": []}
+```
 
 ```json
 {
-  "question": "What are tuples?",
-  "subject": "cs",
-  "mode": "explain",
-  "history": [
-    { "role": "user", "content": "What is a list?" },
-    { "role": "assistant", "content": "A list is a mutable ordered collection..." }
-  ]
+  "answer": "Phenol is weakly acidic because…",
+  "route": "llm",
+  "citations": [{"source": "Phenol.pdf", "page": 7, "chunk_id": "Phenol.pdf::p7::c0", "snippet": "…", "score": 0.0328}],
+  "latency_ms": 5120.4
 }
 ```
 
-Response:
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/v1/health` | Model status, index size, version |
+| `GET` | `/v1/tools` | Registered tools |
+| `POST` | `/v1/ingest` | Re-index `backend/data/docs` |
+| `POST` | `/v1/ask` | Ask a question |
 
-```json
-{
-  "answer": "A tuple is an immutable ordered collection...",
-  "citations": [
-    { "source": "python-basics.pdf", "page": 12, "chunk_id": "c3", "snippet": "..." }
-  ]
-}
+## Configuration
+
+Set `STEM_TUTOR_*` environment variables or copy `.env.example` to `.env`.
+Common ones: `STEM_TUTOR_MODEL_PATH`, `STEM_TUTOR_N_CTX`,
+`STEM_TUTOR_LLM_PROVIDER` (`llama_cpp` or `fake`),
+`STEM_TUTOR_ENABLE_VECTOR_SEARCH`. The full list is in
+[`backend/stem_tutor/config.py`](backend/stem_tutor/config.py).
+
+## Project layout
+
+```
+backend/
+├── stem_tutor/
+│   ├── api/        FastAPI app, /v1 routes, schemas
+│   ├── core/       Tutor pipeline, prompts, domain types
+│   ├── llm/        Provider interface: llama.cpp, fake
+│   ├── rag/        Chunking, BM25, embeddings, rank fusion
+│   ├── tools/      Tool registry; chemistry and CS tools
+│   ├── config.py   Settings
+│   └── cli.py      stem-tutor command
+├── tests/          pytest suite (no model or network needed)
+└── data/docs/      Your PDFs, Markdown and text files
+src/                React UI
+src-tauri/          Desktop shell
+docs/               Roadmap and architecture
 ```
 
-## Design Philosophy
+## Development
 
-- **Offline-first** -- works without internet or cloud APIs
-- **Tools over LLM** when deterministic accuracy matters (chemistry calculations)
-- **Hybrid RAG** for grounded, cited answers
-- **Conversation history** for coherent multi-turn tutoring
-- **Small context windows** for stability on low-RAM systems
-- **Explicit stop conditions** to prevent runaway generation
+```bash
+make check     # ruff, mypy --strict, pytest, frontend build: the same as CI
+make test
+make format
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for adding tools and providers.
 
 ## Troubleshooting
 
 | Problem | Fix |
-|---------|-----|
-| `Failed to create llama_context` | Close apps to free RAM (need 4+ GB free) |
-| `LLM not loaded` | Check `/health` -- model file may be missing or RAM insufficient |
-| `Failed to fetch` in frontend | Backend not running or still reloading after file change |
-| Truncated responses | Increase `max_tokens` in `main.py` (currently 350) |
-
-## Roadmap
-
-### Completed
-- Phase 1 -- Backend + frontend
-- Phase 2 -- Tutor modes (explain, socratic, hints, quiz)
-- Phase 3 -- Chemistry tools (molar mass, molarity)
-- Phase 4A -- BM25 RAG + citations
-- Phase 4B -- Vector/semantic search (sentence-transformers)
-- Conversation history support
-- Markdown rendering in frontend
-- Lifespan context manager (replaced deprecated startup events)
-
-### Next
-- Phase 5 -- Saved chats and offline memory
-- Phase 6 -- Exam mode (timed quizzes)
-- Physics subject support
-- Export chat as PDF
+|---|---|
+| UI says "Model unavailable" | Check `GET /v1/health`; the `llm.error` field says why |
+| `Failed to create llama_context` | Free up RAM (4+ GB needed for a 3.8B Q4 model) or lower `STEM_TUTOR_N_CTX` |
+| No citations | Put documents in `backend/data/docs` and run `stem-tutor ingest` |
+| Upgrading from 0.1 | Re-run `stem-tutor ingest`; the old pickle indexes are no longer read |

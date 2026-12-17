@@ -1,0 +1,43 @@
+.DEFAULT_GOAL := help
+PY ?= python3
+
+.PHONY: help install install-full serve serve-fake ingest test lint format typecheck check frontend
+
+help: ## Show this help
+	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
+
+install: ## Install backend (dev tools, no model runtime) and frontend deps
+	cd backend && $(PY) -m pip install -e ".[dev]"
+	npm ci
+
+install-full: ## Install backend with llama.cpp and vector search
+	cd backend && $(PY) -m pip install -e ".[all,dev]"
+	npm ci
+
+serve: ## Run the backend API on :8123
+	cd backend && stem-tutor serve --reload
+
+serve-fake: ## Run the backend with the fake model (no GGUF needed)
+	cd backend && STEM_TUTOR_LLM_PROVIDER=fake stem-tutor serve --reload
+
+ingest: ## Index documents in backend/data/docs
+	cd backend && stem-tutor ingest
+
+frontend: ## Run the web UI on :1420
+	npm run dev
+
+test: ## Run backend tests with coverage
+	cd backend && pytest --cov
+
+lint: ## Lint backend
+	cd backend && ruff check . && ruff format --check .
+
+format: ## Auto-format backend
+	cd backend && ruff check --fix . && ruff format .
+
+typecheck: ## Type-check backend and frontend
+	cd backend && mypy
+	npx tsc --noEmit
+
+check: lint typecheck test ## Everything CI runs
+	npm run build
