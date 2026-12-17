@@ -9,7 +9,11 @@ from stem_tutor.llm.fake import FakeProvider
 
 def create_provider(settings: Settings) -> LLMProvider:
     if settings.llm_provider == "fake":
-        return FakeProvider()
+        return FakeProvider(token_delay=settings.fake_token_delay)
+    if settings.llm_provider == "ollama":
+        from stem_tutor.llm.ollama import OllamaProvider
+
+        return OllamaProvider(settings.ollama_url, settings.ollama_model)
     from stem_tutor.llm.llama_cpp import LlamaCppProvider
 
     return LlamaCppProvider(

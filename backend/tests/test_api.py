@@ -16,8 +16,9 @@ from stem_tutor.tools.base import default_registry
 def test_health(client: TestClient) -> None:
     body = client.get("/v1/health").json()
     assert body["ok"] is True
-    assert body["llm"] == {"provider": "fake", "ready": True, "error": None, "model_path": None}
+    assert body["llm"] == {"provider": "fake", "ready": True, "error": None, "model": "fake"}
     assert body["index"]["chunks"] > 0
+    assert body["index"]["documents"] == 3
     assert body["index"]["vectors"] is True
     assert body["tools"] == 3
 

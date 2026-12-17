@@ -1,295 +1,309 @@
-import { useEffect, useMemo, useState } from "react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import { useCallback, useEffect, useRef, useState } from "react";
 import "./App.css";
 import {
-  API_BASE_URL,
-  askTutor,
-  getHealth,
-  Citation,
-  HealthResponse,
-  HistoryItem,
+  ApiError,
+  Conversation,
+  createConversation,
+  deleteConversation,
+  getConversation,
+  listConversations,
   Mode,
+  streamAsk,
   Subject,
 } from "./api";
+import { Composer } from "./components/Composer";
+import { LibraryPanel } from "./components/LibraryPanel";
+import { MessageBubble } from "./components/MessageBubble";
+import { Sidebar } from "./components/Sidebar";
+import { statusText, useHealth } from "./hooks/useHealth";
+import { useTheme } from "./hooks/useTheme";
+import { ChatMessage, fromStored, newKey } from "./types";
 
-type ChatMessage = {
-  role: "user" | "assistant";
-  content: string;
-  subject?: Subject;
-  citations?: Citation[];
-  route?: string;
-  latencyMs?: number;
+const EXAMPLES: Record<Subject, string[]> = {
+  cs: [
+    "Explain recursion with a small Python example",
+    "What is the time complexity of quicksort?",
+    "Quiz me on linked lists",
+  ],
+  chem: [
+    "What is the molar mass of CuSO4·5H2O?",
+    "What is the molarity of 10 g NaCl in 500 mL?",
+    "Why is phenol more acidic than ethanol?",
+  ],
 };
 
-function formatLatency(ms: number): string {
-  return ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`;
-}
-
-function routeLabel(route: string): string {
-  if (route.startsWith("tool:")) return `Exact tool · ${route.slice(5)}`;
-  if (route === "llm") return "Local model";
-  return "Notice";
-}
-
-function statusText(health: HealthResponse | null, offline: boolean): string {
-  if (offline) return "Backend offline";
-  if (!health) return "Connecting…";
-  if (health.llm.ready) return `Model ready · ${health.index.chunks} chunks indexed`;
-  if (health.llm.error) return "Model unavailable · tools still work";
-  return "Loading model…";
-}
+const MODES: { value: Mode; label: string }[] = [
+  { value: "explain", label: "Explain" },
+  { value: "socratic", label: "Socratic" },
+  { value: "hints", label: "Hints" },
+  { value: "quiz", label: "Quiz" },
+];
 
 export default function App() {
+  const { theme, toggle: toggleTheme } = useTheme();
+  const { health, offline, refresh: refreshHealth } = useHealth();
+
   const [subject, setSubject] = useState<Subject>("cs");
   const [mode, setMode] = useState<Mode>("explain");
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [question, setQuestion] = useState("");
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      role: "assistant",
-      content:
-        "Hi! I'm your offline STEM tutor. Pick Chemistry or CS and ask a question.",
-    },
-  ]);
+  const [streaming, setStreaming] = useState(false);
+  const [error, setError] = useState("");
+  const [libraryOpen, setLibraryOpen] = useState(false);
 
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string>("");
-  const [health, setHealth] = useState<HealthResponse | null>(null);
-  const [offline, setOffline] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
+  const composerRef = useRef<HTMLTextAreaElement>(null);
+  const endRef = useRef<HTMLDivElement>(null);
 
-  // Poll /health until the model has finished loading (or failed to).
-  useEffect(() => {
-    let timer: number | undefined;
-    let cancelled = false;
-    const poll = async () => {
-      try {
-        const h = await getHealth();
-        if (cancelled) return;
-        setHealth(h);
-        setOffline(false);
-        if (!h.llm.ready && !h.llm.error) timer = window.setTimeout(poll, 3000);
-      } catch {
-        if (cancelled) return;
-        setOffline(true);
-        timer = window.setTimeout(poll, 5000);
-      }
-    };
-    void poll();
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
+  const loadConversations = useCallback(async () => {
+    try {
+      setConversations(await listConversations());
+    } catch {
+      // backend offline: the status indicator already says so
+    }
   }, []);
 
-  const canSend = useMemo(
-    () => question.trim().length > 0 && !isLoading,
-    [question, isLoading]
-  );
+  // Load saved chats once the backend answers (and again if it restarts).
+  const backendVersion = health?.version;
+  useEffect(() => {
+    if (!backendVersion) return;
+    let cancelled = false;
+    listConversations()
+      .then((list) => !cancelled && setConversations(list))
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [backendVersion]);
 
-  async function onSend() {
-    if (!canSend) return;
+  useEffect(() => {
+    endRef.current?.scrollIntoView?.({ block: "end" });
+  }, [messages]);
 
-    const q = question.trim();
+  const newChat = useCallback(() => {
+    if (abortRef.current) return;
+    setActiveId(null);
+    setMessages([]);
+    setError("");
+    composerRef.current?.focus();
+  }, []);
+
+  const stop = useCallback(() => abortRef.current?.abort(), []);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        newChat();
+      } else if (e.key === "Escape" && !libraryOpen) {
+        stop();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [newChat, stop, libraryOpen]);
+
+  async function selectConversation(id: string) {
+    if (streaming) return;
+    try {
+      const conv = await getConversation(id);
+      setActiveId(conv.id);
+      setSubject(conv.subject);
+      setMode(conv.mode);
+      setMessages(conv.messages.map(fromStored));
+      setError("");
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
+  async function removeConversation(id: string) {
+    const conv = conversations.find((c) => c.id === id);
+    if (!window.confirm(`Delete "${conv?.title ?? "this chat"}"? This can't be undone.`)) return;
+    try {
+      await deleteConversation(id);
+      if (id === activeId) newChat();
+      await loadConversations();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
+  async function send(text = question) {
+    const q = text.trim();
+    if (!q || streaming) return;
     setQuestion("");
     setError("");
 
-    const nextMessages: ChatMessage[] = [
-      ...messages,
-      { role: "user", content: q, subject },
-    ];
-    setMessages(nextMessages);
+    const botKey = newKey();
+    setMessages((prev) => [
+      ...prev,
+      { key: newKey(), role: "user", content: q, subject },
+      { key: botKey, role: "assistant", content: "", streaming: true },
+    ]);
+    const update = (patch: (m: ChatMessage) => Partial<ChatMessage>) =>
+      setMessages((prev) => prev.map((m) => (m.key === botKey ? { ...m, ...patch(m) } : m)));
 
-    // History = prior turns, without the greeting (index 0) or the question just added.
-    const history: HistoryItem[] = nextMessages
-      .slice(1, -1)
-      .map((m) => ({ role: m.role, content: m.content }));
-
-    setIsLoading(true);
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setStreaming(true);
     try {
-      const res = await askTutor(q, subject, mode, history);
-
-      const answerText =
-        res.answer?.trim().length > 0
-          ? res.answer
-          : "(No answer returned from backend — check backend response format)";
-
-      setMessages((prev) => [
-        ...prev,
+      let conversationId = activeId;
+      if (!conversationId) {
+        conversationId = (await createConversation(subject, mode)).id;
+        setActiveId(conversationId);
+      }
+      await streamAsk(
+        { question: q, subject, mode, conversation_id: conversationId },
         {
-          role: "assistant",
-          content: answerText,
-          citations: res.citations ?? [],
-          route: res.route,
-          latencyMs: res.latency_ms,
+          onStart: (e) => update(() => ({ citations: e.citations, route: e.route })),
+          onToken: (t) => update((m) => ({ content: m.content + t })),
+          onDone: (e) =>
+            update(() => ({
+              content: e.answer,
+              route: e.route,
+              latencyMs: e.latency_ms,
+              streaming: false,
+            })),
         },
-      ]);
-    } catch (e: any) {
-      setError(
-        e?.message ||
-          `Could not reach the backend. Make sure it's running at ${API_BASE_URL}`
+        controller.signal
       );
+    } catch (e) {
+      if ((e as Error).name === "AbortError") {
+        update((m) => ({
+          streaming: false,
+          route: "stopped",
+          content: (m.content ? m.content + "\n\n" : "") + "*(stopped)*",
+        }));
+      } else {
+        setMessages((prev) => prev.filter((m) => m.key !== botKey || m.content));
+        update(() => ({ streaming: false }));
+        setError(
+          e instanceof ApiError
+            ? e.message
+            : `Couldn't reach the backend. Is it running? (${(e as Error).message})`
+        );
+      }
     } finally {
-      setIsLoading(false);
+      abortRef.current = null;
+      setStreaming(false);
+      void loadConversations();
     }
   }
 
-  function onKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      void onSend();
-    }
-  }
+  const activeTitle = conversations.find((c) => c.id === activeId)?.title ?? "New chat";
+  const dot = offline ? "bad" : health?.llm.ready ? "good" : "warn";
 
   return (
-    <div className="app">
-      <header className="header">
-        <div>
-          <div className="title">Offline STEM Tutor</div>
-          <div className="subtitle">
-            <span
-              className={`statusDot ${
-                offline ? "bad" : health?.llm.ready ? "good" : "warn"
-              }`}
-            />
-            {statusText(health, offline)}
+    <div className="layout">
+      <Sidebar
+        conversations={conversations}
+        activeId={activeId}
+        disabled={streaming}
+        onNew={newChat}
+        onSelect={selectConversation}
+        onDelete={removeConversation}
+        onOpenLibrary={() => setLibraryOpen(true)}
+        documentCount={health?.index.documents ?? 0}
+      />
+
+      <main className="main">
+        <header className="topbar">
+          <div className="topbarTitle">
+            <h1>{activeTitle}</h1>
+            <span className="status" role="status">
+              <span className={`statusDot ${dot}`} aria-hidden />
+              {statusText(health, offline)}
+            </span>
           </div>
-        </div>
-
-        <div className="controls">
-          <label className="label">
-            Subject
-            <select
-              className="select"
-              value={subject}
-              onChange={(e) => setSubject(e.target.value as Subject)}
-              disabled={isLoading}
-            >
-              <option value="cs">Computer Science</option>
-              <option value="chem">Chemistry</option>
-            </select>
-          </label>
-
-          <label className="label">
-            Mode
+          <div className="controls">
+            <div className="segmented" role="radiogroup" aria-label="Subject">
+              {(["cs", "chem"] as const).map((s) => (
+                <button
+                  key={s}
+                  role="radio"
+                  aria-checked={subject === s}
+                  className={subject === s ? "on" : ""}
+                  onClick={() => setSubject(s)}
+                  disabled={streaming}
+                >
+                  {s === "cs" ? "Computer Science" : "Chemistry"}
+                </button>
+              ))}
+            </div>
             <select
               className="select"
               value={mode}
               onChange={(e) => setMode(e.target.value as Mode)}
-              disabled={isLoading}
+              disabled={streaming}
+              aria-label="Mode"
             >
-              <option value="explain">Explain</option>
-              <option value="socratic">Socratic</option>
-              <option value="hints">Hints</option>
-              <option value="quiz">Quiz</option>
+              {MODES.map((m) => (
+                <option key={m.value} value={m.value}>
+                  {m.label}
+                </option>
+              ))}
             </select>
-          </label>
-        </div>
-      </header>
+            <button
+              className="iconButton"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+              title="Toggle theme"
+            >
+              {theme === "dark" ? "☀" : "☾"}
+            </button>
+          </div>
+        </header>
 
-      <main className="chat">
-        {messages.map((m, idx) => (
-          <div
-            key={idx}
-            className={`msg ${m.role === "user" ? "msgUser" : "msgAssistant"}`}
-          >
-            <div className="msgRole">
-              {m.role === "user" ? "You" : "Tutor"}
-              {m.role === "user" && m.subject ? (
-                <span className="pill">{m.subject.toUpperCase()}</span>
-              ) : null}
-            </div>
-
-            <div className="msgContent">
-              {m.role === "assistant" ? (
-                <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                  {m.content}
-                </ReactMarkdown>
-              ) : (
-                m.content
-              )}
-            </div>
-
-            {m.role === "assistant" && m.route ? (
-              <div className={`routeBadge ${m.route.startsWith("tool:") ? "tool" : ""}`}>
-                {routeLabel(m.route)}
-                {typeof m.latencyMs === "number" ? ` · ${formatLatency(m.latencyMs)}` : null}
-              </div>
-            ) : null}
-
-            {m.role === "assistant" &&
-              m.citations &&
-              m.citations.length > 0 && (
-                <div className="citations">
-                  <div className="citationsTitle">Sources</div>
-                  <ul className="citationsList">
-                    {m.citations.map((c, i) => (
-                      <li key={i} className="citationItem">
-                        <div className="citationMeta">
-                          <span className="citationSource">
-                            {c.source ?? "unknown"}
-                          </span>
-                          {typeof c.page === "number" && c.page > 0 ? (
-                            <span className="citationPage"> p.{c.page}</span>
-                          ) : null}
-                          {c.chunk_id ? (
-                            <span className="citationChunk">
-                              {" "}[{c.chunk_id}]
-                            </span>
-                          ) : null}
-                        </div>
-                        {c.snippet ? (
-                          <div className="citationSnippet">{c.snippet}</div>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ul>
+        <section className="chat" aria-live="polite">
+          <div className="chatInner">
+            {messages.length === 0 ? (
+              <div className="empty">
+                <h2>What are we learning today?</h2>
+                <p className="muted">
+                  Exact answers for formulas and complexity, cited answers from your own
+                  documents, all running on this computer.
+                </p>
+                <div className="examples">
+                  {EXAMPLES[subject].map((ex) => (
+                    <button key={ex} className="example" onClick={() => void send(ex)}>
+                      {ex}
+                    </button>
+                  ))}
                 </div>
-              )}
+              </div>
+            ) : (
+              messages.map((m) => <MessageBubble key={m.key} message={m} />)
+            )}
+            <div ref={endRef} />
           </div>
-        ))}
+        </section>
 
-        {isLoading && (
-          <div className="msg msgAssistant">
-            <div className="msgRole">Tutor</div>
-            <div className="msgContent thinking">Thinking…</div>
+        <footer className="footer">
+          <div className="footerInner">
+            {error ? (
+              <p className="error" role="alert">
+                {error}
+              </p>
+            ) : null}
+            <Composer
+              ref={composerRef}
+              value={question}
+              onChange={setQuestion}
+              onSend={() => void send()}
+              onStop={stop}
+              streaming={streaming}
+              placeholder={`Ask a ${subject === "chem" ? "chemistry" : "computer science"} question… (Enter to send, Shift+Enter for a new line)`}
+            />
           </div>
-        )}
+        </footer>
       </main>
 
-      <footer className="composer">
-        {error ? <div className="error">{error}</div> : null}
-
-        <textarea
-          className="textarea"
-          placeholder="Ask a question… (Enter to send, Shift+Enter for newline)"
-          value={question}
-          onChange={(e) => setQuestion(e.target.value)}
-          onKeyDown={onKeyDown}
-          disabled={isLoading}
-        />
-
-        <div className="actions">
-          <button
-            className="button"
-            onClick={() => setMessages(messages.slice(0, 1))}
-            disabled={isLoading}
-          >
-            Clear
-          </button>
-
-          <button
-            className="button primary"
-            onClick={onSend}
-            disabled={!canSend}
-          >
-            Send
-          </button>
-        </div>
-
-        <div className="hint">
-          Backend: <code>{API_BASE_URL}</code>
-        </div>
-      </footer>
+      {libraryOpen ? (
+        <LibraryPanel onClose={() => setLibraryOpen(false)} onChanged={() => void refreshHealth()} />
+      ) : null}
     </div>
   );
 }

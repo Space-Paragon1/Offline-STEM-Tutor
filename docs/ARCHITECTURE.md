@@ -6,18 +6,20 @@ and documents are all local.
 
 ```mermaid
 flowchart LR
-    UI["React UI<br/>(Tauri window or browser)"] -- "HTTP /v1" --> API["FastAPI<br/>stem_tutor.api"]
+    UI["React UI<br/>(Tauri window or browser)"] -- "HTTP /v1 + SSE" --> API["FastAPI<br/>stem_tutor.api"]
+    API --> DB[("tutor.db<br/>SQLite conversations")]
     API --> T["Tutor pipeline<br/>stem_tutor.core.tutor"]
     T -- "1. match?" --> TR["Tool registry<br/>molar mass · molarity · complexity · plugins"]
     T -- "2. retrieve" --> R["Hybrid retriever<br/>BM25 + vectors, RRF"]
-    T -- "3. generate" --> L["LLM provider<br/>llama.cpp · fake"]
+    T -- "3. generate" --> L["LLM provider<br/>llama.cpp · Ollama · fake"]
     R --- IDX[("data/index<br/>chunks.jsonl · embeddings.npy")]
     IDX -. "stem-tutor ingest" .- DOCS[("data/docs<br/>PDF · MD · TXT")]
 ```
 
 ## The answer pipeline
 
-Every question goes through `Tutor.ask` in `stem_tutor/core/tutor.py`:
+Every question goes through `Tutor.stream` in `stem_tutor/core/tutor.py`
+(`Tutor.ask` just collects the stream):
 
 1. **Tools first.** The `ToolRegistry` asks each tool for the question's subject
    whether it `matches`. The first match answers deterministically and the LLM is
@@ -27,11 +29,47 @@ Every question goes through `Tutor.ask` in `stem_tutor/core/tutor.py`:
 3. **Generate.** `build_prompt` assembles the system prompt for the subject, the
    instructions for the teaching mode, the retrieved context (clearly marked as
    reference material, not instructions), recent history and the question. The
-   `LLMProvider` generates the answer.
+   `LLMProvider` streams the answer token by token.
 
-Every response carries a `route` (`tool:<name>`, `llm` or `error`) and
-`latency_ms`, so the UI can show where an answer came from and evals can measure
-routing accuracy.
+Every response carries a `route` (`tool:<name>`, `llm`, `error`, or `stopped`
+when the user cancels) and `latency_ms`, so the UI can show where an answer came
+from and evals can measure routing accuracy.
+
+## Streaming
+
+`Tutor.stream` yields typed events: `StartEvent` (route and citations, sent
+before the first token so the UI can show sources straight away), then
+`TokenEvent`s, an optional `ErrorEvent`, and a final `DoneEvent` with the full
+answer. A tool answer is the same sequence with a single token, so clients have
+one code path.
+
+```mermaid
+sequenceDiagram
+    participant UI
+    participant API as /v1/ask/stream
+    participant W as Worker thread
+    participant LLM
+    UI->>API: POST question
+    API->>W: start Tutor.stream()
+    W-->>API: start (route, citations)
+    API-->>UI: event: start
+    loop each token
+        LLM-->>W: token
+        W-->>API: queue.put (call_soon_threadsafe)
+        API-->>UI: event: token
+    end
+    W-->>API: done
+    API-->>UI: event: done
+    Note over API: saves the exchange to SQLite
+```
+
+Generation is blocking C code, so it runs in a worker thread that hands events
+to the async endpoint through an `asyncio.Queue`. When the client disconnects
+(the Stop button aborts the fetch), the endpoint sets a stop flag; the worker
+closes the generator, which ends the `with closing(...)` block around the
+provider stream, and llama.cpp releases its lock immediately rather than after
+finishing the answer nobody is reading. The partial answer is saved with route
+`stopped`, so the conversation shows what the student saw.
 
 ## Package layout
 
@@ -39,8 +77,9 @@ routing accuracy.
 backend/stem_tutor/
 ├── api/            FastAPI app factory, routes (/v1), request/response schemas
 ├── core/           Domain types, prompts, and the Tutor pipeline
-├── llm/            LLMProvider protocol; llama.cpp and fake implementations
+├── llm/            LLMProvider protocol; llama.cpp, Ollama and fake implementations
 ├── rag/            Chunking, BM25, embeddings, hybrid retrieval with RRF
+├── storage/        SQLite conversation store; document library on disk
 ├── tools/          Tool protocol + registry; chemistry and CS tools
 ├── config.py       Settings from STEM_TUTOR_* environment variables
 └── cli.py          stem-tutor serve | ingest | ask | tools
@@ -77,6 +116,22 @@ a tampered index file cannot execute code.
 side and swaps them in with a single assignment, so a question asked during
 `/v1/ingest` sees either the old index or the new one, never a mix.
 
+**Plain SQLite for history.** Conversations use the standard library's
+`sqlite3` with WAL mode and one short-lived connection per operation, which is
+safe across FastAPI's thread pool without an ORM. Deleting a conversation
+cascades to its messages through a foreign key.
+
+**Untrusted uploads.** `DocumentLibrary` reduces each upload's name to a plain
+file name, accepts only PDF, Markdown and text, enforces a size limit, and
+checks that the resolved path is inside the documents folder before reading,
+writing or deleting. Files are written to a temporary name and renamed, so a
+failed upload never leaves half a PDF in the index.
+
+**Ollama without a client library.** `OllamaProvider` talks to Ollama's HTTP API
+with `urllib` and parses its newline-delimited JSON stream, so it adds no
+dependency. It sends the fully formatted prompt with `raw: true` so the prompt
+builder stays the single source of truth for both providers.
+
 **Testable without a model.** `FakeProvider` and a hash-based test encoder let
 the whole stack, HTTP included, run in CI in under a second with no downloads.
 
@@ -87,13 +142,16 @@ variables with the `STEM_TUTOR_` prefix or a `.env` file. The most useful ones:
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `STEM_TUTOR_LLM_PROVIDER` | `llama_cpp` | `fake` runs without a model |
+| `STEM_TUTOR_LLM_PROVIDER` | `llama_cpp` | `ollama`, or `fake` to run without a model |
+| `STEM_TUTOR_OLLAMA_URL` | `http://127.0.0.1:11434` | Ollama server |
+| `STEM_TUTOR_OLLAMA_MODEL` | `phi3:mini` | Ollama model name |
 | `STEM_TUTOR_MODEL_PATH` | `backend/models/model.gguf` | GGUF file to load |
 | `STEM_TUTOR_N_CTX` | `2048` | Context window |
 | `STEM_TUTOR_ENABLE_VECTOR_SEARCH` | `true` | Turn off to use BM25 only |
 | `STEM_TUTOR_EMBEDDING_MODEL` | `all-MiniLM-L6-v2` | sentence-transformers model |
 | `STEM_TUTOR_RETRIEVAL_TOP_K` | `3` | Chunks put in the prompt |
-| `STEM_TUTOR_DATA_DIR` | `backend/data` | Holds `docs/` and `index/` |
+| `STEM_TUTOR_DATA_DIR` | `backend/data` | Holds `docs/`, `index/` and `tutor.db` |
+| `STEM_TUTOR_MAX_UPLOAD_MB` | `50` | Largest document the library accepts |
 
 ## API
 
@@ -105,3 +163,20 @@ Interactive docs are served at `http://127.0.0.1:8123/docs` while the backend ru
 | `GET` | `/v1/tools` | Registered tools and their subjects |
 | `POST` | `/v1/ingest` | Re-index `data/docs` |
 | `POST` | `/v1/ask` | Ask a question; returns answer, route, citations, latency |
+| `POST` | `/v1/ask/stream` | Same, streamed as SSE events `start`, `token`, `error`, `done` |
+| `GET` `POST` | `/v1/conversations` | List recent conversations, or start one |
+| `GET` `PATCH` `DELETE` | `/v1/conversations/{id}` | Messages; rename or change subject/mode; delete |
+| `GET` | `/v1/conversations/{id}/export` | Markdown download |
+| `GET` `POST` | `/v1/documents` | List with chunk counts; upload (multipart `files`) and re-index |
+| `DELETE` | `/v1/documents/{name}` | Delete and re-index |
+| `GET` | `/v1/documents/{name}/file` | The original file, for citation links (`#page=N`) |
+
+## Frontend
+
+`src/App.tsx` owns the chat state and composes small components:
+`Sidebar` (conversations), `MessageBubble` (Markdown with KaTeX, mhchem and
+highlight.js, citations, copy), `Composer` and `LibraryPanel`. `src/api.ts` is
+the only module that talks to the backend; `streamAsk` reads the SSE body with
+`fetch` and a small incremental parser (`src/lib/sse.ts`) because `EventSource`
+cannot send a POST body. Tests use Vitest and Testing Library against a mocked
+`fetch`, including a full send-and-stream flow through `App`.

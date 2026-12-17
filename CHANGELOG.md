@@ -4,6 +4,38 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] — Phase 2: Real-time tutor experience
+
+### Added
+- Token streaming: `POST /v1/ask/stream` sends Server-Sent Events (`start`,
+  `token`, `error`, `done`). Citations arrive before the first token.
+- Stopping a stream (client disconnect) stops generation and frees the model at
+  once; the partial answer is saved with route `stopped`.
+- Ollama provider (`STEM_TUTOR_LLM_PROVIDER=ollama`) using only the standard
+  library, with clear errors when Ollama isn't running or the model isn't pulled.
+- Saved conversations in SQLite: `/v1/conversations` to list, create, read,
+  rename, delete and export as Markdown. `/v1/ask` and `/v1/ask/stream` accept
+  `conversation_id` to load history and save each exchange.
+- Document library: `/v1/documents` to list (with chunk counts), upload and
+  delete files, with re-indexing, file-name sanitising, a size limit and a
+  path-traversal guard. `/v1/documents/{name}/file` serves the original.
+- New UI: conversation sidebar, streaming answers with a Stop button, Library
+  dialog with drag-and-drop upload, citations that open the cited PDF page,
+  LaTeX math and `\ce{}` chemistry (KaTeX + mhchem), highlighted code, copy
+  button, dark and light themes, and keyboard shortcuts (Ctrl/Cmd+K new chat,
+  Esc to stop).
+- Frontend tooling: ESLint (typescript-eslint, react-hooks), Vitest and
+  Testing Library with 27 tests, both run in CI.
+- 49 new backend tests (155 in total).
+
+### Changed
+- `LLMProvider` gained `stream()` and `model_name`; `generate()` is built on
+  `stream()`.
+- `/v1/health` reports `llm.model` (instead of `llm.model_path`) and
+  `index.documents`.
+- API routes split into modules under `stem_tutor/api/routes/`.
+- Large frontend libraries are split into separate cached chunks.
+
 ## [0.2.0] — Phase 1: Foundations
 
 ### Added

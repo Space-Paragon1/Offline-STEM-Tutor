@@ -40,8 +40,13 @@ class Settings(BaseSettings):
     )
 
     # --- LLM ----------------------------------------------------------------
-    llm_provider: Literal["llama_cpp", "fake"] = "llama_cpp"
+    llm_provider: Literal["llama_cpp", "ollama", "fake"] = "llama_cpp"
     model_path: Path = BACKEND_DIR / "models" / "model.gguf"
+    ollama_url: str = "http://127.0.0.1:11434"
+    ollama_model: str = "phi3:mini"
+    fake_token_delay: float = Field(
+        0.02, ge=0.0, description="Seconds between tokens for the fake provider (UI demos)."
+    )
     n_ctx: int = Field(2048, ge=256)
     n_threads: int | None = Field(None, ge=1, description="Defaults to half the CPU cores.")
     n_batch: int = Field(64, ge=1)
@@ -61,6 +66,10 @@ class Settings(BaseSettings):
 
     # --- Conversation -------------------------------------------------------
     history_turns: int = Field(6, ge=0, description="Messages of history kept in the prompt.")
+    database_path: Path | None = Field(None, description="Defaults to <data_dir>/tutor.db.")
+
+    # --- Documents ----------------------------------------------------------
+    max_upload_mb: int = Field(50, ge=1)
 
     @property
     def docs_dir(self) -> Path:
@@ -69,6 +78,10 @@ class Settings(BaseSettings):
     @property
     def index_dir(self) -> Path:
         return self.data_dir / "index"
+
+    @property
+    def db_path(self) -> Path:
+        return self.database_path or self.data_dir / "tutor.db"
 
 
 @lru_cache

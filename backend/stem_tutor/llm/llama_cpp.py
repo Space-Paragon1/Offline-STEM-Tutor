@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import os
 import threading
+from collections.abc import Generator
 from pathlib import Path
 from typing import Any
 
@@ -46,6 +47,10 @@ class LlamaCppProvider:
     def error(self) -> str | None:
         return self._error
 
+    @property
+    def model_name(self) -> str | None:
+        return self.model_path.name
+
     def load(self) -> None:
         with self._lock:
             if self._llm is not None or self._error is not None:
@@ -76,16 +81,25 @@ class LlamaCppProvider:
                 log.exception("Failed to load model")
 
     def generate(self, prompt: str, params: GenerationParams) -> str:
+        return "".join(self.stream(prompt, params)).strip()
+
+    def stream(self, prompt: str, params: GenerationParams) -> Generator[str, None, None]:
         self.load()
         if self._llm is None:
             raise LLMUnavailableError(self._error or "Model not loaded")
+        # The lock is held for the whole generation. If the caller closes this
+        # iterator early (client disconnected, user pressed Stop), GeneratorExit
+        # unwinds through the ``with`` and frees the model for the next request.
         with self._lock:
-            out = self._llm(
+            for chunk in self._llm(
                 prompt,
                 max_tokens=params.max_tokens,
                 temperature=params.temperature,
                 top_p=params.top_p,
                 stop=list(params.stop),
                 echo=False,
-            )
-        return str(out["choices"][0]["text"]).strip()
+                stream=True,
+            ):
+                text = str(chunk["choices"][0]["text"])
+                if text:
+                    yield text

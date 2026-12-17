@@ -54,7 +54,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Lint
+        run: npm run lint
       - name: Type check
-        run: npx tsc --noEmit
+        run: npm run typecheck
+      - name: Test
+        run: npm test
       - name: Build
         run: npm run build

@@ -26,18 +26,20 @@ ingest: ## Index documents in backend/data/docs
 frontend: ## Run the web UI on :1420
 	npm run dev
 
-test: ## Run backend tests with coverage
+test: ## Run backend and frontend tests
 	cd backend && pytest --cov
+	npm test
 
-lint: ## Lint backend
+lint: ## Lint backend and frontend
 	cd backend && ruff check . && ruff format --check .
+	npm run lint
 
 format: ## Auto-format backend
 	cd backend && ruff check --fix . && ruff format .
 
 typecheck: ## Type-check backend and frontend
 	cd backend && mypy
-	npx tsc --noEmit
+	npm run typecheck
 
 check: lint typecheck test ## Everything CI runs
 	npm run build

@@ -12,6 +12,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from stem_tutor import __version__
+from stem_tutor.api.deps import Services
 from stem_tutor.api.routes import router
 from stem_tutor.config import Settings, get_settings
 from stem_tutor.core.tutor import Tutor
@@ -19,6 +20,8 @@ from stem_tutor.llm import LLMProvider, create_provider
 from stem_tutor.log import configure_logging
 from stem_tutor.rag.embeddings import Encoder, SentenceTransformerEncoder
 from stem_tutor.rag.hybrid import HybridRetriever
+from stem_tutor.storage.conversations import ConversationStore
+from stem_tutor.storage.documents import DocumentLibrary
 from stem_tutor.tools.base import ToolRegistry, default_registry
 
 log = logging.getLogger(__name__)
@@ -65,7 +68,11 @@ def create_app(
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         tutor = build_tutor(settings, llm=llm, retriever=retriever, tools=tools)
-        app.state.tutor = tutor
+        app.state.services = Services(
+            tutor=tutor,
+            conversations=ConversationStore(settings.db_path),
+            library=DocumentLibrary(settings.docs_dir, settings.max_upload_mb * 1024 * 1024),
+        )
         if preload_model:
             # Load in the background so the server answers /health (and tool questions)
             # while a multi-gigabyte model is still being read from disk.
@@ -81,7 +88,7 @@ def create_app(
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
-        allow_methods=["GET", "POST"],
+        allow_methods=["GET", "POST", "PATCH", "DELETE"],
         allow_headers=["Content-Type"],
     )
     app.include_router(router)
