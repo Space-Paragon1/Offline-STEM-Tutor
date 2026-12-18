@@ -38,6 +38,13 @@ jobs:
         run: mypy
       - name: Test
         run: pytest --cov --cov-report=term --cov-report=xml
+      # Installs the example plugin like a third party would, then checks that the
+      # tutor discovers it and that every tool meets the plugin contract.
+      - name: Example plugin
+        run: |
+          pip install -e ../examples/plugin-half-life
+          (cd ../examples/plugin-half-life && ruff check . && ruff format --check . && pytest -q)
+          stem-tutor tools --check
       - uses: actions/upload-artifact@v4
         if: matrix.python == '3.12'
         with:

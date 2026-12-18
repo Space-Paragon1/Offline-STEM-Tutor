@@ -25,6 +25,34 @@ def test_tools(capsys: pytest.CaptureFixture[str]) -> None:
     assert "complexity" in out
 
 
+def test_tools_check(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["tools", "--check"]) == 0
+    assert "pass the plugin checks" in capsys.readouterr().out
+
+
+def test_tools_call(capsys: pytest.CaptureFixture[str]) -> None:
+    args = '{"equation": "H2 + O2 -> H2O"}'
+    assert main(["tools", "--call", "balance_equation", "--args", args]) == 0
+    out = capsys.readouterr().out
+    assert "2 H2 + O2 → 2 H2O" in out
+    assert '"balanced"' in out
+
+
+@pytest.mark.parametrize(
+    ("argv", "code", "message"),
+    [
+        (["--call", "nope"], 2, "No tool named"),
+        (["--call", "ph", "--args", "{bad"], 2, "isn't valid JSON"),
+        (["--call", "ideal_gas", "--args", '{"volume": 1}'], 1, "exactly three"),
+    ],
+)
+def test_tools_call_errors(
+    capsys: pytest.CaptureFixture[str], argv: list[str], code: int, message: str
+) -> None:
+    assert main(["tools", *argv]) == code
+    assert message in capsys.readouterr().err
+
+
 def test_ingest_then_ask(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["ingest"]) == 0
     assert "Indexed 3 chunks" in capsys.readouterr().out

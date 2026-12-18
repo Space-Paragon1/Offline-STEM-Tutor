@@ -43,37 +43,17 @@ CI runs the same steps on Python 3.10 and 3.12.
 ## Adding a tool
 
 Tools answer questions exactly, without the LLM. A tool is any class with a
-`name`, `description`, `subjects`, a `matches(question)` method and a
-`run(question)` method that returns a `ToolResult`:
+`name`, `description`, `subjects`, `matches(question)` and `run(question)`;
+add an `args_model` and `invoke(args)` so it can also be called with typed
+arguments over HTTP and MCP. [docs/PLUGINS.md](docs/PLUGINS.md) explains the
+contract, and [examples/plugin-half-life](examples/plugin-half-life) is a
+complete plugin to copy.
 
-```python
-from stem_tutor.core.types import Subject
-from stem_tutor.tools import ToolResult
-
-
-class IdealGasTool:
-    name = "ideal_gas"
-    description = "Solves PV = nRT for the missing quantity."
-    subjects = frozenset({Subject.CHEM})
-
-    def matches(self, question: str) -> bool:
-        return "ideal gas" in question.lower()
-
-    def run(self, question: str) -> ToolResult:
-        ...
-        return ToolResult(answer="...")
-```
-
-To ship it inside this repo, add it to `default_registry()` in
-`stem_tutor/tools/base.py`. To ship it as a separate package, declare an entry
-point and it is picked up automatically:
-
-```toml
-[project.entry-points."stem_tutor.tools"]
-ideal_gas = "my_package.gas:IdealGasTool"
-```
-
-Show your working in the answer. Students learn from the steps, not just the number.
+To ship a tool inside this repo, add it to `default_registry()` in
+`stem_tutor/tools/base.py` (order matters: the first matching tool wins). To
+ship it as its own package, declare a `stem_tutor.tools` entry point. Either
+way, `stem-tutor tools --check` must pass, and answers should show their
+working: students learn from the steps, not just the number.
 
 ## Adding an LLM provider
 

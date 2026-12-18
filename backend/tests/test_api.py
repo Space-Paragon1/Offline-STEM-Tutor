@@ -20,13 +20,35 @@ def test_health(client: TestClient) -> None:
     assert body["index"]["chunks"] > 0
     assert body["index"]["documents"] == 3
     assert body["index"]["vectors"] is True
-    assert body["tools"] == 3
+    assert body["tools"] == 6
 
 
 def test_tools_listing(client: TestClient) -> None:
     tools = {t["name"]: t for t in client.get("/v1/tools").json()}
     assert tools["molar_mass"]["subjects"] == ["chem"]
     assert tools["complexity"]["subjects"] == ["cs"]
+    schema = tools["molar_mass"]["input_schema"]
+    assert schema["required"] == ["formula"]
+    assert schema["properties"]["formula"]["type"] == "string"
+
+
+def test_call_tool(client: TestClient) -> None:
+    body = {"arguments": {"equation": "H2 + O2 -> H2O"}}
+    r = client.post("/v1/tools/balance_equation/call", json=body)
+    assert r.status_code == 200
+    body = r.json()
+    assert body["tool"] == "balance_equation"
+    assert body["data"]["balanced"] == "2 H2 + O2 → 2 H2O"
+
+
+def test_call_tool_errors(client: TestClient) -> None:
+    assert client.post("/v1/tools/nope/call", json={}).status_code == 404
+    r = client.post("/v1/tools/ideal_gas/call", json={"arguments": {"volume": 1}})
+    assert r.status_code == 422
+    assert "exactly three" in r.json()["detail"]["message"]
+    r = client.post("/v1/tools/balance_equation/call", json={"arguments": {"equation": "Na -> Cl"}})
+    assert r.status_code == 422
+    assert "can't be balanced" in r.json()["detail"]["message"]
 
 
 def test_tool_route(client: TestClient, fake_llm: FakeProvider) -> None:

@@ -2,12 +2,21 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from starlette.concurrency import run_in_threadpool
 
 from stem_tutor import __version__
 from stem_tutor.api.deps import ServicesDep
-from stem_tutor.api.schemas import HealthResponse, IndexStatus, IngestResponse, LLMStatus, ToolInfo
+from stem_tutor.api.schemas import (
+    HealthResponse,
+    IndexStatus,
+    IngestResponse,
+    LLMStatus,
+    ToolCallRequest,
+    ToolCallResponse,
+    ToolInfo,
+)
+from stem_tutor.tools.base import ToolError, ToolInputError, UnknownToolError, input_schema
 
 router = APIRouter(tags=["system"])
 
@@ -31,15 +40,39 @@ def health(services: ServicesDep) -> HealthResponse:
             docs_dir=str(t.settings.docs_dir),
         ),
         tools=len(t.tools),
+        code_runner=t.settings.enable_code_runner,
     )
 
 
 @router.get("/tools", response_model=list[ToolInfo])
 def list_tools(services: ServicesDep) -> list[ToolInfo]:
     return [
-        ToolInfo(name=tool.name, description=tool.description, subjects=sorted(tool.subjects))
+        ToolInfo(
+            name=tool.name,
+            description=tool.description,
+            subjects=sorted(tool.subjects),
+            input_schema=input_schema(tool),
+        )
         for tool in services.tutor.tools
     ]
+
+
+@router.post(
+    "/tools/{name}/call",
+    response_model=ToolCallResponse,
+    responses={404: {"description": "No such tool"}, 422: {"description": "Bad arguments"}},
+)
+def call_tool(name: str, body: ToolCallRequest, services: ServicesDep) -> ToolCallResponse:
+    """Run a tool with typed arguments (see ``input_schema`` in ``GET /v1/tools``)."""
+    try:
+        result = services.tutor.tools.call(name, body.arguments)
+    except UnknownToolError:
+        raise HTTPException(404, f"No tool named {name!r}.") from None
+    except ToolInputError as e:
+        raise HTTPException(422, {"message": str(e), "errors": e.errors}) from None
+    except ToolError as e:
+        raise HTTPException(422, {"message": str(e), "errors": []}) from None
+    return ToolCallResponse(tool=name, answer=result.answer, data=dict(result.data))
 
 
 @router.post("/ingest", response_model=IngestResponse, tags=["documents"])

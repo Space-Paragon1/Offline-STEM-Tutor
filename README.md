@@ -13,16 +13,18 @@ student's laptop. No cloud APIs, no internet, no data leaving the device.
 - **Your own library**: drag PDFs into the app, and click a citation to open the exact page
 - **Renders the notation STEM needs**: LaTeX math, `\ce{}` chemical equations and highlighted code
 - **Hybrid retrieval** over your own PDFs and notes: BM25 + embeddings, fused with Reciprocal Rank Fusion, with citations
-- **Exact tools before the model**: molar mass, molarity and algorithm complexity are computed, not guessed, and show their working
-- **Plugin system**: add tools as Python packages through entry points
+- **Exact tools before the model**: equation balancing (exact linear algebra, ionic equations too), pH of strong and weak acids and bases, the ideal gas law, molar mass, molarity and algorithm complexity are computed, not guessed, and show their working
+- **Run Python in the answer**: edit and run any Python example from the chat in a restricted sandbox, with plain-language hints when it fails
+- **MCP server**: `stem-tutor mcp` gives Claude Desktop, IDEs and other agents the tutor's tools, library search and code runner
+- **Plugin SDK**: add tools as Python packages through entry points, with typed arguments, a contract checker and an [example plugin](examples/plugin-half-life)
 - **Four teaching modes**: Explain, Socratic, Hints, Quiz
 - **Auto-graded practice** from versioned curriculum packs: multiple choice, numeric answers with units and tolerance, and short answers marked against a rubric. Chemistry and complexity questions are generated, so practice never runs out
 - **Knows what you know**: Bayesian Knowledge Tracing estimates mastery per skill, and FSRS spaced repetition schedules each skill's next review
 - **Progress dashboard** with mastery per skill, streaks, reviews due and a suggested next step
 
-> **Status:** Phases 1–3 of the [roadmap](docs/ROADMAP.md) are done, apart
-> from the model manager and LLM-written quizzes. Next up: the tool ecosystem
-> (Phase 4).
+> **Status:** Phases 1–4 of the [roadmap](docs/ROADMAP.md) are done, apart
+> from the model manager, LLM-written quizzes, math tools and model-driven tool
+> calling. Next up: evaluation and reliability (Phase 5).
 
 ## How it works
 
@@ -86,9 +88,29 @@ stem-tutor practice -s chem -n 5          # an auto-graded quiz in the terminal
 stem-tutor practice --skill recursion      # practise one skill
 stem-tutor progress                        # mastery per skill and what to do next
 stem-tutor packs --validate my-pack.json   # check a curriculum pack you wrote
-stem-tutor tools     # list built-in and plugin tools
-stem-tutor ingest    # re-index documents
+stem-tutor tools --check                   # list tools, checking each against the plugin contract
+stem-tutor tools --call ph --args '{"concentration": 0.1, "species": "acetic acid"}'
+stem-tutor mcp                             # serve the tools to MCP clients over stdio
+stem-tutor ingest                          # re-index documents
 ```
+
+### Use it from Claude Desktop or another MCP client
+
+`stem-tutor mcp` speaks the [Model Context Protocol](https://modelcontextprotocol.io)
+on stdio. Add it to your client's configuration, for example Claude Desktop's
+`claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "stem-tutor": { "command": "stem-tutor", "args": ["mcp"] }
+  }
+}
+```
+
+The client then gets every exact tool (with JSON Schemas), `search_library`
+over your own documents and `run_python`. Use the full path to `stem-tutor`
+inside your virtual environment if it isn't on the client's `PATH`.
 
 ## Examples
 
@@ -96,6 +118,9 @@ stem-tutor ingest    # re-index documents
 |---|---|
 | What is the molar mass of Ca(OH)2? | `molar_mass` tool, with per-element table |
 | Molarity of 10 g NaCl in 500 mL? | `molarity` tool, step by step |
+| Balance KMnO4 + HCl -> KCl + MnCl2 + H2O + Cl2 | `balance_equation` tool: 2, 16, 2, 2, 8, 5 |
+| pH of 0.1 M acetic acid? | `ph` tool: exact quadratic, with the 5% check |
+| Volume of 16 g of O2 at STP? | `ideal_gas` tool, with unit conversions |
 | Time complexity of quicksort? | `complexity` tool |
 | Why is phenol acidic? | LLM + citations from your PDFs |
 | Quiz me on linked lists | LLM in Quiz mode |
@@ -156,6 +181,9 @@ POST /v1/ask
 | `POST` | `/v1/quiz` | Get questions for a skill, or a mix of due and weak skills |
 | `POST` | `/v1/quiz/answer` | Grade an answer; updates mastery and the review schedule |
 | `GET` `DELETE` | `/v1/progress` | Mastery, streak and suggestion; or reset |
+| `GET` | `/v1/tools` | Tools with the JSON Schema of their arguments |
+| `POST` | `/v1/tools/{name}/call` | Run one tool with typed arguments |
+| `POST` | `/v1/run` | Run Python in the sandbox; returns output and an explanation |
 
 Pass `conversation_id` to `/v1/ask` or `/v1/ask/stream` and the backend loads
 that chat's history and saves the new exchange.
@@ -177,17 +205,20 @@ backend/
 │   ├── core/       Tutor pipeline, prompts, domain types
 │   ├── learning/   Curriculum packs, grading, BKT, FSRS, practice sessions
 │   ├── llm/        Provider interface: llama.cpp, Ollama, fake
+│   ├── mcp/        Model Context Protocol server (stdio)
 │   ├── rag/        Chunking, BM25, embeddings, rank fusion
+│   ├── runner/     Sandboxed Python runner and error explanations
 │   ├── storage/    SQLite conversations, learning state, document library
-│   ├── tools/      Tool registry; chemistry and CS tools
+│   ├── tools/      Tool contract and registry; chemistry and CS tools
 │   ├── config.py   Settings
 │   └── cli.py      stem-tutor command
 ├── tests/          pytest suite (no model or network needed)
 ├── data/docs/      Your PDFs, Markdown and text files
 └── data/packs/     Your own curriculum packs (optional)
+examples/           Example tool plugin (a template for your own)
 src/                React UI (components/, hooks/, lib/), Vitest tests
 src-tauri/          Desktop shell
-docs/               Roadmap and architecture
+docs/               Roadmap, architecture, plugin guide
 ```
 
 ## Development

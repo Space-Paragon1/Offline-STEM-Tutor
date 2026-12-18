@@ -97,17 +97,17 @@ reliable auto-graded quizzes.*
 
 ---
 
-## Phase 4 — Tool ecosystem (the "OpenClaw" layer)
+## Phase 4 — Tool ecosystem (the "OpenClaw" layer) ✅
 
 **Goal:** make the tutor extensible by the community, the way OpenClaw is
 extensible through skills.
 
-- [ ] **Plugin SDK**: documented `Tool` interface, a cookiecutter template, and an example plugin published as its own package
-- [ ] **Sandboxed code runner** for CS: run student Python in a locked-down subprocess (time, memory and syscall limits) or Pyodide, and explain the output and errors
-- [ ] **Chemistry tools**: equation balancer (linear algebra), stoichiometry and limiting reagent, unit conversion (pint), pH, ideal gas law, optional RDKit structure rendering
+- [x] **Plugin SDK**: documented `Tool` interface with typed arguments ([docs/PLUGINS.md](PLUGINS.md)), a contract checker (`stem-tutor tools --check`), and an example plugin package that doubles as the template *(still to do: publish it to PyPI)*
+- [x] **Sandboxed code runner** for CS: student Python runs in a separate interpreter with time, output, file and (on Linux) memory limits and an audit hook, and errors are explained in plain language
+- [x] **Chemistry tools**: equation balancer (exact linear algebra, ionic equations), pH for strong and weak acids and bases, ideal gas law *(still to do: limiting reagent, RDKit structures)*
 - [ ] **Math tools**: SymPy-backed algebra, calculus and step-by-step solving
-- [ ] **LLM-driven tool calling**: let the model choose tools via function-calling instead of keyword rules, with a keyword fallback for small models
-- [ ] **MCP server**: expose the tutor's tools and knowledge base over the Model Context Protocol, so other agents (Claude, IDEs) can use them
+- [ ] **LLM-driven tool calling**: let the model choose tools via function-calling instead of keyword rules, with a keyword fallback for small models *(the typed tool schemas this needs are in place)*
+- [x] **MCP server**: `stem-tutor mcp` exposes the tools, library search and code runner over the Model Context Protocol, so other agents (Claude, IDEs) can use them
 
 **Resume line:** *Designed a plugin SDK and MCP server so third-party tools
 (sandboxed code execution, equation balancing, symbolic math) plug into the tutor

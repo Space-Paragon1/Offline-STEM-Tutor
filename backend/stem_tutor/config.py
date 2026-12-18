@@ -14,6 +14,8 @@ from typing import Literal
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from stem_tutor.runner.sandbox import RunLimits
+
 # backend/ — the directory that holds models/ and data/ in a source checkout.
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 
@@ -70,6 +72,15 @@ class Settings(BaseSettings):
 
     # --- Documents ----------------------------------------------------------
     max_upload_mb: int = Field(50, ge=1)
+
+    # --- Code runner --------------------------------------------------------
+    enable_code_runner: bool = Field(True, description="Allow running Python from the UI and MCP.")
+    run_timeout: float = Field(5.0, gt=0, le=60, description="Seconds before a program is stopped.")
+    run_memory_mb: int = Field(512, ge=64, description="Memory limit (enforced on Linux).")
+
+    @property
+    def run_limits(self) -> RunLimits:
+        return RunLimits(timeout_s=self.run_timeout, memory_mb=self.run_memory_mb)
 
     @property
     def docs_dir(self) -> Path:

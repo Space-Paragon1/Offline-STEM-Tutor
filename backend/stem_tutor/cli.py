@@ -58,13 +58,49 @@ def _ask(args: argparse.Namespace) -> int:
     return 0
 
 
-def _tools(_: argparse.Namespace) -> int:
-    from stem_tutor.tools.base import default_registry
+def _tools(args: argparse.Namespace) -> int:
+    import json
 
-    for tool in default_registry():
+    from stem_tutor.tools.base import ToolError, UnknownToolError, default_registry
+    from stem_tutor.tools.testing import check_tool
+
+    registry = default_registry()
+    if args.call:
+        try:
+            arguments = json.loads(args.args)
+            result = registry.call(args.call, arguments)
+        except json.JSONDecodeError as e:
+            print(f"--args isn't valid JSON: {e}", file=sys.stderr)
+            return 2
+        except UnknownToolError:
+            hint = "Run `stem-tutor tools` for the list."
+            print(f"No tool named {args.call!r}. {hint}", file=sys.stderr)
+            return 2
+        except ToolError as e:
+            print(e, file=sys.stderr)
+            return 1
+        print(result.answer)
+        if result.data:
+            print("\n" + json.dumps(dict(result.data), indent=2, ensure_ascii=False))
+        return 0
+
+    status = 0
+    for tool in registry:
         subjects = ", ".join(sorted(s.value for s in tool.subjects))
-        print(f"{tool.name:<14} [{subjects}] {tool.description}")
-    return 0
+        print(f"{tool.name:<18} [{subjects}] {tool.description}")
+        if args.check:
+            for problem in check_tool(tool):
+                print(f"  ✗ {problem}")
+                status = 1
+    if args.check and status == 0:
+        print(f"\n✓ All {len(registry)} tools pass the plugin checks.")
+    return status
+
+
+def _mcp(_: argparse.Namespace) -> int:
+    from stem_tutor.mcp.server import main as serve_mcp
+
+    return serve_mcp(get_settings())
 
 
 def _learning() -> Learning:
@@ -180,7 +216,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=_packs)
 
     p = sub.add_parser("tools", help="List the available tools, including plugins")
+    p.add_argument("--check", action="store_true", help="Check each tool against the contract")
+    p.add_argument("--call", metavar="NAME", help="Run one tool with --args")
+    p.add_argument("--args", default="{}", help="JSON arguments for --call")
     p.set_defaults(func=_tools)
+
+    p = sub.add_parser("mcp", help="Serve the tools to MCP clients over stdio")
+    p.set_defaults(func=_mcp)
     return parser
 
 

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -74,12 +74,24 @@ class HealthResponse(BaseModel):
     llm: LLMStatus
     index: IndexStatus
     tools: int
+    code_runner: bool = Field(description="Whether POST /v1/run is enabled.")
 
 
 class ToolInfo(BaseModel):
     name: str
     description: str
     subjects: list[Subject]
+    input_schema: dict[str, Any] = Field(description="JSON Schema of the tool's arguments.")
+
+
+class ToolCallRequest(BaseModel):
+    arguments: dict[str, Any] = Field(default_factory=dict)
+
+
+class ToolCallResponse(BaseModel):
+    tool: str
+    answer: str = Field(description="Markdown, with the working shown.")
+    data: dict[str, Any] = Field(description="Machine-readable results.")
 
 
 class IngestResponse(BaseModel):
@@ -225,3 +237,25 @@ class ProgressOut(BaseModel):
     due_count: int
     mastered_count: int
     suggestion: SuggestionOut
+
+
+class RunRequest(BaseModel):
+    code: str = Field(min_length=1, max_length=20_000)
+    stdin: str = Field("", max_length=10_000, description="Text the program reads with input().")
+
+
+class PythonErrorOut(BaseModel):
+    type: str
+    message: str
+    line: int | None
+
+
+class RunResponse(BaseModel):
+    status: Literal["ok", "error", "timeout", "output_limit"]
+    stdout: str
+    stderr: str
+    exit_code: int | None
+    duration_ms: float
+    truncated: bool = Field(description="Output was cut to the size limit.")
+    error: PythonErrorOut | None
+    explanation: str | None = Field(description="What probably went wrong, in plain language.")

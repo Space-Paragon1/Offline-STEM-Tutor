@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from typing import Literal
+
+from pydantic import BaseModel, Field, model_validator
 
 from stem_tutor.core.types import Subject
 from stem_tutor.tools.base import ToolResult
@@ -43,10 +46,17 @@ def find_quantity(pattern: re.Pattern[str], text: str) -> Quantity | None:
     return Quantity(float(m.group(1)), m.group(2)) if m else None
 
 
+class MolarMassArgs(BaseModel):
+    formula: str = Field(
+        min_length=1, max_length=100, description="A chemical formula, e.g. Ca(OH)2 or CuSO4·5H2O."
+    )
+
+
 class MolarMassTool:
     name = "molar_mass"
     description = "Computes the molar mass of a chemical formula, with a per-element breakdown."
     subjects = frozenset({Subject.CHEM})
+    args_model = MolarMassArgs
 
     def matches(self, question: str) -> bool:
         q = question.lower()
@@ -60,10 +70,20 @@ class MolarMassTool:
                 "*molar mass of Ca(OH)2*."
             )
         try:
+            return self._answer(formula)
+        except ValueError as e:
+            return ToolResult(str(e))
+
+    def invoke(self, args: MolarMassArgs) -> ToolResult:
+        return self._answer(args.formula.strip())
+
+    @staticmethod
+    def _answer(formula: str) -> ToolResult:
+        try:
             total = molar_mass(formula)
             rows = mass_breakdown(formula)
         except FormulaError as e:
-            return ToolResult(f"I couldn't read **{formula}** as a formula: {e}")
+            raise ValueError(f"I couldn't read **{formula}** as a formula: {e}") from e
 
         table = "\n".join(
             f"| {elem} | {count} | {sub / count:.3f} | {sub:.3f} |" for elem, count, sub in rows
@@ -73,14 +93,30 @@ class MolarMassTool:
             "| Element | Count | Atomic mass (g/mol) | Subtotal (g/mol) |\n"
             "|---|---|---|---|\n"
             f"{table}\n\n"
-            "Add up each element's atomic mass times how many atoms of it are in the formula."
+            "Add up each element's atomic mass times how many atoms of it are in the formula.",
+            data={"formula": formula, "molar_mass": round(total, 4), "unit": "g/mol"},
         )
+
+
+class MolarityArgs(BaseModel):
+    volume: float = Field(gt=0, description="Volume of the solution.")
+    volume_unit: Literal["mL", "L"] = "mL"
+    moles: float | None = Field(None, gt=0, description="Amount of solute in mol.")
+    mass_g: float | None = Field(None, gt=0, description="Mass of solute in grams.")
+    formula: str | None = Field(None, max_length=100, description="Solute formula (with mass_g).")
+
+    @model_validator(mode="after")
+    def _needs_amount(self) -> MolarityArgs:
+        if self.moles is None and (self.mass_g is None or not self.formula):
+            raise ValueError("give either moles, or mass_g and formula")
+        return self
 
 
 class MolarityTool:
     name = "molarity"
     description = "Computes molarity from moles and volume, or from mass, formula and volume."
     subjects = frozenset({Subject.CHEM})
+    args_model = MolarityArgs
 
     def matches(self, question: str) -> bool:
         q = question.lower()
@@ -97,40 +133,60 @@ class MolarityTool:
                 "- **moles and volume**, e.g. `0.5 mol in 250 mL`, or\n"
                 "- **mass, formula and volume**, e.g. `10 g NaCl in 500 mL`"
             )
-
-        liters = volume.value * _liters_factor(volume.unit)
-        if liters <= 0:
-            return ToolResult("The volume must be greater than zero.")
-
-        steps: list[str] = []
-        if volume.unit.lower() != "l":
-            steps.append(f"V = {_fmt(volume.value)} {volume.unit} = {_fmt(liters)} L")
-
-        if moles is not None:
-            n = moles.value * _TO_MOL[moles.unit.lower()]
-            if moles.unit.lower() == "mmol":
-                steps.append(f"n = {_fmt(moles.value)} mmol = {_fmt(n)} mol")
-            else:
-                steps.append(f"n = {_fmt(n)} mol")
-        else:
-            assert mass is not None
+        formula = None
+        if moles is None:
             formula = extract_formula(question)
             if not formula:
                 return ToolResult(
                     "I found a mass but no formula. Which substance is it? "
                     "For example `10 g NaCl in 500 mL`."
                 )
-            try:
-                mm = molar_mass(formula)
-            except FormulaError as e:
-                return ToolResult(f"I couldn't read **{formula}** as a formula: {e}")
-            grams = mass.value * _TO_GRAMS[mass.unit.lower()]
-            n = grams / mm
-            steps.append(f"M({formula}) = {mm:.3f} g/mol")
-            steps.append(f"n = m / M = {_fmt(grams)} g / {mm:.3f} g/mol = {_fmt(n)} mol")
+        try:
+            return _solve_molarity(volume, moles, mass, formula)
+        except ValueError as e:
+            return ToolResult(str(e))
 
-        molarity = n / liters
-        steps.append(f"c = n / V = {_fmt(n)} mol / {_fmt(liters)} L = **{_fmt(molarity)} M**")
+    def invoke(self, args: MolarityArgs) -> ToolResult:
+        volume = Quantity(args.volume, args.volume_unit)
+        moles = Quantity(args.moles, "mol") if args.moles is not None else None
+        mass = Quantity(args.mass_g, "g") if args.mass_g is not None else None
+        return _solve_molarity(volume, moles, mass, args.formula)
 
-        body = "\n".join(f"{i}. {s}" for i, s in enumerate(steps, start=1))
-        return ToolResult(f"The molarity is **{_fmt(molarity)} mol/L**.\n\n{body}")
+
+def _solve_molarity(
+    volume: Quantity, moles: Quantity | None, mass: Quantity | None, formula: str | None
+) -> ToolResult:
+    liters = volume.value * _liters_factor(volume.unit)
+    if liters <= 0:
+        raise ValueError("The volume must be greater than zero.")
+
+    steps: list[str] = []
+    if volume.unit.lower() != "l":
+        steps.append(f"V = {_fmt(volume.value)} {volume.unit} = {_fmt(liters)} L")
+
+    if moles is not None:
+        n = moles.value * _TO_MOL[moles.unit.lower()]
+        if moles.unit.lower() == "mmol":
+            steps.append(f"n = {_fmt(moles.value)} mmol = {_fmt(n)} mol")
+        else:
+            steps.append(f"n = {_fmt(n)} mol")
+    else:
+        assert mass is not None
+        assert formula
+        try:
+            mm = molar_mass(formula)
+        except FormulaError as e:
+            raise ValueError(f"I couldn't read **{formula}** as a formula: {e}") from e
+        grams = mass.value * _TO_GRAMS[mass.unit.lower()]
+        n = grams / mm
+        steps.append(f"M({formula}) = {mm:.3f} g/mol")
+        steps.append(f"n = m / M = {_fmt(grams)} g / {mm:.3f} g/mol = {_fmt(n)} mol")
+
+    molarity = n / liters
+    steps.append(f"c = n / V = {_fmt(n)} mol / {_fmt(liters)} L = **{_fmt(molarity)} M**")
+
+    body = "\n".join(f"{i}. {s}" for i, s in enumerate(steps, start=1))
+    return ToolResult(
+        f"The molarity is **{_fmt(molarity)} mol/L**.\n\n{body}",
+        data={"molarity": float(_fmt(molarity, 6)), "moles": float(_fmt(n, 6)), "unit": "mol/L"},
+    )

@@ -122,6 +122,8 @@ textarea {
 .main {
   min-width: 0;
   display: grid;
+  /* minmax(0, …): a long chat title must truncate, not widen the column. */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
   height: 100vh;
 }
@@ -1210,4 +1212,114 @@ textarea {
   .footer {
     padding: 10px 14px 14px;
   }
+}
+
+/* --- Runnable code blocks ------------------------------------------------- */
+.codeBlock {
+  margin: 0.7em 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--code-bg);
+  overflow: hidden;
+}
+.codeToolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px 4px 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.codeLang {
+  color: var(--muted);
+  font-family: var(--mono);
+  text-transform: lowercase;
+}
+.codeToolbar .spacer {
+  flex: 1;
+}
+.iconButton.small {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 12px;
+  width: auto;
+}
+.button.small {
+  padding: 3px 10px;
+  font-size: 12px;
+  border-radius: 7px;
+}
+.prose .codeBlock pre {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+.codeEditor {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 0;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+  tab-size: 4;
+}
+.codeEditor:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.codeInput {
+  border-top: 1px solid var(--border);
+}
+.codeInput label {
+  display: block;
+  padding: 6px 12px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.runOutput {
+  margin: 0;
+  padding: 8px 12px 10px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 13px;
+}
+.runOutput.failed {
+  background: var(--danger-bg);
+}
+.runStatus {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.runOutput.failed .runStatus {
+  color: var(--danger);
+}
+.prose .runStream {
+  margin: 0 0 6px;
+  padding: 8px 10px;
+  max-height: 280px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--code-bg);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  white-space: pre-wrap;
+}
+.prose .runStream.stderr {
+  color: var(--danger);
+}
+.runHint {
+  margin: 6px 0 0;
+  line-height: 1.5;
+}
+.runHint::before {
+  content: "Hint: ";
+  font-weight: 600;
 }
