@@ -14,6 +14,7 @@ from stem_tutor.llm.fake import FakeProvider
 from stem_tutor.rag.chunking import tokenize
 from stem_tutor.rag.embeddings import Matrix
 from stem_tutor.rag.hybrid import HybridRetriever
+from stem_tutor.tools.base import default_registry
 
 DOCS = {
     "recursion.md": (
@@ -86,6 +87,12 @@ def fake_llm() -> FakeProvider:
 def client(
     settings: Settings, retriever: HybridRetriever, fake_llm: FakeProvider
 ) -> Iterator[TestClient]:
-    app = create_app(settings, llm=fake_llm, retriever=retriever, preload_model=False)
+    app = create_app(
+        settings,
+        llm=fake_llm,
+        retriever=retriever,
+        tools=default_registry(load_plugins=False),  # independent of installed plugins
+        preload_model=False,
+    )
     with TestClient(app) as c:
         yield c

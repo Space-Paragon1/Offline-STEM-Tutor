@@ -32,6 +32,7 @@ export type HealthResponse = {
   llm: { provider: string; ready: boolean; error: string | null; model: string | null };
   index: { chunks: number; documents: number; vectors: boolean; docs_dir: string };
   tools: number;
+  code_runner?: boolean;
 };
 
 export type Conversation = {
@@ -244,3 +245,20 @@ export async function streamAsk(
     }
   }
 }
+
+// --- Code runner --------------------------------------------------------------
+export type RunStatus = "ok" | "error" | "timeout" | "output_limit";
+
+export type RunResult = {
+  status: RunStatus;
+  stdout: string;
+  stderr: string;
+  exit_code: number | null;
+  duration_ms: number;
+  truncated: boolean;
+  error: { type: string; message: string; line: number | null } | null;
+  explanation: string | null;
+};
+
+export const runPython = (code: string, stdin = "") =>
+  request<RunResult>("/v1/run", json("POST", { code, stdin }));

@@ -19,6 +19,7 @@ import { ProgressView } from "./components/ProgressView";
 import { Sidebar } from "./components/Sidebar";
 import { statusText, useHealth } from "./hooks/useHealth";
 import { useTheme } from "./hooks/useTheme";
+import { CodeRunnerContext } from "./lib/code";
 import { ChatMessage, fromStored, newKey, View } from "./types";
 
 const EXAMPLES: Record<Subject, string[]> = {
@@ -219,144 +220,146 @@ export default function App() {
   const dot = offline ? "bad" : health?.llm.ready ? "good" : "warn";
 
   return (
-    <div className="layout">
-      <Sidebar
-        view={view}
-        onView={changeView}
-        conversations={conversations}
-        activeId={activeId}
-        disabled={streaming}
-        onNew={newChat}
-        onSelect={selectConversation}
-        onDelete={removeConversation}
-        onOpenLibrary={() => setLibraryOpen(true)}
-        documentCount={health?.index.documents ?? 0}
-      />
+    <CodeRunnerContext.Provider value={health?.code_runner === true && !offline}>
+      <div className="layout">
+        <Sidebar
+          view={view}
+          onView={changeView}
+          conversations={conversations}
+          activeId={activeId}
+          disabled={streaming}
+          onNew={newChat}
+          onSelect={selectConversation}
+          onDelete={removeConversation}
+          onOpenLibrary={() => setLibraryOpen(true)}
+          documentCount={health?.index.documents ?? 0}
+        />
 
-      <main className="main">
-        <header className="topbar">
-          <div className="topbarTitle">
-            <h1>{activeTitle}</h1>
-            <span className="status" role="status">
-              <span className={`statusDot ${dot}`} aria-hidden />
-              {statusText(health, offline)}
-            </span>
-          </div>
-          <div className="controls">
-            <div className="segmented" role="radiogroup" aria-label="Subject">
-              {(["cs", "chem"] as const).map((s) => (
-                <button
-                  key={s}
-                  role="radio"
-                  aria-checked={subject === s}
-                  className={subject === s ? "on" : ""}
-                  onClick={() => setSubject(s)}
-                  disabled={streaming}
-                >
-                  {s === "cs" ? "Computer Science" : "Chemistry"}
-                </button>
-              ))}
+        <main className="main">
+          <header className="topbar">
+            <div className="topbarTitle">
+              <h1>{activeTitle}</h1>
+              <span className="status" role="status">
+                <span className={`statusDot ${dot}`} aria-hidden />
+                {statusText(health, offline)}
+              </span>
             </div>
-            {view === "chat" ? (
-              <select
-                className="select"
-                value={mode}
-                onChange={(e) => setMode(e.target.value as Mode)}
-                disabled={streaming}
-                aria-label="Mode"
-              >
-                {MODES.map((m) => (
-                  <option key={m.value} value={m.value}>
-                    {m.label}
-                  </option>
+            <div className="controls">
+              <div className="segmented" role="radiogroup" aria-label="Subject">
+                {(["cs", "chem"] as const).map((s) => (
+                  <button
+                    key={s}
+                    role="radio"
+                    aria-checked={subject === s}
+                    className={subject === s ? "on" : ""}
+                    onClick={() => setSubject(s)}
+                    disabled={streaming}
+                  >
+                    {s === "cs" ? "Computer Science" : "Chemistry"}
+                  </button>
                 ))}
-              </select>
-            ) : null}
-            <button
-              className="iconButton"
-              onClick={toggleTheme}
-              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-              title="Toggle theme"
-            >
-              {theme === "dark" ? "☀" : "☾"}
-            </button>
-          </div>
-        </header>
+              </div>
+              {view === "chat" ? (
+                <select
+                  className="select"
+                  value={mode}
+                  onChange={(e) => setMode(e.target.value as Mode)}
+                  disabled={streaming}
+                  aria-label="Mode"
+                >
+                  {MODES.map((m) => (
+                    <option key={m.value} value={m.value}>
+                      {m.label}
+                    </option>
+                  ))}
+                </select>
+              ) : null}
+              <button
+                className="iconButton"
+                onClick={toggleTheme}
+                aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+                title="Toggle theme"
+              >
+                {theme === "dark" ? "☀" : "☾"}
+              </button>
+            </div>
+          </header>
 
-        {view === "chat" ? (
-          <>
-            <section className="chat" aria-live="polite">
-              <div className="chatInner">
-                {messages.length === 0 ? (
-                  <div className="empty">
-                    <h2>What are we learning today?</h2>
-                    <p className="muted">
-                      Exact answers for formulas and complexity, cited answers from your own
-                      documents, all running on this computer.
-                    </p>
-                    <div className="examples">
-                      {EXAMPLES[subject].map((ex) => (
-                        <button key={ex} className="example" onClick={() => void send(ex)}>
-                          {ex}
-                        </button>
-                      ))}
+          {view === "chat" ? (
+            <>
+              <section className="chat" aria-live="polite">
+                <div className="chatInner">
+                  {messages.length === 0 ? (
+                    <div className="empty">
+                      <h2>What are we learning today?</h2>
+                      <p className="muted">
+                        Exact answers for formulas and complexity, cited answers from your own
+                        documents, all running on this computer.
+                      </p>
+                      <div className="examples">
+                        {EXAMPLES[subject].map((ex) => (
+                          <button key={ex} className="example" onClick={() => void send(ex)}>
+                            {ex}
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                  </div>
+                  ) : (
+                    messages.map((m) => <MessageBubble key={m.key} message={m} />)
+                  )}
+                  <div ref={endRef} />
+                </div>
+              </section>
+
+              <footer className="footer">
+                <div className="footerInner">
+                  {error ? (
+                    <p className="error" role="alert">
+                      {error}
+                    </p>
+                  ) : null}
+                  <Composer
+                    ref={composerRef}
+                    value={question}
+                    onChange={setQuestion}
+                    onSend={() => void send()}
+                    onStop={stop}
+                    streaming={streaming}
+                    placeholder={`Ask a ${subject === "chem" ? "chemistry" : "computer science"} question… (Enter to send, Shift+Enter for a new line)`}
+                  />
+                </div>
+              </footer>
+            </>
+          ) : (
+            <section className="chat">
+              <div className="chatInner">
+                {view === "practice" ? (
+                  <PracticeView
+                    key={`${subject}-${practice.nonce}`}
+                    subject={subject}
+                    initialSkill={practice.skill}
+                    autoStart={practice.auto}
+                    onShowProgress={() => setView("progress")}
+                  />
                 ) : (
-                  messages.map((m) => <MessageBubble key={m.key} message={m} />)
+                  <ProgressView
+                    key={subject}
+                    subject={subject}
+                    onPractice={(s) => openPractice(s, true)}
+                  />
                 )}
-                <div ref={endRef} />
               </div>
             </section>
+          )}
+        </main>
 
-            <footer className="footer">
-              <div className="footerInner">
-                {error ? (
-                  <p className="error" role="alert">
-                    {error}
-                  </p>
-                ) : null}
-                <Composer
-                  ref={composerRef}
-                  value={question}
-                  onChange={setQuestion}
-                  onSend={() => void send()}
-                  onStop={stop}
-                  streaming={streaming}
-                  placeholder={`Ask a ${subject === "chem" ? "chemistry" : "computer science"} question… (Enter to send, Shift+Enter for a new line)`}
-                />
-              </div>
-            </footer>
-          </>
-        ) : (
-          <section className="chat">
-            <div className="chatInner">
-              {view === "practice" ? (
-                <PracticeView
-                  key={`${subject}-${practice.nonce}`}
-                  subject={subject}
-                  initialSkill={practice.skill}
-                  autoStart={practice.auto}
-                  onShowProgress={() => setView("progress")}
-                />
-              ) : (
-                <ProgressView
-                  key={subject}
-                  subject={subject}
-                  onPractice={(s) => openPractice(s, true)}
-                />
-              )}
-            </div>
-          </section>
-        )}
-      </main>
-
-      {libraryOpen ? (
-        <LibraryPanel
-          onClose={() => setLibraryOpen(false)}
-          onChanged={() => void refreshHealth()}
-        />
-      ) : null}
-    </div>
+        {libraryOpen ? (
+          <LibraryPanel
+            onClose={() => setLibraryOpen(false)}
+            onChanged={() => void refreshHealth()}
+          />
+        ) : null}
+      </div>
+    </CodeRunnerContext.Provider>
   );
 }

@@ -9,7 +9,7 @@ flowchart LR
     UI["React UI<br/>(Tauri window or browser)"] -- "HTTP /v1 + SSE" --> API["FastAPI<br/>stem_tutor.api"]
     API --> DB[("tutor.db<br/>SQLite conversations")]
     API --> T["Tutor pipeline<br/>stem_tutor.core.tutor"]
-    T -- "1. match?" --> TR["Tool registry<br/>molar mass · molarity · complexity · plugins"]
+    T -- "1. match?" --> TR["Tool registry<br/>balance · pH · gas law · molar mass · molarity · complexity · plugins"]
     T -- "2. retrieve" --> R["Hybrid retriever<br/>BM25 + vectors, RRF"]
     T -- "3. generate" --> L["LLM provider<br/>llama.cpp · Ollama · fake"]
     R --- IDX[("data/index<br/>chunks.jsonl · embeddings.npy")]
@@ -114,6 +114,63 @@ rated *Again*, partial credit *Hard* and a correct answer *Good*; the next
 review is scheduled for when predicted recall drops to 90%. Due skills come
 first in the smart mix and in the dashboard's suggestion.
 
+## Tools, typed calls and MCP
+
+```mermaid
+flowchart LR
+    Q[Chat question] -- "matches() → run()" --> R[ToolRegistry]
+    H["POST /v1/tools/{name}/call"] -- "call(name, args)" --> R
+    M["MCP client<br/>tools/call"] -- "call(name, args)" --> R
+    R --> T["Tool<br/>built-in or plugin"]
+    T --> A["ToolResult<br/>Markdown answer + data"]
+```
+
+A tool has two ways in. Chat sends free text: `matches()` decides whether the
+tool applies and `run()` reads the numbers out of the question. Programs send
+typed arguments: `ToolRegistry.call()` validates them against the tool's
+pydantic `args_model` and calls `invoke()`. Built-in tools parse free text into
+the same argument model and then call `invoke()`, so both paths share one
+solver and can't drift apart. The schemas are what `GET /v1/tools` and the MCP
+server publish, and what model-driven tool calling will use later.
+
+**The MCP server** (`stem_tutor/mcp/server.py`) is a small JSON-RPC 2.0
+implementation of MCP's `tools` capability over stdio, with no SDK dependency:
+`initialize` (with protocol version negotiation), `ping`, `tools/list` and
+`tools/call`. Results carry the Markdown answer as text and the tool's `data`
+as `structuredContent`. Bad arguments come back as a tool result with
+`isError: true`, so a calling model can read the message and fix its call;
+unknown tools and methods are JSON-RPC errors. Logs go to stderr, because
+stdout carries only protocol messages; a test runs the real process to check
+exactly that.
+
+## The code runner
+
+`POST /v1/run`, the Run button and the `run_python` MCP tool all use
+`stem_tutor/runner/sandbox.py`. Each run gets a fresh temporary folder and a new
+interpreter (`python -I -B`, so no environment variables, user site-packages
+or script-folder imports), started in its own process group with an empty
+environment. `_guard.py` runs first inside that interpreter:
+
+- **Resource limits** (`resource.setrlimit`): CPU time, file size (which also
+  caps output, because stdout is a file), no core dumps; address space on
+  Linux; no new processes on macOS. The parent also enforces a wall-clock
+  timeout and kills the whole process group.
+- **An audit hook** (PEP 578) refuses sockets, subprocesses, `exec`/`fork`/
+  `spawn`, `ctypes`, writing or deleting files outside the run's folder, and
+  reading files outside that folder and Python's own libraries.
+
+Tracebacks are trimmed to the student's own frames, and
+`runner/explain.py` turns the final exception into a hint (an off-by-one
+`IndexError`, adding text to a number, a missing colon) without calling the
+model.
+
+This protects against mistakes, not attackers. Audit hooks are a monitoring
+tool rather than a security boundary, and Python code that sets out to escape
+an in-process hook can. The runner is meant for a student running code from
+their own tutor on their own computer. Running code from untrusted users would
+need OS-level isolation (a container, gVisor, or a WebAssembly build of Python),
+which the roadmap lists as future work.
+
 ## Package layout
 
 ```
@@ -122,14 +179,16 @@ backend/stem_tutor/
 ├── core/           Domain types, prompts, and the Tutor pipeline
 ├── learning/       Packs, question generators, grading, BKT, FSRS, Learning service
 ├── llm/            LLMProvider protocol; llama.cpp, Ollama and fake implementations
+├── mcp/            Model Context Protocol server over stdio
 ├── rag/            Chunking, BM25, embeddings, hybrid retrieval with RRF
+├── runner/         Sandboxed Python runner, guard script, error explanations
 ├── storage/        SQLite conversations and learning state; document library on disk
-├── tools/          Tool protocol + registry; chemistry and CS tools
+├── tools/          Tool protocol, registry, contract checks; chemistry and CS tools
 ├── config.py       Settings from STEM_TUTOR_* environment variables
-└── cli.py          stem-tutor serve | ingest | ask | practice | progress | packs | tools
+└── cli.py          stem-tutor serve | ingest | ask | practice | progress | packs | tools | mcp
 ```
 
-Dependencies point inward: `api` → (`core`, `learning`) → (`llm`, `rag`, `tools`). The core never
+Dependencies point inward: (`api`, `mcp`) → (`core`, `learning`, `runner`) → (`llm`, `rag`, `tools`). The core never
 imports FastAPI, so the same pipeline powers the HTTP API, the CLI and the tests.
 
 ## Design decisions
@@ -196,6 +255,9 @@ variables with the `STEM_TUTOR_` prefix or a `.env` file. The most useful ones:
 | `STEM_TUTOR_RETRIEVAL_TOP_K` | `3` | Chunks put in the prompt |
 | `STEM_TUTOR_DATA_DIR` | `backend/data` | Holds `docs/`, `index/`, `packs/` and `tutor.db` |
 | `STEM_TUTOR_MAX_UPLOAD_MB` | `50` | Largest document the library accepts |
+| `STEM_TUTOR_ENABLE_CODE_RUNNER` | `true` | The Run button, `POST /v1/run` and the `run_python` MCP tool |
+| `STEM_TUTOR_RUN_TIMEOUT` | `5` | Seconds before a program is stopped |
+| `STEM_TUTOR_RUN_MEMORY_MB` | `512` | Memory limit for programs (Linux only) |
 
 ## API
 
@@ -203,8 +265,10 @@ Interactive docs are served at `http://127.0.0.1:8123/docs` while the backend ru
 
 | Method | Path | Description |
 |---|---|---|
-| `GET` | `/v1/health` | Version, model status, index size, tool count |
-| `GET` | `/v1/tools` | Registered tools and their subjects |
+| `GET` | `/v1/health` | Version, model status, index size, tool count, whether the code runner is on |
+| `GET` | `/v1/tools` | Registered tools, their subjects and the JSON Schema of their arguments |
+| `POST` | `/v1/tools/{name}/call` | Run a tool with typed `arguments`; returns the answer and `data` |
+| `POST` | `/v1/run` | Run Python in the sandbox; output, error (type, message, line) and a hint |
 | `POST` | `/v1/ingest` | Re-index `data/docs` |
 | `POST` | `/v1/ask` | Ask a question; returns answer, route, citations, latency |
 | `POST` | `/v1/ask/stream` | Same, streamed as SSE events `start`, `token`, `error`, `done` |
@@ -227,7 +291,8 @@ Interactive docs are served at `http://127.0.0.1:8123/docs` while the backend ru
 Practice (`PracticeView`: setup, one question at a time with instant feedback,
 summary) and Progress (`ProgressView`). It composes small components:
 `Sidebar` (sections and conversations), `MessageBubble` (Markdown with KaTeX, mhchem and
-highlight.js, citations, copy), `Composer` and `LibraryPanel`. `src/api.ts` is
+highlight.js, citations, copy; Python code blocks become a `CodeBlock` that can be
+edited and run), `Composer` and `LibraryPanel`. `src/api.ts` is
 the only module that talks to the backend; `streamAsk` reads the SSE body with
 `fetch` and a small incremental parser (`src/lib/sse.ts`) because `EventSource`
 cannot send a POST body. Tests use Vitest and Testing Library against a mocked

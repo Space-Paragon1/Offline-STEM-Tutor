@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stem-tutor-half-life"
+version = "0.1.0"
+description = "Example Offline STEM Tutor plugin: radioactive decay and half-life."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = ["stem-tutor>=0.5"]
+
+# This is what makes it a plugin: the tutor loads every entry point in this group.
+[project.entry-points."stem_tutor.tools"]
+half_life = "stem_tutor_half_life:HalfLifeTool"
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "PT"]
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["stem_tutor_half_life"]
+known-third-party = ["stem_tutor"]

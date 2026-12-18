@@ -3,9 +3,20 @@ from __future__ import annotations
 import pytest
 
 from stem_tutor.core.types import Subject
-from stem_tutor.tools.base import ToolRegistry, ToolResult, default_registry
+from stem_tutor.tools.base import (
+    TOOL_NAME_RE,
+    StructuredTool,
+    ToolError,
+    ToolInputError,
+    ToolRegistry,
+    ToolResult,
+    UnknownToolError,
+    default_registry,
+    input_schema,
+)
 from stem_tutor.tools.chemistry import MolarityTool, MolarMassTool
 from stem_tutor.tools.cs import ComplexityTool
+from stem_tutor.tools.testing import assert_valid_tool, check_tool
 
 
 class TestMolarMassTool:
@@ -100,7 +111,14 @@ class EchoTool:
 class TestRegistry:
     def test_default_registry_has_builtins(self) -> None:
         names = {t.name for t in default_registry(load_plugins=False)}
-        assert names == {"molar_mass", "molarity", "complexity"}
+        assert names == {
+            "balance_equation",
+            "molarity",
+            "ph",
+            "ideal_gas",
+            "molar_mass",
+            "complexity",
+        }
 
     def test_find_respects_subject(self) -> None:
         reg = default_registry(load_plugins=False)
@@ -130,3 +148,109 @@ class TestRegistry:
     def test_entry_points_load_without_duplicates(self) -> None:
         reg = default_registry(load_plugins=True)
         assert len({t.name for t in reg}) == len(reg)
+
+
+class TestStructuredCalls:
+    reg = default_registry(load_plugins=False)
+
+    def test_every_builtin_is_structured_with_a_valid_name(self) -> None:
+        for tool in self.reg:
+            assert isinstance(tool, StructuredTool), tool.name
+            assert TOOL_NAME_RE.match(tool.name)
+
+    def test_call_returns_answer_and_data(self) -> None:
+        result = self.reg.call("molar_mass", {"formula": "H2SO4"})
+        assert "98.072 g/mol" in result.answer
+        assert result.data == {"formula": "H2SO4", "molar_mass": 98.072, "unit": "g/mol"}
+
+    def test_molarity_from_mass(self) -> None:
+        result = self.reg.call(
+            "molarity", {"mass_g": 10, "formula": "NaCl", "volume": 500, "volume_unit": "mL"}
+        )
+        assert result.data["molarity"] == pytest.approx(0.3422, rel=1e-3)
+
+    def test_complexity_by_name(self) -> None:
+        assert self.reg.call("complexity", {"algorithm": "heapsort"}).data["worst"] == "O(n log n)"
+
+    def test_bad_arguments_name_the_field(self) -> None:
+        with pytest.raises(ToolInputError, match="formula") as info:
+            self.reg.call("molar_mass", {})
+        assert info.value.errors[0]["loc"] == ("formula",)
+
+    def test_cross_field_rule_reads_cleanly(self) -> None:
+        with pytest.raises(ToolInputError, match=r"^give either moles, or mass_g and formula$"):
+            self.reg.call("molarity", {"volume": 1})
+
+    def test_tool_failure_is_a_tool_error(self) -> None:
+        with pytest.raises(ToolError, match="couldn't read"):
+            self.reg.call("molar_mass", {"formula": "Xx2"})
+
+    def test_unknown_tool(self) -> None:
+        with pytest.raises(UnknownToolError):
+            self.reg.call("nope", {})
+
+    def test_free_text_tool_gets_a_question_schema(self) -> None:
+        class Echo:
+            name = "echo"
+            description = "Echoes."
+            subjects = frozenset({Subject.CS})
+
+            def matches(self, question: str) -> bool:
+                return True
+
+            def run(self, question: str) -> ToolResult:
+                return ToolResult(question.upper())
+
+        reg = ToolRegistry([Echo()])
+        assert input_schema(Echo())["required"] == ["question"]
+        assert reg.call("echo", {"question": "hi"}).answer == "HI"
+
+    def test_schemas_are_json_schema_objects(self) -> None:
+        for tool in self.reg:
+            schema = input_schema(tool)
+            assert schema["type"] == "object"
+            assert "title" not in schema
+
+
+class TestContractChecks:
+    def test_builtins_pass(self) -> None:
+        for tool in default_registry(load_plugins=False):
+            assert_valid_tool(tool)
+
+    def test_reports_each_problem(self) -> None:
+        class Bad:
+            name = "Bad Name"
+            description = ""
+            subjects = frozenset({"chem"})
+
+            def matches(self, question: str) -> str:
+                return "yes"
+
+            def run(self, question: str) -> ToolResult:
+                return ToolResult("")
+
+        problems = check_tool(Bad())
+        assert len(problems) == 4
+        assert any("name 'Bad Name'" in p for p in problems)
+        assert any("description" in p for p in problems)
+        assert any("Subject values" in p for p in problems)
+        assert any("must return a bool" in p for p in problems)
+        with pytest.raises(AssertionError, match="Invalid tool"):
+            assert_valid_tool(Bad())
+
+    def test_not_a_tool(self) -> None:
+        assert "isn't a tool" in check_tool(object())[0]
+
+    def test_matches_that_raises(self) -> None:
+        class Crashy:
+            name = "crashy"
+            description = "Crashes."
+            subjects = frozenset({Subject.CS})
+
+            def matches(self, question: str) -> bool:
+                raise RuntimeError("boom")
+
+            def run(self, question: str) -> ToolResult:
+                return ToolResult("")
+
+        assert check_tool(Crashy()) == ["matches('') raised RuntimeError: boom"]

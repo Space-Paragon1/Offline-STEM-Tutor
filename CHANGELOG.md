@@ -4,6 +4,41 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] — Phase 4: Tool ecosystem
+
+### Added
+- Tools take typed arguments: each tool can declare a pydantic `args_model`,
+  published as JSON Schema in `GET /v1/tools` and callable at
+  `POST /v1/tools/{name}/call`. Tool results carry machine-readable `data`
+  alongside the Markdown answer.
+- `balance_equation`: balances equations with exact rational linear algebra,
+  including ionic and half-equations, and says why when an equation can't be
+  balanced or can be balanced more than one way.
+- `ph`: pH and pOH for strong and weak acids and bases (25 named species, or
+  any Ka/Kb), solved exactly with the shortcut checked, and correct for very
+  dilute solutions.
+- `ideal_gas`: PV = nRT for any unknown, with unit conversions and STP.
+- Code runner: `POST /v1/run` runs Python in a separate interpreter with time,
+  output, file-size and (on Linux) memory limits; an audit hook blocks the
+  network, other programs and files outside the run's own folder. Errors come
+  with plain-language hints.
+- Python code blocks in chat answers can be edited and run, with an input box
+  for `input()`.
+- MCP server: `stem-tutor mcp` serves the tools, `search_library` and
+  `run_python` to MCP clients over stdio.
+- Plugin SDK: `docs/PLUGINS.md`, `stem_tutor.tools.testing.assert_valid_tool`,
+  `stem-tutor tools --check` and `--call`, and an example plugin
+  (`examples/plugin-half-life`) that CI installs and tests like a third party.
+- 147 new backend tests (410 in total), 5 new frontend tests (44 in total), and
+  9 tests in the example plugin.
+
+### Changed
+- Health reports whether the code runner is enabled (`code_runner`).
+- Backend tests no longer depend on which plugins are installed.
+
+### Fixed
+- A long chat title no longer widens the main column past the window.
+
 ## [0.4.0] — Phase 3: Learning intelligence
 
 ### Added

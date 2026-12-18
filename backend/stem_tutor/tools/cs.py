@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from pydantic import BaseModel, Field
+
 from stem_tutor.core.types import Subject
 from stem_tutor.tools.base import ToolResult
 
@@ -88,10 +90,17 @@ def lookup(question: str) -> Complexity | None:
     return None
 
 
+class ComplexityArgs(BaseModel):
+    algorithm: str = Field(
+        min_length=2, max_length=200, description="An algorithm or data structure, e.g. heapsort."
+    )
+
+
 class ComplexityTool:
     name = "complexity"
     description = "Looks up the time and space complexity of common algorithms."
     subjects = frozenset({Subject.CS})
+    args_model = ComplexityArgs
 
     def matches(self, question: str) -> bool:
         return bool(_TRIGGER_RE.search(question.lower())) and lookup(question) is not None
@@ -100,9 +109,27 @@ class ComplexityTool:
         info = lookup(question)
         if info is None:  # pragma: no cover - guarded by matches()
             raise ValueError("No known algorithm in the question.")
+        return self._answer(info)
+
+    def invoke(self, args: ComplexityArgs) -> ToolResult:
+        info = lookup(args.algorithm)
+        if info is None:
+            known = ", ".join(c.name for c in ALGORITHMS)
+            raise ValueError(f"I don't have **{args.algorithm}** in my table. I know: {known}.")
+        return self._answer(info)
+
+    @staticmethod
+    def _answer(info: Complexity) -> ToolResult:
         return ToolResult(
             f"**{info.name}**\n\n"
             "| Case | Time |\n|---|---|\n"
             f"| Best | {info.best} |\n| Average | {info.average} |\n| Worst | {info.worst} |\n\n"
-            f"**Space:** {info.space}\n\n{info.note}"
+            f"**Space:** {info.space}\n\n{info.note}",
+            data={
+                "algorithm": info.name,
+                "best": info.best,
+                "average": info.average,
+                "worst": info.worst,
+                "space": info.space,
+            },
         )
