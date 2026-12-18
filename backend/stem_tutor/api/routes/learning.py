@@ -1,0 +1,132 @@
+"""Practice quizzes, grading and progress."""
+
+from __future__ import annotations
+
+from fastapi import APIRouter, HTTPException, Response
+
+from stem_tutor.api.deps import ServicesDep
+from stem_tutor.api.schemas import (
+    AnswerOut,
+    AnswerRequest,
+    PackOut,
+    ProgressOut,
+    QuestionOut,
+    QuizOut,
+    QuizRequest,
+    SkillOut,
+    SkillProgressOut,
+    SuggestionOut,
+)
+from stem_tutor.core.types import Subject
+from stem_tutor.learning import UnknownQuestionError, UnknownSkillError
+from stem_tutor.learning.models import MultipleChoice, Numeric, Question
+from stem_tutor.learning.service import SkillProgress
+
+router = APIRouter(tags=["learning"])
+
+
+def _question_out(q: Question) -> QuestionOut:
+    return QuestionOut(
+        id=q.id,
+        skill_id=q.skill,
+        kind=q.kind,
+        prompt=q.prompt,
+        options=q.options if isinstance(q, MultipleChoice) else None,
+        unit=(q.unit or None) if isinstance(q, Numeric) else None,
+    )
+
+
+def _progress_out(p: SkillProgress) -> SkillProgressOut:
+    return SkillProgressOut(
+        skill_id=p.skill.id,
+        name=p.skill.name,
+        subject=p.skill.subject,
+        pack=p.pack,
+        mastery=round(p.mastery, 4),
+        attempts=p.attempts,
+        correct=p.correct,
+        accuracy=p.accuracy,
+        due=p.due.isoformat() if p.due else None,
+        status=p.status,
+        has_questions=p.has_questions,
+    )
+
+
+@router.get("/packs", response_model=list[PackOut])
+def list_packs(services: ServicesDep) -> list[PackOut]:
+    bank = services.learning.bank
+    return [
+        PackOut(
+            id=p.id,
+            name=p.name,
+            version=p.version,
+            description=p.description,
+            skills=sum(bank.pack_of(s.id) == p.id for s in bank.skills.values()),
+            questions=len(p.questions),
+        )
+        for p in bank.packs.values()
+    ]
+
+
+@router.get("/skills", response_model=list[SkillOut])
+def list_skills(services: ServicesDep, subject: Subject | None = None) -> list[SkillOut]:
+    bank = services.learning.bank
+    return [
+        SkillOut(
+            id=s.id,
+            name=s.name,
+            subject=s.subject,
+            description=s.description,
+            pack=bank.pack_of(s.id),
+            questions=bank.question_count(s.id),
+            generated=bank.is_generated(s.id),
+        )
+        for s in bank.skills_for(subject)
+    ]
+
+
+@router.post("/quiz", response_model=QuizOut)
+def start_quiz(body: QuizRequest, services: ServicesDep) -> QuizOut:
+    try:
+        questions = services.learning.quiz(body.subject, body.skill_id, body.count)
+    except UnknownSkillError:
+        raise HTTPException(status_code=404, detail=f"Unknown skill: {body.skill_id}") from None
+    return QuizOut(questions=[_question_out(q) for q in questions])
+
+
+@router.post("/quiz/answer", response_model=AnswerOut)
+def answer_question(body: AnswerRequest, services: ServicesDep) -> AnswerOut:
+    try:
+        result = services.learning.answer(body.question_id, body.answer)
+    except UnknownQuestionError:
+        raise HTTPException(status_code=404, detail="Unknown question") from None
+    return AnswerOut(
+        correct=result.grade.correct,
+        score=result.grade.score,
+        feedback=result.grade.feedback,
+        expected=result.grade.expected,
+        explanation=result.question.explanation,
+        mastery_before=round(result.mastery_before, 4),
+        skill=_progress_out(result.progress),
+    )
+
+
+@router.get("/progress", response_model=ProgressOut)
+def get_progress(services: ServicesDep, subject: Subject | None = None) -> ProgressOut:
+    p = services.learning.progress(subject)
+    return ProgressOut(
+        skills=[_progress_out(s) for s in p.skills],
+        attempts=p.attempts,
+        correct=p.correct,
+        accuracy=p.correct / p.attempts if p.attempts else None,
+        streak_days=p.streak_days,
+        due_count=p.due_count,
+        mastered_count=p.mastered_count,
+        suggestion=SuggestionOut(skill_id=p.suggestion.skill_id, reason=p.suggestion.reason),
+    )
+
+
+@router.delete("/progress", status_code=204)
+def reset_progress(services: ServicesDep) -> Response:
+    services.learning.reset()
+    return Response(status_code=204)

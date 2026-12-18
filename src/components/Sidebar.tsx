@@ -1,4 +1,11 @@
 import { Conversation, conversationExportUrl } from "../api";
+import type { View } from "../types";
+
+const VIEWS: { id: View; label: string; icon: string }[] = [
+  { id: "chat", label: "Chat", icon: "💬" },
+  { id: "practice", label: "Practice", icon: "✎" },
+  { id: "progress", label: "Progress", icon: "▤" },
+];
 
 function relativeTime(iso: string, now = Date.now()): string {
   const minutes = Math.round((now - new Date(iso).getTime()) / 60000);
@@ -11,6 +18,8 @@ function relativeTime(iso: string, now = Date.now()): string {
 }
 
 type Props = {
+  view: View;
+  onView: (view: View) => void;
   conversations: Conversation[];
   activeId: string | null;
   disabled: boolean;
@@ -22,9 +31,9 @@ type Props = {
 };
 
 export function Sidebar(props: Props) {
-  const { conversations, activeId, disabled } = props;
+  const { conversations, activeId, disabled, view } = props;
   return (
-    <aside className="sidebar" aria-label="Conversations">
+    <aside className="sidebar" aria-label="Sidebar">
       <div className="brand">
         <span className="brandMark" aria-hidden>
           ∑
@@ -32,16 +41,33 @@ export function Sidebar(props: Props) {
         <span>STEM Tutor</span>
       </div>
 
+      <nav className="viewNav" aria-label="Sections">
+        {VIEWS.map((v) => (
+          <button
+            key={v.id}
+            className={view === v.id ? "on" : ""}
+            aria-current={view === v.id ? "page" : undefined}
+            onClick={() => props.onView(v.id)}
+            disabled={disabled && v.id !== view}
+          >
+            <span aria-hidden>{v.icon}</span> {v.label}
+          </button>
+        ))}
+      </nav>
+
       <button className="button primary block" onClick={props.onNew} disabled={disabled}>
         New chat <kbd>Ctrl K</kbd>
       </button>
 
-      <nav className="convList">
+      <nav className="convList" aria-label="Saved chats">
         {conversations.length === 0 ? (
           <p className="muted small">No saved chats yet.</p>
         ) : (
           conversations.map((c) => (
-            <div key={c.id} className={`convItem ${c.id === activeId ? "active" : ""}`}>
+            <div
+              key={c.id}
+              className={`convItem ${c.id === activeId && view === "chat" ? "active" : ""}`}
+            >
               <button
                 className="convSelect"
                 onClick={() => props.onSelect(c.id)}

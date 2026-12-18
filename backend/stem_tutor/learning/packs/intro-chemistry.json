@@ -1,0 +1,117 @@
+{
+  "id": "intro-chemistry",
+  "name": "Introductory Chemistry",
+  "version": "1.0.0",
+  "description": "Moles, solutions, acids and bases, and phenols. Molar mass and molarity questions are generated, with exact answers.",
+  "skills": [
+    {"id": "molar-mass", "name": "Molar mass", "subject": "chem", "description": "Molar mass of compounds, including hydrates."},
+    {"id": "molarity", "name": "Molarity", "subject": "chem", "description": "Concentration, moles in solution and dilution."},
+    {"id": "stoichiometry", "name": "Moles and stoichiometry", "subject": "chem", "description": "Converting grams, moles and particles; mole ratios."},
+    {"id": "acids-bases", "name": "Acids, bases and pH", "subject": "chem", "description": "pH of strong acids and bases; conjugate pairs."},
+    {"id": "phenols", "name": "Phenols", "subject": "chem", "description": "Acidity and reactions of phenols compared with alcohols."}
+  ],
+  "questions": [
+    {
+      "kind": "multiple_choice", "id": "chem-mm-unit", "skill": "molar-mass",
+      "prompt": "What is the unit of molar mass?",
+      "options": ["g/mol", "mol/g", "mol/L", "g/L"], "answer": 0,
+      "explanation": "Molar mass is the mass of one mole of a substance, in grams per mole."
+    },
+    {
+      "kind": "multiple_choice", "id": "chem-mm-compare", "skill": "molar-mass",
+      "prompt": "Which has the largest molar mass?",
+      "options": ["H2O", "CO2", "NH3", "CH4"], "answer": 1,
+      "explanation": "CO2 is 12.011 + 2 × 15.999 = 44.01 g/mol; H2O is 18.02, NH3 is 17.03 and CH4 is 16.04 g/mol."
+    },
+    {
+      "kind": "numeric", "id": "chem-molarity-moles", "skill": "molarity",
+      "prompt": "How many moles of NaOH are in 250 mL of a 0.40 mol/L solution?",
+      "answer": 0.1, "unit": "mol", "tolerance": 0.01,
+      "explanation": "Moles = concentration × volume = 0.40 mol/L × 0.250 L = 0.10 mol."
+    },
+    {
+      "kind": "numeric", "id": "chem-molarity-dilution", "skill": "molarity",
+      "prompt": "50 mL of 2.0 mol/L HCl is diluted with water to 200 mL. What is the new concentration?",
+      "answer": 0.5, "unit": "mol/L", "tolerance": 0.01,
+      "explanation": "C1V1 = C2V2, so C2 = 2.0 mol/L × 50 mL ÷ 200 mL = 0.50 mol/L."
+    },
+    {
+      "kind": "numeric", "id": "chem-stoich-water-moles", "skill": "stoichiometry",
+      "prompt": "How many moles of water are in 36.03 g of H2O?",
+      "answer": 2.0, "unit": "mol", "tolerance": 0.01,
+      "explanation": "Moles = mass ÷ molar mass = 36.03 g ÷ 18.015 g/mol = 2.000 mol."
+    },
+    {
+      "kind": "numeric", "id": "chem-stoich-combustion", "skill": "stoichiometry",
+      "prompt": "CH4 + 2 O2 → CO2 + 2 H2O. How many grams of CO2 form when 16.04 g of CH4 burns completely?",
+      "answer": 44.01, "unit": "g", "tolerance": 0.01,
+      "explanation": "16.04 g of CH4 is 1.000 mol. The ratio CH4 : CO2 is 1 : 1, so 1.000 mol of CO2 forms, which is 44.01 g."
+    },
+    {
+      "kind": "multiple_choice", "id": "chem-stoich-ratio", "skill": "stoichiometry",
+      "prompt": "2 H2 + O2 → 2 H2O. How many moles of O2 react with 4 mol of H2?",
+      "options": ["1 mol", "2 mol", "4 mol", "8 mol"], "answer": 1,
+      "explanation": "The ratio H2 : O2 is 2 : 1, so 4 mol of H2 needs 2 mol of O2."
+    },
+    {
+      "kind": "numeric", "id": "chem-stoich-avogadro", "skill": "stoichiometry",
+      "prompt": "How many molecules are in 0.50 mol of CO2? (Avogadro's number is 6.022 × 10^23 per mol.)",
+      "answer": 3.011e23, "unit": "", "tolerance": 0.01,
+      "explanation": "Molecules = moles × Avogadro's number = 0.50 × 6.022 × 10^23 = 3.011 × 10^23."
+    },
+    {
+      "kind": "numeric", "id": "chem-ph-strong-acid", "skill": "acids-bases",
+      "prompt": "What is the pH of 0.010 mol/L HCl? (HCl is a strong acid.)",
+      "answer": 2.0, "unit": "", "tolerance": 0, "abs_tolerance": 0.05,
+      "explanation": "A strong acid fully dissociates, so [H+] = 0.010 mol/L and pH = −log10(0.010) = 2.0."
+    },
+    {
+      "kind": "numeric", "id": "chem-ph-strong-base", "skill": "acids-bases",
+      "prompt": "What is the pH of 0.0010 mol/L NaOH at 25 °C?",
+      "answer": 11.0, "unit": "", "tolerance": 0, "abs_tolerance": 0.05,
+      "explanation": "[OH−] = 0.0010 mol/L, so pOH = 3.0 and pH = 14.0 − 3.0 = 11.0."
+    },
+    {
+      "kind": "multiple_choice", "id": "chem-conjugate-base", "skill": "acids-bases",
+      "prompt": "What is the conjugate base of HCl?",
+      "options": ["Cl⁻", "H3O⁺", "OH⁻", "H2Cl⁺"], "answer": 0,
+      "explanation": "A conjugate base is what remains after an acid gives up H⁺: HCl → H⁺ + Cl⁻."
+    },
+    {
+      "kind": "multiple_choice", "id": "chem-ph-scale", "skill": "acids-bases",
+      "prompt": "A solution at pH 3 has how many times the H⁺ concentration of a solution at pH 5?",
+      "options": ["2", "20", "100", "1000"], "answer": 2,
+      "explanation": "pH is a base-10 log scale. Two pH units is a factor of 10² = 100."
+    },
+    {
+      "kind": "multiple_choice", "id": "chem-phenol-pka", "skill": "phenols",
+      "prompt": "Roughly what is the pKa of phenol?",
+      "options": ["4.8", "10", "16", "25"], "answer": 1,
+      "explanation": "Phenol's pKa is about 10: far more acidic than ethanol (about 16), but weaker than acetic acid (4.8)."
+    },
+    {
+      "kind": "multiple_choice", "id": "chem-phenol-naoh", "skill": "phenols",
+      "prompt": "What forms when phenol reacts with aqueous NaOH?",
+      "options": ["Sodium phenoxide and water", "Benzene and NaOH", "No reaction", "Phenyl chloride and water"], "answer": 0,
+      "explanation": "Phenol is acidic enough to react with NaOH: C6H5OH + NaOH → C6H5O⁻Na⁺ + H2O. Ethanol does not react this way."
+    },
+    {
+      "kind": "multiple_choice", "id": "chem-williamson", "skill": "phenols",
+      "prompt": "In a Williamson ether synthesis, Ar–O⁻Na⁺ + R–X → Ar–O–R + NaX. Which alkyl halides R–X work best?",
+      "options": ["Methyl or primary", "Secondary", "Tertiary", "Any alkyl halide works equally well"], "answer": 0,
+      "explanation": "The reaction is SN2. Secondary and tertiary halides mostly undergo elimination instead."
+    },
+    {
+      "kind": "short_answer", "id": "chem-phenol-acidity", "skill": "phenols",
+      "prompt": "Why is phenol more acidic than ethanol?",
+      "rubric": [
+        {"any_of": ["phenoxide", "conjugate base", "anion", "negative ion"], "feedback": "Say what forms when phenol loses H⁺: the phenoxide ion."},
+        {"any_of": ["resonan", "delocali", "spread over", "benzene ring", "aromatic ring"], "feedback": "Explain that the negative charge is delocalised into the benzene ring by resonance."},
+        {"any_of": ["stabili", "stable", "lower energy"], "feedback": "Say that this delocalisation stabilises the phenoxide ion, which favours losing H⁺."}
+      ],
+      "pass_score": 0.6,
+      "sample_answer": "When phenol loses H⁺ it forms the phenoxide ion, whose negative charge is delocalised into the benzene ring by resonance. This stabilises the phenoxide ion. The ethoxide ion has no such resonance, so ethanol is a much weaker acid.",
+      "explanation": "Acid strength depends on how stable the conjugate base is."
+    }
+  ]
+}

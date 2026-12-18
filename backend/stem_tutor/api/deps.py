@@ -8,6 +8,7 @@ from typing import Annotated
 from fastapi import Depends, HTTPException, Request
 
 from stem_tutor.core.tutor import Tutor
+from stem_tutor.learning import Learning
 from stem_tutor.storage.conversations import Conversation, ConversationStore
 from stem_tutor.storage.documents import DocumentLibrary
 
@@ -17,6 +18,7 @@ class Services:
     tutor: Tutor
     conversations: ConversationStore
     library: DocumentLibrary
+    learning: Learning
 
 
 def get_services(request: Request) -> Services:

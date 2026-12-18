@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import App from "./App";
+import { PROGRESS, QUESTIONS, SKILLS } from "./test/learningFixtures";
 import { HEALTH, jsonResponse, mockFetch, sse, streamResponse } from "./test/mockBackend";
 
 const CONV = {
@@ -61,7 +62,7 @@ describe("App", () => {
     });
 
     // The sidebar refreshes and shows the newly titled conversation.
-    const sidebar = screen.getByRole("complementary", { name: "Conversations" });
+    const sidebar = screen.getByRole("navigation", { name: "Saved chats" });
     expect(await within(sidebar).findByText("Why is phenol acidic?")).toBeInTheDocument();
   });
 
@@ -76,10 +77,24 @@ describe("App", () => {
           subject: "cs",
           mode: "quiz",
           messages: [
-            { id: 1, role: "user", content: "Quiz me", created_at: "", route: null,
-              latency_ms: null, citations: [] },
-            { id: 2, role: "assistant", content: "1. What is a stable sort?", created_at: "",
-              route: "llm", latency_ms: 900, citations: [] },
+            {
+              id: 1,
+              role: "user",
+              content: "Quiz me",
+              created_at: "",
+              route: null,
+              latency_ms: null,
+              citations: [],
+            },
+            {
+              id: 2,
+              role: "assistant",
+              content: "1. What is a stable sort?",
+              created_at: "",
+              route: "llm",
+              latency_ms: 900,
+              citations: [],
+            },
           ],
         }),
     });
@@ -121,5 +136,34 @@ describe("App", () => {
     await user.click(toggle);
     await waitFor(() => expect(document.documentElement.dataset.theme).not.toBe(before));
     expect(localStorage.getItem("stem-tutor-theme")).toBe(document.documentElement.dataset.theme);
+  });
+
+  it("moves between Chat, Progress and Practice", async () => {
+    const { calls } = mockFetch({
+      "GET /v1/health": () => jsonResponse(HEALTH),
+      "GET /v1/conversations": () => jsonResponse([]),
+      "GET /v1/progress": () => jsonResponse(PROGRESS),
+      "GET /v1/skills": () => jsonResponse(SKILLS),
+      "POST /v1/quiz": () => jsonResponse({ questions: QUESTIONS }),
+    });
+    const user = userEvent.setup();
+    render(<App />);
+    const sections = screen.getByRole("navigation", { name: "Sections" });
+
+    await user.click(within(sections).getByRole("button", { name: /Progress/ }));
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Progress");
+    expect(screen.queryByLabelText("Mode")).toBeNull();
+    expect(await screen.findByText("Recursion is due for review.")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Practise Recursion" }));
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Practice");
+    expect(await screen.findByText(/Question 1 of 2/)).toBeInTheDocument();
+    expect(calls.find((c) => c.path === "/v1/quiz")?.body).toMatchObject({
+      skill_id: "recursion",
+    });
+
+    await user.click(within(sections).getByRole("button", { name: /Chat/ }));
+    expect(screen.getByText("What are we learning today?")).toBeInTheDocument();
+    expect(screen.getByLabelText("Mode")).toBeInTheDocument();
   });
 });

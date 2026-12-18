@@ -16,10 +16,13 @@ student's laptop. No cloud APIs, no internet, no data leaving the device.
 - **Exact tools before the model**: molar mass, molarity and algorithm complexity are computed, not guessed, and show their working
 - **Plugin system**: add tools as Python packages through entry points
 - **Four teaching modes**: Explain, Socratic, Hints, Quiz
+- **Auto-graded practice** from versioned curriculum packs: multiple choice, numeric answers with units and tolerance, and short answers marked against a rubric. Chemistry and complexity questions are generated, so practice never runs out
+- **Knows what you know**: Bayesian Knowledge Tracing estimates mastery per skill, and FSRS spaced repetition schedules each skill's next review
+- **Progress dashboard** with mastery per skill, streaks, reviews due and a suggested next step
 
-> **Status:** Phases 1 (Foundations) and 2 (Real-time experience) of the
-> [roadmap](docs/ROADMAP.md) are done, apart from the model manager. Next up:
-> auto-graded quizzes and a student model.
+> **Status:** Phases 1–3 of the [roadmap](docs/ROADMAP.md) are done, apart
+> from the model manager and LLM-written quizzes. Next up: the tool ecosystem
+> (Phase 4).
 
 ## How it works
 
@@ -79,6 +82,10 @@ from source fails. Run the desktop app with `npm run tauri dev` (needs Rust).
 ```bash
 stem-tutor ask -s chem "What is the molar mass of CuSO4·5H2O?"
 stem-tutor ask -s cs -m socratic "Why does merge sort need extra memory?"
+stem-tutor practice -s chem -n 5          # an auto-graded quiz in the terminal
+stem-tutor practice --skill recursion      # practise one skill
+stem-tutor progress                        # mastery per skill and what to do next
+stem-tutor packs --validate my-pack.json   # check a curriculum pack you wrote
 stem-tutor tools     # list built-in and plugin tools
 stem-tutor ingest    # re-index documents
 ```
@@ -145,6 +152,10 @@ POST /v1/ask
 | `GET` `POST` | `/v1/documents` | List or upload documents (re-indexes) |
 | `DELETE` | `/v1/documents/{name}` | Remove a document (re-indexes) |
 | `GET` | `/v1/documents/{name}/file` | Open the original file |
+| `GET` | `/v1/packs`, `/v1/skills` | Curriculum packs and their skills |
+| `POST` | `/v1/quiz` | Get questions for a skill, or a mix of due and weak skills |
+| `POST` | `/v1/quiz/answer` | Grade an answer; updates mastery and the review schedule |
+| `GET` `DELETE` | `/v1/progress` | Mastery, streak and suggestion; or reset |
 
 Pass `conversation_id` to `/v1/ask` or `/v1/ask/stream` and the backend loads
 that chat's history and saves the new exchange.
@@ -164,14 +175,16 @@ backend/
 ├── stem_tutor/
 │   ├── api/        FastAPI app, /v1 routes, schemas
 │   ├── core/       Tutor pipeline, prompts, domain types
+│   ├── learning/   Curriculum packs, grading, BKT, FSRS, practice sessions
 │   ├── llm/        Provider interface: llama.cpp, Ollama, fake
 │   ├── rag/        Chunking, BM25, embeddings, rank fusion
-│   ├── storage/    SQLite conversations, document library
+│   ├── storage/    SQLite conversations, learning state, document library
 │   ├── tools/      Tool registry; chemistry and CS tools
 │   ├── config.py   Settings
 │   └── cli.py      stem-tutor command
 ├── tests/          pytest suite (no model or network needed)
-└── data/docs/      Your PDFs, Markdown and text files
+├── data/docs/      Your PDFs, Markdown and text files
+└── data/packs/     Your own curriculum packs (optional)
 src/                React UI (components/, hooks/, lib/), Vitest tests
 src-tauri/          Desktop shell
 docs/               Roadmap and architecture

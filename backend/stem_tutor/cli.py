@@ -1,15 +1,20 @@
-"""Command-line interface: ``stem-tutor serve | ingest | ask | tools``."""
+"""Command-line interface: ``stem-tutor <command>``; run with ``--help`` for the list."""
 
 from __future__ import annotations
 
 import argparse
 import sys
 from collections.abc import Sequence
+from pathlib import Path
+from typing import TYPE_CHECKING
 
 from stem_tutor import __version__
 from stem_tutor.config import get_settings
 from stem_tutor.core.types import Mode, Subject
 from stem_tutor.log import configure_logging
+
+if TYPE_CHECKING:
+    from stem_tutor.learning import Learning
 
 
 def _serve(args: argparse.Namespace) -> int:
@@ -62,6 +67,84 @@ def _tools(_: argparse.Namespace) -> int:
     return 0
 
 
+def _learning() -> Learning:
+    from stem_tutor.learning import BUILTIN_PACKS_DIR, Learning, QuestionBank
+    from stem_tutor.storage.learning import LearningStore
+
+    s = get_settings()
+    return Learning(QuestionBank.load(BUILTIN_PACKS_DIR, s.packs_dir), LearningStore(s.db_path))
+
+
+def _practice(args: argparse.Namespace) -> int:
+    from stem_tutor.learning import UnknownSkillError
+    from stem_tutor.learning.models import MultipleChoice, Numeric
+
+    learning = _learning()
+    try:
+        questions = learning.quiz(Subject(args.subject), args.skill, args.count)
+    except UnknownSkillError:
+        print(f"Unknown skill {args.skill!r}. See: stem-tutor progress", file=sys.stderr)
+        return 2
+    score = 0
+    for i, q in enumerate(questions, 1):
+        print(f"\nQuestion {i}/{len(questions)} · {learning.bank.skills[q.skill].name}")
+        print(q.prompt)
+        if isinstance(q, MultipleChoice):
+            for letter, option in zip("abcdef", q.options, strict=False):
+                print(f"  {letter}) {option}")
+        elif isinstance(q, Numeric) and q.unit:
+            print(f"  (answer in {q.unit})")
+        try:
+            answer = input("> ")
+        except EOFError:
+            print()
+            break
+        result = learning.answer(q.id, answer)
+        score += result.grade.correct
+        mark = "✓" if result.grade.correct else "✗"
+        print(f"{mark} {result.grade.feedback}")
+        if not result.grade.correct:
+            print(f"  Expected: {result.grade.expected}")
+        if result.question.explanation:
+            print(f"  {result.question.explanation}")
+        before, after = round(result.mastery_before * 100), round(result.progress.mastery * 100)
+        print(f"  Mastery: {before}% → {after}%")
+    print(f"\nScore: {score}/{len(questions)}")
+    return 0
+
+
+def _progress(args: argparse.Namespace) -> int:
+    p = _learning().progress(Subject(args.subject) if args.subject else None)
+    print(f"{'Skill':<26}{'Mastery':>8}{'Tried':>7}  Status")
+    for s in p.skills:
+        print(f"{s.skill.name:<26}{round(s.mastery * 100):>7}%{s.attempts:>7}  {s.status}")
+    accuracy = f"{round(p.correct / p.attempts * 100)}%" if p.attempts else "–"
+    print(f"\nAttempts: {p.attempts} · accuracy {accuracy} · streak {p.streak_days} day(s)")
+    print(f"Next: {p.suggestion.reason}")
+    return 0
+
+
+def _packs(args: argparse.Namespace) -> int:
+    from stem_tutor.learning import PackError, load_pack
+
+    if args.validate:
+        status = 0
+        for path in args.validate:
+            try:
+                pack = load_pack(Path(path))
+            except PackError as e:
+                print(f"✗ {e}", file=sys.stderr)
+                status = 1
+                continue
+            print(f"✓ {pack.id} {pack.version}: {len(pack.skills)} skills, "
+                  f"{len(pack.questions)} questions")  # fmt: skip
+        return status
+    bank = _learning().bank
+    for pack in bank.packs.values():
+        print(f"{pack.id:<20} {pack.version:<8} {pack.name}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="stem-tutor", description=__doc__)
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -81,6 +164,20 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("-s", "--subject", choices=[s.value for s in Subject], default="cs")
     p.add_argument("-m", "--mode", choices=[m.value for m in Mode], default="explain")
     p.set_defaults(func=_ask)
+
+    p = sub.add_parser("practice", help="Answer a short auto-graded quiz in the terminal")
+    p.add_argument("-s", "--subject", choices=[s.value for s in Subject], default="cs")
+    p.add_argument("--skill", help="Practise one skill (default: a mix of due and weak skills)")
+    p.add_argument("-n", "--count", type=int, default=5)
+    p.set_defaults(func=_practice)
+
+    p = sub.add_parser("progress", help="Show mastery per skill")
+    p.add_argument("-s", "--subject", choices=[s.value for s in Subject])
+    p.set_defaults(func=_progress)
+
+    p = sub.add_parser("packs", help="List curriculum packs, or validate pack files")
+    p.add_argument("--validate", nargs="+", metavar="FILE", help="Check pack JSON files")
+    p.set_defaults(func=_packs)
 
     p = sub.add_parser("tools", help="List the available tools, including plugins")
     p.set_defaults(func=_tools)

@@ -1,11 +1,5 @@
 import { DragEvent, useEffect, useRef, useState } from "react";
-import {
-  deleteDocument,
-  DocumentInfo,
-  documentUrl,
-  listDocuments,
-  uploadDocuments,
-} from "../api";
+import { deleteDocument, DocumentInfo, documentUrl, listDocuments, uploadDocuments } from "../api";
 
 const ACCEPT = ".pdf,.md,.txt";
 

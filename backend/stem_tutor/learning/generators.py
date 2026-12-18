@@ -1,0 +1,173 @@
+"""Question generators: unlimited practice with answers computed, not written.
+
+A generated question's id encodes its parameters (``gen:molarity:NaCl:10:500``),
+so the server can rebuild the question and its exact answer when grading,
+without storing anything. The answers come from the same deterministic tools
+that answer chat questions, so practice and chat always agree.
+"""
+
+from __future__ import annotations
+
+import random
+import re
+from collections.abc import Sequence
+from typing import Protocol
+
+from stem_tutor.learning.models import MultipleChoice, Numeric, Question
+from stem_tutor.tools.cs import ALGORITHMS, Complexity
+from stem_tutor.tools.formula import mass_breakdown, molar_mass
+
+
+class Generator(Protocol):
+    skill: str
+
+    def generate(self, rng: random.Random) -> Question: ...
+
+    def rebuild(self, question_id: str) -> Question | None:
+        """Recreate the question for a ``gen:`` id, or ``None`` if the id is invalid."""
+        ...
+
+
+def _fmt(x: float) -> str:
+    return f"{x:.4g}"
+
+
+# ---------------------------------------------------------------------------
+# Chemistry
+# ---------------------------------------------------------------------------
+
+MOLAR_MASS_FORMULAS: tuple[str, ...] = (
+    "H2O", "CO2", "NaCl", "NH3", "CH4", "HNO3", "H2SO4", "CaCO3", "KMnO4", "Ca(OH)2",
+    "C6H12O6", "C2H5OH", "NaHCO3", "Fe2O3", "Mg(NO3)2", "Al2(SO4)3", "CuSO4·5H2O", "KCl",
+)  # fmt: skip
+
+
+class MolarMassGenerator:
+    skill = "molar-mass"
+    _prefix = "gen:molar-mass:"
+
+    def generate(self, rng: random.Random) -> Question:
+        return self._make(rng.choice(MOLAR_MASS_FORMULAS))
+
+    def rebuild(self, question_id: str) -> Question | None:
+        formula = question_id.removeprefix(self._prefix)
+        if not question_id.startswith(self._prefix) or formula not in MOLAR_MASS_FORMULAS:
+            return None
+        return self._make(formula)
+
+    def _make(self, formula: str) -> Question:
+        parts = " + ".join(f"{n} × {mass / n:.3f}" for _, n, mass in mass_breakdown(formula))
+        return Numeric(
+            id=self._prefix + formula,
+            skill=self.skill,
+            prompt=f"What is the molar mass of {formula}?",
+            answer=round(molar_mass(formula), 3),
+            unit="g/mol",
+            tolerance=0.005,
+            explanation=f"Add each element's atomic mass times its count: {parts} "
+            f"= {molar_mass(formula):.3f} g/mol.",
+        )
+
+
+MOLARITY_SOLUTES: tuple[str, ...] = ("NaCl", "KCl", "NaOH", "CaCl2", "KNO3", "MgSO4", "C6H12O6")
+MOLARITY_GRAMS: tuple[int, ...] = (2, 5, 10, 20, 25, 50)
+MOLARITY_ML: tuple[int, ...] = (100, 250, 500, 1000)
+
+
+class MolarityGenerator:
+    skill = "molarity"
+    _prefix = "gen:molarity:"
+
+    def generate(self, rng: random.Random) -> Question:
+        return self._make(
+            rng.choice(MOLARITY_SOLUTES), rng.choice(MOLARITY_GRAMS), rng.choice(MOLARITY_ML)
+        )
+
+    def rebuild(self, question_id: str) -> Question | None:
+        m = re.fullmatch(re.escape(self._prefix) + r"([^:]+):(\d+):(\d+)", question_id)
+        if m is None:
+            return None
+        solute, grams, ml = m.group(1), int(m.group(2)), int(m.group(3))
+        if solute not in MOLARITY_SOLUTES or grams not in MOLARITY_GRAMS or ml not in MOLARITY_ML:
+            return None
+        return self._make(solute, grams, ml)
+
+    def _make(self, solute: str, grams: int, ml: int) -> Question:
+        mm = molar_mass(solute)
+        moles = grams / mm
+        litres = ml / 1000
+        molarity = moles / litres
+        return Numeric(
+            id=f"{self._prefix}{solute}:{grams}:{ml}",
+            skill=self.skill,
+            prompt=f"{grams} g of {solute} is dissolved to make {ml} mL of solution. "
+            "What is the molarity?",
+            answer=round(molarity, 5),
+            unit="mol/L",
+            tolerance=0.02,
+            explanation=f"Moles = {grams} g ÷ {mm:.2f} g/mol = {_fmt(moles)} mol. "
+            f"Volume = {ml} mL = {litres:g} L. Molarity = {_fmt(moles)} mol ÷ {litres:g} L "
+            f"= {_fmt(molarity)} mol/L.",
+        )
+
+
+# ---------------------------------------------------------------------------
+# Computer science
+# ---------------------------------------------------------------------------
+
+COMPLEXITY_CHOICES: tuple[str, ...] = ("O(1)", "O(log n)", "O(n)", "O(n log n)", "O(n²)")
+_CASES: tuple[str, ...] = ("best", "average", "worst")
+
+
+def _slug(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def _complexity_items() -> list[tuple[Complexity, str]]:
+    """(algorithm, case) pairs whose answer is one of the standard choices."""
+    return [
+        (algo, case)
+        for algo in ALGORITHMS
+        for case in _CASES
+        if getattr(algo, case) in COMPLEXITY_CHOICES
+    ]
+
+
+class ComplexityGenerator:
+    skill = "complexity"
+    _prefix = "gen:complexity:"
+
+    def __init__(self) -> None:
+        self._items = {
+            f"{self._prefix}{_slug(a.name)}:{case}": (a, case) for a, case in _complexity_items()
+        }
+
+    def generate(self, rng: random.Random) -> Question:
+        qid = rng.choice(sorted(self._items))
+        return self._make(qid)
+
+    def rebuild(self, question_id: str) -> Question | None:
+        return self._make(question_id) if question_id in self._items else None
+
+    def _make(self, qid: str) -> Question:
+        algo, case = self._items[qid]
+        correct = getattr(algo, case)
+        # Options are shuffled with the id as the seed, so a rebuilt question has the
+        # same order the student saw.
+        rng = random.Random(qid)
+        distractors = rng.sample([c for c in COMPLEXITY_CHOICES if c != correct], 3)
+        options = [correct, *distractors]
+        rng.shuffle(options)
+        return MultipleChoice(
+            id=qid,
+            skill=self.skill,
+            prompt=f"What is the {case}-case time complexity of {algo.name}?",
+            options=options,
+            answer=options.index(correct),
+            explanation=f"{algo.name}: best {algo.best}, average {algo.average}, "
+            f"worst {algo.worst}. {algo.note}",
+        )
+
+
+def default_generators() -> Sequence[Generator]:
+    return (MolarMassGenerator(), MolarityGenerator(), ComplexityGenerator())

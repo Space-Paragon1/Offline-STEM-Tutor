@@ -1,0 +1,148 @@
+{
+  "id": "intro-cs",
+  "name": "Introduction to Computer Science",
+  "version": "1.0.0",
+  "description": "Complexity, recursion, core data structures, sorting and hashing. Complexity questions are generated from the algorithm table.",
+  "skills": [
+    {"id": "complexity", "name": "Time complexity", "subject": "cs", "description": "Big-O of common algorithms and code patterns."},
+    {"id": "recursion", "name": "Recursion", "subject": "cs", "description": "Base cases, recursive cases and tracing calls."},
+    {"id": "data-structures", "name": "Data structures", "subject": "cs", "description": "Arrays, linked lists, stacks and queues."},
+    {"id": "sorting", "name": "Sorting", "subject": "cs", "description": "How common sorts behave and when to use them."},
+    {"id": "hashing", "name": "Hash tables", "subject": "cs", "description": "Hashing, collisions and load factor."}
+  ],
+  "questions": [
+    {
+      "kind": "multiple_choice", "id": "cs-growth-fastest", "skill": "complexity",
+      "prompt": "Which grows fastest as n increases?",
+      "options": ["O(n log n)", "O(n²)", "O(2ⁿ)", "O(n)"], "answer": 2,
+      "explanation": "Exponential growth beats any polynomial: 2ⁿ eventually exceeds n², n log n and n."
+    },
+    {
+      "kind": "multiple_choice", "id": "cs-nested-loops", "skill": "complexity",
+      "prompt": "A loop over n items contains another loop over the same n items. What is the time complexity?",
+      "options": ["O(n)", "O(n log n)", "O(n²)", "O(2n)"], "answer": 2,
+      "explanation": "The inner body runs n × n times, so the work is O(n²)."
+    },
+    {
+      "kind": "short_answer", "id": "cs-binary-search-why", "skill": "complexity",
+      "prompt": "Why does binary search take O(log n) time?",
+      "rubric": [
+        {"any_of": ["half", "halves", "halving", "divide", "split"], "weight": 2, "feedback": "Say that each step halves the part of the list still being searched."},
+        {"any_of": ["sorted", "in order"], "feedback": "Mention that it only works on a sorted list."}
+      ],
+      "pass_score": 0.6,
+      "sample_answer": "Each comparison rules out half of the remaining (sorted) list, so after k steps n/2^k items are left. It takes about log2(n) halvings to get down to one item.",
+      "explanation": "Halving n repeatedly reaches 1 after log2(n) steps."
+    },
+    {
+      "kind": "multiple_choice", "id": "cs-recursion-base", "skill": "recursion",
+      "prompt": "What does every recursive function need so that it eventually stops?",
+      "options": ["A base case", "A loop", "A global variable", "At least two parameters"], "answer": 0,
+      "explanation": "The base case returns without recursing; every recursive call must move closer to it."
+    },
+    {
+      "kind": "numeric", "id": "cs-factorial-calls", "skill": "recursion",
+      "prompt": "def fact(n): return 1 if n == 0 else n * fact(n - 1). How many times is fact called in total when you run fact(5)?",
+      "answer": 6, "unit": "", "tolerance": 0,
+      "explanation": "fact(5) calls fact(4), fact(3), fact(2), fact(1) and fact(0): six calls including the first."
+    },
+    {
+      "kind": "numeric", "id": "cs-recursive-sum", "skill": "recursion",
+      "prompt": "def f(n): return 0 if n == 0 else n + f(n - 1). What does f(4) return?",
+      "answer": 10, "unit": "", "tolerance": 0,
+      "explanation": "f(4) = 4 + 3 + 2 + 1 + 0 = 10."
+    },
+    {
+      "kind": "short_answer", "id": "cs-no-base-case", "skill": "recursion",
+      "prompt": "What happens when a recursive function has no base case?",
+      "rubric": [
+        {"any_of": ["infinite", "never stop", "never end", "forever", "doesn't stop", "does not stop", "endless", "keeps calling"], "feedback": "Say that the calls never stop."},
+        {"any_of": ["stack overflow", "overflow", "recursionerror", "recursion error", "call stack", "maximum recursion depth", "recursion depth", "crash"], "feedback": "Say what happens in practice: the call stack overflows (Python raises RecursionError)."}
+      ],
+      "pass_score": 0.5,
+      "sample_answer": "It keeps calling itself forever. Each call uses a stack frame, so the call stack overflows; Python stops it with a RecursionError.",
+      "explanation": "Without a base case nothing ends the chain of calls."
+    },
+    {
+      "kind": "multiple_choice", "id": "cs-lifo", "skill": "data-structures",
+      "prompt": "Which data structure is last in, first out (LIFO)?",
+      "options": ["Stack", "Queue", "Linked list", "Heap"], "answer": 0,
+      "explanation": "A stack removes the most recently pushed item first, like a pile of plates."
+    },
+    {
+      "kind": "multiple_choice", "id": "cs-fifo", "skill": "data-structures",
+      "prompt": "A printer must handle jobs in the order they arrive. Which data structure fits best?",
+      "options": ["Stack", "Queue", "Binary search tree", "Hash table"], "answer": 1,
+      "explanation": "A queue is first in, first out: the oldest job is printed next."
+    },
+    {
+      "kind": "multiple_choice", "id": "cs-linked-list-head", "skill": "data-structures",
+      "prompt": "How long does it take to insert at the head of a singly linked list with n nodes?",
+      "options": ["O(1)", "O(log n)", "O(n)", "O(n²)"], "answer": 0,
+      "explanation": "Point the new node at the old head and update the head pointer: constant work, whatever n is."
+    },
+    {
+      "kind": "short_answer", "id": "cs-array-vs-list", "skill": "data-structures",
+      "prompt": "Why can an array return its 1,000th element instantly, while a linked list can't?",
+      "rubric": [
+        {"any_of": ["index", "offset", "address", "contiguous", "random access", "directly", "jump"], "feedback": "Explain that an array computes the element's memory address from its index."},
+        {"any_of": ["travers", "follow", "walk", "step through", "one by one", "pointer", "next", "from the head", "start at the head"], "feedback": "Explain that a linked list has to follow the next pointers from the head, one node at a time."}
+      ],
+      "pass_score": 0.6,
+      "sample_answer": "Array elements are contiguous in memory, so the address of element i is start + i × size: one calculation. A linked list has no index; you must start at the head and follow 999 next pointers.",
+      "explanation": "Arrays give O(1) random access; linked lists give O(n) access."
+    },
+    {
+      "kind": "multiple_choice", "id": "cs-stable-sort", "skill": "sorting",
+      "prompt": "Which of these sorting algorithms is stable in its usual form?",
+      "options": ["Merge sort", "Quicksort", "Heapsort", "Selection sort"], "answer": 0,
+      "explanation": "Merge sort keeps equal elements in their original order when it takes from the left half first on ties."
+    },
+    {
+      "kind": "multiple_choice", "id": "cs-sorted-input", "skill": "sorting",
+      "prompt": "Which sort is fastest on a list that is already sorted?",
+      "options": ["Insertion sort", "Selection sort", "Heapsort", "Merge sort"], "answer": 0,
+      "explanation": "Insertion sort does one comparison per element on sorted input: O(n). Selection sort is still O(n²); heapsort and merge sort are O(n log n)."
+    },
+    {
+      "kind": "short_answer", "id": "cs-stable-meaning", "skill": "sorting",
+      "prompt": "What does it mean for a sorting algorithm to be stable?",
+      "rubric": [
+        {"any_of": ["equal", "same key", "same value", "tie", "duplicate", "identical"], "feedback": "Mention elements that compare equal (the same key)."},
+        {"any_of": ["order", "relative", "position", "original", "before"], "feedback": "Say that their original relative order is kept."}
+      ],
+      "pass_score": 0.6,
+      "sample_answer": "Elements with equal keys stay in the same relative order they had before sorting.",
+      "explanation": "Stability matters when sorting by one field after another, such as by name and then by grade."
+    },
+    {
+      "kind": "numeric", "id": "cs-load-factor", "skill": "hashing",
+      "prompt": "A hash table has 8 buckets and stores 6 keys. What is its load factor?",
+      "answer": 0.75, "unit": "", "tolerance": 0.01,
+      "explanation": "Load factor = keys ÷ buckets = 6 ÷ 8 = 0.75."
+    },
+    {
+      "kind": "multiple_choice", "id": "cs-collision", "skill": "hashing",
+      "prompt": "What is a hash collision?",
+      "options": ["Two different keys hash to the same bucket", "A key is inserted twice", "The table runs out of memory", "A hash function returns a negative number"], "answer": 0,
+      "explanation": "Collisions are unavoidable when there are more possible keys than buckets; tables handle them by chaining or open addressing."
+    },
+    {
+      "kind": "multiple_choice", "id": "cs-dict-lookup", "skill": "hashing",
+      "prompt": "What is the average time to look up a key in a Python dict with n entries?",
+      "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"], "answer": 0,
+      "explanation": "A dict is a hash table: hashing the key finds its slot directly, so lookups are O(1) on average."
+    },
+    {
+      "kind": "short_answer", "id": "cs-chaining", "skill": "hashing",
+      "prompt": "How does separate chaining handle collisions in a hash table?",
+      "rubric": [
+        {"any_of": ["list", "chain", "linked", "multiple", "several", "more than one"], "feedback": "Explain that each bucket holds a list (a chain) of all the entries that hash to it."},
+        {"any_of": ["search", "scan", "compare", "look through", "walk", "check each", "iterate"], "feedback": "Say that a lookup scans that bucket's list, comparing keys, to find the right entry."}
+      ],
+      "pass_score": 0.6,
+      "sample_answer": "Each bucket stores a linked list of every entry whose key hashes to it. To look a key up, hash it to find the bucket, then scan that list comparing keys.",
+      "explanation": "With a low load factor the chains stay short, so operations stay O(1) on average."
+    }
+  ]
+}

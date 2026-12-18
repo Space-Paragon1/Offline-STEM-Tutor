@@ -14,7 +14,7 @@ describe("MessageBubble", () => {
           route: "tool:molar_mass",
           latencyMs: 3,
         }}
-      />
+      />,
     );
     expect(screen.getByText("Exact tool · molar_mass · 3 ms")).toBeInTheDocument();
     expect(screen.getByText("18.015 g/mol").tagName).toBe("STRONG");
@@ -32,7 +32,7 @@ describe("MessageBubble", () => {
             { source: "Phenol.pdf", page: 12, chunk_id: "x", snippet: "pKa = 10", score: 0.03 },
           ],
         }}
-      />
+      />,
     );
     expect(screen.getByText("1 source")).toBeInTheDocument();
     const link = screen.getByRole("link", { name: "Phenol.pdf, p. 12" });
@@ -47,7 +47,7 @@ describe("MessageBubble", () => {
           role: "assistant",
           content: "Euler: $e^{i\\pi} + 1 = 0$\n\n```python\ndef f():\n    return 1\n```",
         }}
-      />
+      />,
     );
     expect(container.querySelector(".katex")).not.toBeNull();
     expect(container.querySelector("code.hljs, code.language-python")).not.toBeNull();
@@ -55,7 +55,9 @@ describe("MessageBubble", () => {
   });
 
   it("shows a thinking state before the first token", () => {
-    render(<MessageBubble message={{ key: "d", role: "assistant", content: "", streaming: true }} />);
+    render(
+      <MessageBubble message={{ key: "d", role: "assistant", content: "", streaming: true }} />,
+    );
     expect(screen.getByText("Thinking…")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Copy answer" })).toBeNull();
   });

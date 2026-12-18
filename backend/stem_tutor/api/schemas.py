@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 from stem_tutor.core.types import Mode, Role, Subject
@@ -135,3 +137,91 @@ class DocumentOut(BaseModel):
 class DocumentsChanged(BaseModel):
     documents: list[DocumentOut]
     chunks: int
+
+
+# --- Practice and progress ---------------------------------------------------
+class SkillOut(BaseModel):
+    id: str
+    name: str
+    subject: Subject
+    description: str
+    pack: str
+    questions: int = Field(description="Written questions; generated skills have unlimited more.")
+    generated: bool
+
+
+class PackOut(BaseModel):
+    id: str
+    name: str
+    version: str
+    description: str
+    skills: int
+    questions: int
+
+
+class QuizRequest(BaseModel):
+    subject: Subject | None = None
+    skill_id: str | None = Field(None, description="Omit for a mix of due and weak skills.")
+    count: int = Field(5, ge=1, le=20)
+
+
+class QuestionOut(BaseModel):
+    """A question as the student sees it: never includes the answer."""
+
+    id: str
+    skill_id: str
+    kind: Literal["multiple_choice", "numeric", "short_answer"]
+    prompt: str
+    options: list[str] | None = None
+    unit: str | None = None
+
+
+class QuizOut(BaseModel):
+    questions: list[QuestionOut]
+
+
+class AnswerRequest(BaseModel):
+    question_id: str = Field(min_length=1)
+    answer: str = Field(max_length=2000)
+
+
+class SkillProgressOut(BaseModel):
+    skill_id: str
+    name: str
+    subject: Subject
+    pack: str
+    mastery: float = Field(
+        description="Probability the skill is known (Bayesian Knowledge Tracing)."
+    )
+    attempts: int
+    correct: int
+    accuracy: float | None
+    due: str | None = Field(description="Next review time (FSRS), ISO 8601.")
+    status: Literal["new", "learning", "due", "mastered"]
+    has_questions: bool
+
+
+class AnswerOut(BaseModel):
+    correct: bool
+    score: float
+    feedback: str
+    expected: str
+    explanation: str
+    mastery_before: float
+    skill: SkillProgressOut
+
+
+class SuggestionOut(BaseModel):
+    skill_id: str | None
+    reason: str
+
+
+class ProgressOut(BaseModel):
+    skills: list[SkillProgressOut]
+    attempts: int
+    correct: int
+    accuracy: float | None
+    streak_days: int
+    due_count: int
+    mastered_count: int
+    suggestion: SuggestionOut
