@@ -72,6 +72,9 @@ _ALGORITHMS: list[tuple[re.Pattern[str], Complexity]] = [
 ]
 # fmt: on
 
+# The whole table, for question generators and docs.
+ALGORITHMS: tuple[Complexity, ...] = tuple(info for _, info in _ALGORITHMS)
+
 _TRIGGER_RE = re.compile(
     r"complexit|big[- ]?o\b|\bruntime\b|running time|time cost|how fast|space cost"
 )

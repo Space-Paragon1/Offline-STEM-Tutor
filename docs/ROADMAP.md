@@ -71,7 +71,7 @@ a test suite.*
 - [x] **Persistent conversations** in SQLite: sidebar of past chats, delete, export to Markdown *(rename is in the API; no UI for it yet)*
 - [x] **Document library UI**: drag-and-drop PDFs, click a citation to open the page *(still to do: ingestion progress, per-document enable/disable)*
 - [x] UI overhaul: LaTeX math (KaTeX), syntax-highlighted code, chemical equations (mhchem), dark mode, keyboard shortcuts *(a full WCAG AA audit is still to do)*
-- [x] Frontend tooling: ESLint, Vitest + React Testing Library, in CI *(still to do: Prettier, Playwright smoke test)*
+- [x] Frontend tooling: ESLint, Prettier, Vitest + React Testing Library, in CI *(still to do: Playwright smoke test)*
 
 **Resume line:** *Built token streaming over SSE and a model manager for local
 LLMs, cutting time-to-first-token from ~N s to ~M ms on an 8 GB laptop.*
@@ -83,12 +83,12 @@ LLMs, cutting time-to-first-token from ~N s to ~M ms on an 8 GB laptop.*
 
 **Goal:** go from "chatbot that answers" to "tutor that knows what you know."
 
-- [ ] **Structured outputs** with llama.cpp JSON grammars so quizzes come back as validated JSON, not free text
-- [ ] **Auto-graded quizzes**: multiple choice, numeric (with tolerance and units), and short answer graded against a rubric
-- [ ] **Student model**: Bayesian Knowledge Tracing per skill (e.g. *stoichiometry*, *recursion*), updated from quiz results
-- [ ] **Spaced repetition** (FSRS) to schedule review of weak skills
-- [ ] **Progress dashboard**: mastery per topic, streaks, suggested next lesson
-- [ ] **Curriculum packs**: versioned bundles of documents, skills and question banks (e.g. *AP Chemistry*, *Intro to Python*)
+- [ ] **Structured outputs** with llama.cpp JSON grammars so quizzes come back as validated JSON, not free text *(questions currently come from packs and generators, which need no model)*
+- [x] **Auto-graded quizzes**: multiple choice, numeric (with tolerance and units), and short answer graded against a rubric
+- [x] **Student model**: Bayesian Knowledge Tracing per skill (e.g. *stoichiometry*, *recursion*), updated from quiz results
+- [x] **Spaced repetition** (FSRS-4.5) to schedule review of weak skills
+- [x] **Progress dashboard**: mastery per topic, streaks, suggested next lesson
+- [x] **Curriculum packs**: versioned bundles of skills and question banks, with question generators *(still to do: bundling documents into packs)*
 - [ ] Mode improvements: Socratic mode tracks turn count server-side; hints escalate in a defined ladder
 
 **Resume line:** *Implemented Bayesian Knowledge Tracing and FSRS spaced

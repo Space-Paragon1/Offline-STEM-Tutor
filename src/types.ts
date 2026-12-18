@@ -25,3 +25,6 @@ export function fromStored(m: StoredMessage): ChatMessage {
     latencyMs: m.latency_ms,
   };
 }
+
+/** The three main screens. */
+export type View = "chat" | "practice" | "progress";

@@ -82,6 +82,43 @@ Implement the `LLMProvider` protocol in `stem_tutor/llm/base.py` (`name`,
 `create_provider()` in `stem_tutor/llm/__init__.py` and a value to
 `Settings.llm_provider`.
 
+## Writing a curriculum pack
+
+A pack is a JSON file of skills and questions. Put it in `backend/data/packs/`
+(or contribute it to `backend/stem_tutor/learning/packs/`) and check it with
+`stem-tutor packs --validate my-pack.json`.
+
+```json
+{
+  "id": "ap-chemistry",
+  "name": "AP Chemistry",
+  "version": "1.0.0",
+  "skills": [{"id": "gas-laws", "name": "Gas laws", "subject": "chem"}],
+  "questions": [
+    {
+      "kind": "numeric", "id": "ap-gas-1", "skill": "gas-laws",
+      "prompt": "2.0 mol of gas at 300 K occupies 10 L. What is its pressure in atm? (R = 0.0821)",
+      "answer": 4.93, "unit": "", "tolerance": 0.02,
+      "explanation": "P = nRT / V = 2.0 × 0.0821 × 300 / 10 = 4.93 atm."
+    }
+  ]
+}
+```
+
+Question kinds:
+
+- `multiple_choice`: `options` (2–6) and `answer`, the index of the right one.
+- `numeric`: `answer`, an optional `unit` (`g/mol`, `mol/L`, `mol`, `g` or `L`
+  accept equivalent units such as `M` and `mM`), a relative `tolerance` and an
+  optional `abs_tolerance`.
+- `short_answer`: a `rubric` of key ideas, each with `any_of` phrases (matched at
+  the start of words, so `"stabili"` matches *stabilised* and *stability*) and
+  the `feedback` to show when it's missing; plus `pass_score` and a
+  `sample_answer`.
+
+The test suite checks that every built-in question's own answer grades as
+correct, so a typo in an answer key fails CI.
+
 ## Roadmap
 
 See [docs/ROADMAP.md](docs/ROADMAP.md). Issues labelled `good first issue` are a

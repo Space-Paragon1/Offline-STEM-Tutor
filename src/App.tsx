@@ -14,10 +14,12 @@ import {
 import { Composer } from "./components/Composer";
 import { LibraryPanel } from "./components/LibraryPanel";
 import { MessageBubble } from "./components/MessageBubble";
+import { PracticeView } from "./components/PracticeView";
+import { ProgressView } from "./components/ProgressView";
 import { Sidebar } from "./components/Sidebar";
 import { statusText, useHealth } from "./hooks/useHealth";
 import { useTheme } from "./hooks/useTheme";
-import { ChatMessage, fromStored, newKey } from "./types";
+import { ChatMessage, fromStored, newKey, View } from "./types";
 
 const EXAMPLES: Record<Subject, string[]> = {
   cs: [
@@ -52,6 +54,9 @@ export default function App() {
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState("");
   const [libraryOpen, setLibraryOpen] = useState(false);
+  const [view, setView] = useState<View>("chat");
+  // Bumping `nonce` remounts Practice, so "Practise this skill" always starts fresh.
+  const [practice, setPractice] = useState({ skill: null as string | null, auto: false, nonce: 0 });
 
   const abortRef = useRef<AbortController | null>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
@@ -84,6 +89,7 @@ export default function App() {
 
   const newChat = useCallback(() => {
     if (abortRef.current) return;
+    setView("chat");
     setActiveId(null);
     setMessages([]);
     setError("");
@@ -109,6 +115,7 @@ export default function App() {
     if (streaming) return;
     try {
       const conv = await getConversation(id);
+      setView("chat");
       setActiveId(conv.id);
       setSubject(conv.subject);
       setMode(conv.mode);
@@ -168,7 +175,7 @@ export default function App() {
               streaming: false,
             })),
         },
-        controller.signal
+        controller.signal,
       );
     } catch (e) {
       if ((e as Error).name === "AbortError") {
@@ -183,7 +190,7 @@ export default function App() {
         setError(
           e instanceof ApiError
             ? e.message
-            : `Couldn't reach the backend. Is it running? (${(e as Error).message})`
+            : `Couldn't reach the backend. Is it running? (${(e as Error).message})`,
         );
       }
     } finally {
@@ -193,12 +200,29 @@ export default function App() {
     }
   }
 
-  const activeTitle = conversations.find((c) => c.id === activeId)?.title ?? "New chat";
+  function openPractice(skill: string | null, auto: boolean) {
+    setPractice((p) => ({ skill, auto, nonce: p.nonce + 1 }));
+    setView("practice");
+  }
+
+  function changeView(next: View) {
+    if (next === "practice") openPractice(null, false);
+    else setView(next);
+  }
+
+  const activeTitle =
+    view === "practice"
+      ? "Practice"
+      : view === "progress"
+        ? "Progress"
+        : (conversations.find((c) => c.id === activeId)?.title ?? "New chat");
   const dot = offline ? "bad" : health?.llm.ready ? "good" : "warn";
 
   return (
     <div className="layout">
       <Sidebar
+        view={view}
+        onView={changeView}
         conversations={conversations}
         activeId={activeId}
         disabled={streaming}
@@ -233,19 +257,21 @@ export default function App() {
                 </button>
               ))}
             </div>
-            <select
-              className="select"
-              value={mode}
-              onChange={(e) => setMode(e.target.value as Mode)}
-              disabled={streaming}
-              aria-label="Mode"
-            >
-              {MODES.map((m) => (
-                <option key={m.value} value={m.value}>
-                  {m.label}
-                </option>
-              ))}
-            </select>
+            {view === "chat" ? (
+              <select
+                className="select"
+                value={mode}
+                onChange={(e) => setMode(e.target.value as Mode)}
+                disabled={streaming}
+                aria-label="Mode"
+              >
+                {MODES.map((m) => (
+                  <option key={m.value} value={m.value}>
+                    {m.label}
+                  </option>
+                ))}
+              </select>
+            ) : null}
             <button
               className="iconButton"
               onClick={toggleTheme}
@@ -257,52 +283,79 @@ export default function App() {
           </div>
         </header>
 
-        <section className="chat" aria-live="polite">
-          <div className="chatInner">
-            {messages.length === 0 ? (
-              <div className="empty">
-                <h2>What are we learning today?</h2>
-                <p className="muted">
-                  Exact answers for formulas and complexity, cited answers from your own
-                  documents, all running on this computer.
-                </p>
-                <div className="examples">
-                  {EXAMPLES[subject].map((ex) => (
-                    <button key={ex} className="example" onClick={() => void send(ex)}>
-                      {ex}
-                    </button>
-                  ))}
-                </div>
+        {view === "chat" ? (
+          <>
+            <section className="chat" aria-live="polite">
+              <div className="chatInner">
+                {messages.length === 0 ? (
+                  <div className="empty">
+                    <h2>What are we learning today?</h2>
+                    <p className="muted">
+                      Exact answers for formulas and complexity, cited answers from your own
+                      documents, all running on this computer.
+                    </p>
+                    <div className="examples">
+                      {EXAMPLES[subject].map((ex) => (
+                        <button key={ex} className="example" onClick={() => void send(ex)}>
+                          {ex}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  messages.map((m) => <MessageBubble key={m.key} message={m} />)
+                )}
+                <div ref={endRef} />
               </div>
-            ) : (
-              messages.map((m) => <MessageBubble key={m.key} message={m} />)
-            )}
-            <div ref={endRef} />
-          </div>
-        </section>
+            </section>
 
-        <footer className="footer">
-          <div className="footerInner">
-            {error ? (
-              <p className="error" role="alert">
-                {error}
-              </p>
-            ) : null}
-            <Composer
-              ref={composerRef}
-              value={question}
-              onChange={setQuestion}
-              onSend={() => void send()}
-              onStop={stop}
-              streaming={streaming}
-              placeholder={`Ask a ${subject === "chem" ? "chemistry" : "computer science"} question… (Enter to send, Shift+Enter for a new line)`}
-            />
-          </div>
-        </footer>
+            <footer className="footer">
+              <div className="footerInner">
+                {error ? (
+                  <p className="error" role="alert">
+                    {error}
+                  </p>
+                ) : null}
+                <Composer
+                  ref={composerRef}
+                  value={question}
+                  onChange={setQuestion}
+                  onSend={() => void send()}
+                  onStop={stop}
+                  streaming={streaming}
+                  placeholder={`Ask a ${subject === "chem" ? "chemistry" : "computer science"} question… (Enter to send, Shift+Enter for a new line)`}
+                />
+              </div>
+            </footer>
+          </>
+        ) : (
+          <section className="chat">
+            <div className="chatInner">
+              {view === "practice" ? (
+                <PracticeView
+                  key={`${subject}-${practice.nonce}`}
+                  subject={subject}
+                  initialSkill={practice.skill}
+                  autoStart={practice.auto}
+                  onShowProgress={() => setView("progress")}
+                />
+              ) : (
+                <ProgressView
+                  key={subject}
+                  subject={subject}
+                  onPractice={(s) => openPractice(s, true)}
+                />
+              )}
+            </div>
+          </section>
+        )}
       </main>
 
       {libraryOpen ? (
-        <LibraryPanel onClose={() => setLibraryOpen(false)} onChanged={() => void refreshHealth()} />
+        <LibraryPanel
+          onClose={() => setLibraryOpen(false)}
+          onChanged={() => void refreshHealth()}
+        />
       ) : null}
     </div>
   );

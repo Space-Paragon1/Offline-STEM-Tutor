@@ -588,6 +588,371 @@ textarea {
 }
 
 /* ==========================================================================
+   Section switcher (Chat · Practice · Progress)
+   ========================================================================== */
+.viewNav {
+  display: grid;
+  gap: 2px;
+}
+.viewNav button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  color: var(--muted);
+  font-weight: 550;
+}
+.viewNav button:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.viewNav button.on {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+.viewNav button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   Practice
+   ========================================================================== */
+.panel {
+  padding: 20px 24px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.panel h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.practiceSetup {
+  display: grid;
+  gap: 14px;
+  max-width: 520px;
+  margin: 6vh auto 0;
+}
+.practiceSetup p {
+  margin: 0;
+}
+.practiceSetup .button {
+  justify-self: start;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--muted);
+}
+
+.input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  resize: vertical;
+}
+.input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.question {
+  display: grid;
+  gap: 16px;
+}
+.question form {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+.question form > .input,
+.question form > .options,
+.question form > .numericAnswer {
+  justify-self: stretch;
+}
+.questionHead {
+  display: grid;
+  gap: 8px;
+}
+.quizProgress {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--accent) var(--done), var(--surface-2) var(--done));
+}
+.prompt {
+  font-size: 18px !important;
+  font-weight: 600;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.options {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.option:hover {
+  border-color: var(--accent);
+}
+.option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.option:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.option.chosen {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.option.right {
+  border-color: #2f9e64;
+  background: var(--tool-bg);
+}
+.option.wrong {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+.options:disabled .option {
+  cursor: default;
+}
+.optionLetter {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+}
+
+.numericAnswer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 360px;
+}
+.unit {
+  font-family: var(--mono);
+  color: var(--muted);
+}
+
+.feedback {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border-left: 4px solid;
+  animation: rise 0.18s ease-out;
+}
+.feedback p {
+  margin: 0;
+}
+.feedback.right {
+  border-color: #2f9e64;
+  background: var(--tool-bg);
+}
+.feedback.wrong {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+.feedbackTitle {
+  font-weight: 650;
+}
+.masteryChange {
+  display: grid;
+  gap: 4px;
+  width: min(320px, 100%);
+}
+
+.mastery {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.mastery span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.5s ease-out;
+}
+.mastery.due span {
+  background: var(--warn);
+}
+.mastery.new span {
+  background: var(--muted);
+}
+
+.skillChanges {
+  list-style: none;
+  margin: 12px 0 18px;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.skillChangeHead {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* ==========================================================================
+   Progress
+   ========================================================================== */
+.progressView {
+  display: grid;
+  gap: 16px;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.stat {
+  display: grid;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.statValue {
+  font-size: 22px;
+  font-weight: 650;
+}
+.statLabel {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.suggestion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-left: 4px solid var(--accent);
+}
+.suggestion p {
+  margin: 0;
+}
+.eyebrow {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.skillList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.skillRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+}
+.skillRow + .skillRow {
+  border-top: 1px solid var(--border);
+}
+.skillInfo {
+  flex: 1;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.skillInfo p {
+  margin: 0;
+}
+.skillName {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.statusPill {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.statusPill.mastered {
+  background: var(--tool-bg);
+  color: var(--tool);
+}
+.statusPill.due {
+  background: color-mix(in srgb, var(--warn) 18%, transparent);
+  color: var(--warn);
+}
+.statusPill.learning {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.linkButton {
+  justify-self: start;
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+  color: var(--muted);
+}
+.linkButton.danger:hover {
+  color: var(--danger);
+}
+
+@media (max-width: 760px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ==========================================================================
    Library dialog
    ========================================================================== */
 .overlay {

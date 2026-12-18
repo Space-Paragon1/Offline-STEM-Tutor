@@ -80,6 +80,11 @@ class Settings(BaseSettings):
         return self.data_dir / "index"
 
     @property
+    def packs_dir(self) -> Path:
+        """Extra curriculum packs; a pack here overrides a built-in one with the same id."""
+        return self.data_dir / "packs"
+
+    @property
     def db_path(self) -> Path:
         return self.database_path or self.data_dir / "tutor.db"
 

@@ -71,21 +71,65 @@ provider stream, and llama.cpp releases its lock immediately rather than after
 finishing the answer nobody is reading. The partial answer is saved with route
 `stopped`, so the conversation shows what the student saw.
 
+## Practice and the student model
+
+```mermaid
+flowchart LR
+    P[("Curriculum packs<br/>JSON, versioned")] --> B[QuestionBank]
+    G["Generators<br/>molar mass · molarity · complexity"] --> B
+    B -- "quiz()" --> Q[Questions without answers]
+    A[Student answer] --> GR["grade()<br/>choice · numeric + units · rubric"]
+    GR --> BKT["BKT<br/>P(skill known)"]
+    GR --> F["FSRS<br/>stability, difficulty, next review"]
+    BKT --> S[("skill_state<br/>attempts")]
+    F --> S
+    S --> PR["progress()<br/>mastery · streak · due · suggestion"]
+```
+
+**Questions.** Skills and written questions come from curriculum packs: JSON
+validated by pydantic models when loaded, so a broken pack is reported and
+skipped, never half-loaded. Generators add unlimited questions for skills
+whose answers can be computed. A generated question's id encodes its parameters
+(`gen:molarity:NaCl:10:500`), so grading rebuilds the question and recomputes
+the answer with the same tools the chat uses; nothing needs to be stored, and
+the client never sees an answer before it submits.
+
+**Grading** is deterministic and never calls the model. Numeric answers are
+parsed from free text (`2.5 × 10⁻³ M`, `500 mM`), converted to the expected
+unit, and checked against a relative or absolute tolerance; answers in the
+wrong kind of unit are marked wrong with a clear reason. Short answers are
+marked against a weighted rubric of key ideas, with feedback naming what's
+missing. A keyword rubric can't follow negation, but it is fast, explainable
+and never hallucinates a grade.
+
+**Mastery** uses Bayesian Knowledge Tracing. After each answer, Bayes' rule
+updates P(skill is known) allowing for lucky guesses and careless slips, then
+adds a chance of learning from the attempt. The guess rate depends on the
+question kind (25% for four options, lower for typed answers) and is kept high
+enough that mastery (95%) needs three or four correct answers in a row.
+
+**Reviews** use FSRS-4.5 with its default parameters. Each skill has a
+stability (days until recall falls to 90%) and a difficulty. A wrong answer is
+rated *Again*, partial credit *Hard* and a correct answer *Good*; the next
+review is scheduled for when predicted recall drops to 90%. Due skills come
+first in the smart mix and in the dashboard's suggestion.
+
 ## Package layout
 
 ```
 backend/stem_tutor/
 ├── api/            FastAPI app factory, routes (/v1), request/response schemas
 ├── core/           Domain types, prompts, and the Tutor pipeline
+├── learning/       Packs, question generators, grading, BKT, FSRS, Learning service
 ├── llm/            LLMProvider protocol; llama.cpp, Ollama and fake implementations
 ├── rag/            Chunking, BM25, embeddings, hybrid retrieval with RRF
-├── storage/        SQLite conversation store; document library on disk
+├── storage/        SQLite conversations and learning state; document library on disk
 ├── tools/          Tool protocol + registry; chemistry and CS tools
 ├── config.py       Settings from STEM_TUTOR_* environment variables
-└── cli.py          stem-tutor serve | ingest | ask | tools
+└── cli.py          stem-tutor serve | ingest | ask | practice | progress | packs | tools
 ```
 
-Dependencies point inward: `api` → `core` → (`llm`, `rag`, `tools`). The core never
+Dependencies point inward: `api` → (`core`, `learning`) → (`llm`, `rag`, `tools`). The core never
 imports FastAPI, so the same pipeline powers the HTTP API, the CLI and the tests.
 
 ## Design decisions
@@ -150,7 +194,7 @@ variables with the `STEM_TUTOR_` prefix or a `.env` file. The most useful ones:
 | `STEM_TUTOR_ENABLE_VECTOR_SEARCH` | `true` | Turn off to use BM25 only |
 | `STEM_TUTOR_EMBEDDING_MODEL` | `all-MiniLM-L6-v2` | sentence-transformers model |
 | `STEM_TUTOR_RETRIEVAL_TOP_K` | `3` | Chunks put in the prompt |
-| `STEM_TUTOR_DATA_DIR` | `backend/data` | Holds `docs/`, `index/` and `tutor.db` |
+| `STEM_TUTOR_DATA_DIR` | `backend/data` | Holds `docs/`, `index/`, `packs/` and `tutor.db` |
 | `STEM_TUTOR_MAX_UPLOAD_MB` | `50` | Largest document the library accepts |
 
 ## API
@@ -170,11 +214,19 @@ Interactive docs are served at `http://127.0.0.1:8123/docs` while the backend ru
 | `GET` `POST` | `/v1/documents` | List with chunk counts; upload (multipart `files`) and re-index |
 | `DELETE` | `/v1/documents/{name}` | Delete and re-index |
 | `GET` | `/v1/documents/{name}/file` | The original file, for citation links (`#page=N`) |
+| `GET` | `/v1/packs` | Loaded curriculum packs with versions |
+| `GET` | `/v1/skills` | Skills, optionally for one `subject` |
+| `POST` | `/v1/quiz` | Questions for `skill_id`, or a mix of due and weak skills; never includes answers |
+| `POST` | `/v1/quiz/answer` | Grade one answer; returns feedback, the expected answer, explanation and new mastery |
+| `GET` | `/v1/progress` | Per-skill mastery, status and next review; streak; suggestion |
+| `DELETE` | `/v1/progress` | Reset all practice history |
 
 ## Frontend
 
-`src/App.tsx` owns the chat state and composes small components:
-`Sidebar` (conversations), `MessageBubble` (Markdown with KaTeX, mhchem and
+`src/App.tsx` owns the chat state and switches between three screens: Chat,
+Practice (`PracticeView`: setup, one question at a time with instant feedback,
+summary) and Progress (`ProgressView`). It composes small components:
+`Sidebar` (sections and conversations), `MessageBubble` (Markdown with KaTeX, mhchem and
 highlight.js, citations, copy), `Composer` and `LibraryPanel`. `src/api.ts` is
 the only module that talks to the backend; `streamAsk` reads the SSE body with
 `fetch` and a small incremental parser (`src/lib/sse.ts`) because `EventSource`

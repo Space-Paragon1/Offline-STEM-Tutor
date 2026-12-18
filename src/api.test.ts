@@ -20,7 +20,7 @@ describe("streamAsk", () => {
         onStart: (e) => seen.push(`start:${e.route}`),
         onToken: (t) => seen.push(`token:${t}`),
         onDone: (e) => seen.push(`done:${e.answer}`),
-      }
+      },
     );
 
     expect(seen).toEqual(["start:llm", "token:Hello ", "token:world", "done:Hello world"]);
@@ -33,7 +33,7 @@ describe("streamAsk", () => {
         jsonResponse({ detail: [{ msg: "String should have at least 1 character" }] }, 422),
     });
     const err = await streamAsk({ question: "", subject: "cs", mode: "explain" }, {}).catch(
-      (e: unknown) => e
+      (e: unknown) => e,
     );
     expect(err).toBeInstanceOf(ApiError);
     expect((err as ApiError).status).toBe(422);
@@ -54,7 +54,7 @@ describe("streamAsk", () => {
 describe("documentUrl", () => {
   it("links to a PDF page", () => {
     expect(documentUrl("Organic Chem.pdf", 7)).toMatch(
-      /\/v1\/documents\/Organic%20Chem\.pdf\/file#page=7$/
+      /\/v1\/documents\/Organic%20Chem\.pdf\/file#page=7$/,
     );
   });
   it("omits the page for page 0", () => {

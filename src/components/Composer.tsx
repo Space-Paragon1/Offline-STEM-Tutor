@@ -11,7 +11,7 @@ type Props = {
 
 export const Composer = forwardRef<HTMLTextAreaElement, Props>(function Composer(
   { value, onChange, onSend, onStop, streaming, placeholder },
-  ref
+  ref,
 ) {
   function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {

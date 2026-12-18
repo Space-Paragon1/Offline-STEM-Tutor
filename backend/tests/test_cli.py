@@ -46,3 +46,50 @@ def test_version(capsys: pytest.CaptureFixture[str]) -> None:
         main(["--version"])
     assert exc.value.code == 0
     assert "stem-tutor" in capsys.readouterr().out
+
+
+def test_practice_and_progress(
+    capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    answers = iter(["a", "b"])
+    monkeypatch.setattr("builtins.input", lambda _prompt="": next(answers))
+    assert main(["practice", "--skill", "data-structures", "-n", "2"]) == 0
+    out = capsys.readouterr().out
+    assert "Question 1/2 · Data structures" in out
+    assert "Mastery: 20% →" in out
+    assert "Score:" in out
+
+    assert main(["progress", "-s", "cs"]) == 0
+    out = capsys.readouterr().out
+    assert "Data structures" in out
+    assert "Attempts: 2" in out
+
+
+def test_practice_stops_at_end_of_input(
+    capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def no_input(_prompt: str = "") -> str:
+        raise EOFError
+
+    monkeypatch.setattr("builtins.input", no_input)
+    assert main(["practice", "-s", "chem", "-n", "3"]) == 0
+    assert "Score: 0/3" in capsys.readouterr().out
+
+
+def test_practice_unknown_skill(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["practice", "--skill", "alchemy"]) == 2
+    assert "Unknown skill" in capsys.readouterr().err
+
+
+def test_packs(capsys: pytest.CaptureFixture[str], tmp_path: Path) -> None:
+    assert main(["packs"]) == 0
+    assert "intro-chemistry" in capsys.readouterr().out
+
+    from stem_tutor.learning import BUILTIN_PACKS_DIR
+
+    bad = tmp_path / "bad.json"
+    bad.write_text('{"id": "x"}')
+    assert main(["packs", "--validate", str(BUILTIN_PACKS_DIR / "intro-cs.json"), str(bad)]) == 1
+    captured = capsys.readouterr()
+    assert "✓ intro-cs 1.0.0" in captured.out
+    assert "✗ bad.json" in captured.err

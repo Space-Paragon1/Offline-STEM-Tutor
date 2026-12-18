@@ -2,8 +2,7 @@
 
 import { SSEParser } from "./lib/sse";
 
-export const API_BASE_URL: string =
-  import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8123";
+export const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8123";
 
 export type Subject = "cs" | "chem";
 export type Mode = "explain" | "socratic" | "hints" | "quiz";
@@ -70,7 +69,7 @@ export type DocumentsChanged = { documents: DocumentInfo[]; chunks: number };
 export class ApiError extends Error {
   constructor(
     message: string,
-    readonly status: number
+    readonly status: number,
   ) {
     super(message);
     this.name = "ApiError";
@@ -122,6 +121,74 @@ export const deleteConversation = (id: string) =>
 export const conversationExportUrl = (id: string) =>
   `${API_BASE_URL}/v1/conversations/${encodeURIComponent(id)}/export`;
 
+// --- Practice and progress ----------------------------------------------------
+export type Skill = {
+  id: string;
+  name: string;
+  subject: Subject;
+  description: string;
+  pack: string;
+  questions: number;
+  generated: boolean;
+};
+
+export type QuestionKind = "multiple_choice" | "numeric" | "short_answer";
+
+export type QuizQuestion = {
+  id: string;
+  skill_id: string;
+  kind: QuestionKind;
+  prompt: string;
+  options: string[] | null;
+  unit: string | null;
+};
+
+export type SkillStatus = "new" | "learning" | "due" | "mastered";
+
+export type SkillProgress = {
+  skill_id: string;
+  name: string;
+  subject: Subject;
+  pack: string;
+  mastery: number;
+  attempts: number;
+  correct: number;
+  accuracy: number | null;
+  due: string | null;
+  status: SkillStatus;
+  has_questions: boolean;
+};
+
+export type AnswerResult = {
+  correct: boolean;
+  score: number;
+  feedback: string;
+  expected: string;
+  explanation: string;
+  mastery_before: number;
+  skill: SkillProgress;
+};
+
+export type Progress = {
+  skills: SkillProgress[];
+  attempts: number;
+  correct: number;
+  accuracy: number | null;
+  streak_days: number;
+  due_count: number;
+  mastered_count: number;
+  suggestion: { skill_id: string | null; reason: string };
+};
+
+export const listSkills = (subject: Subject) => request<Skill[]>(`/v1/skills?subject=${subject}`);
+export const startQuiz = (req: { subject: Subject; skill_id?: string | null; count?: number }) =>
+  request<{ questions: QuizQuestion[] }>("/v1/quiz", json("POST", req));
+export const answerQuestion = (question_id: string, answer: string) =>
+  request<AnswerResult>("/v1/quiz/answer", json("POST", { question_id, answer }));
+export const getProgress = (subject: Subject) =>
+  request<Progress>(`/v1/progress?subject=${subject}`);
+export const resetProgress = () => request<void>("/v1/progress", { method: "DELETE" });
+
 // --- Documents ----------------------------------------------------------------
 export const listDocuments = () => request<DocumentInfo[]>("/v1/documents");
 export const deleteDocument = (name: string) =>
@@ -156,7 +223,7 @@ export type StreamHandlers = {
 export async function streamAsk(
   req: AskRequest,
   handlers: StreamHandlers,
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ): Promise<void> {
   const res = await fetch(`${API_BASE_URL}/v1/ask/stream`, { ...json("POST", req), signal });
   if (!res.ok) throw await errorFrom(res);

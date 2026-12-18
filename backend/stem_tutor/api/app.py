@@ -16,12 +16,14 @@ from stem_tutor.api.deps import Services
 from stem_tutor.api.routes import router
 from stem_tutor.config import Settings, get_settings
 from stem_tutor.core.tutor import Tutor
+from stem_tutor.learning import BUILTIN_PACKS_DIR, Learning, QuestionBank
 from stem_tutor.llm import LLMProvider, create_provider
 from stem_tutor.log import configure_logging
 from stem_tutor.rag.embeddings import Encoder, SentenceTransformerEncoder
 from stem_tutor.rag.hybrid import HybridRetriever
 from stem_tutor.storage.conversations import ConversationStore
 from stem_tutor.storage.documents import DocumentLibrary
+from stem_tutor.storage.learning import LearningStore
 from stem_tutor.tools.base import ToolRegistry, default_registry
 
 log = logging.getLogger(__name__)
@@ -72,6 +74,10 @@ def create_app(
             tutor=tutor,
             conversations=ConversationStore(settings.db_path),
             library=DocumentLibrary(settings.docs_dir, settings.max_upload_mb * 1024 * 1024),
+            learning=Learning(
+                QuestionBank.load(BUILTIN_PACKS_DIR, settings.packs_dir),
+                LearningStore(settings.db_path),
+            ),
         )
         if preload_model:
             # Load in the background so the server answers /health (and tool questions)

@@ -4,6 +4,36 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] — Phase 3: Learning intelligence
+
+### Added
+- Practice mode: auto-graded multiple-choice, numeric and short-answer
+  questions. Numeric answers are read from free text, converted between
+  equivalent units (`M`, `mM`, `mol/L`; `g`, `mg`, `kg`) and checked against a
+  tolerance. Short answers are marked against a rubric of key ideas, with
+  feedback on what's missing.
+- Curriculum packs: versioned, validated JSON bundles of skills and questions.
+  Two built-in packs, *Introductory Chemistry* and *Introduction to Computer
+  Science* (10 skills, 34 written questions). Extra packs load from
+  `<data_dir>/packs`.
+- Question generators for molar mass, molarity and time complexity, with
+  answers computed by the existing tools, so practice never runs out.
+- Student model: Bayesian Knowledge Tracing per skill, with guess rates per
+  question kind.
+- Spaced repetition: FSRS-4.5 schedules each skill's next review.
+- Progress dashboard: mastery per skill, accuracy, streak, reviews due and a
+  suggested next step, with one-click practice for any skill.
+- API: `/v1/packs`, `/v1/skills`, `/v1/quiz`, `/v1/quiz/answer`,
+  `/v1/progress`.
+- CLI: `stem-tutor practice`, `stem-tutor progress` and
+  `stem-tutor packs [--validate FILE…]`.
+- Prettier, checked in CI.
+- 108 new backend tests (263 in total) and 12 new frontend tests (39 in total).
+
+### Changed
+- The sidebar has Chat, Practice and Progress sections.
+- The SQLite stores share one connection helper.
+
 ## [0.3.0] — Phase 2: Real-time tutor experience
 
 ### Added

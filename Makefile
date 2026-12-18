@@ -33,9 +33,11 @@ test: ## Run backend and frontend tests
 lint: ## Lint backend and frontend
 	cd backend && ruff check . && ruff format --check .
 	npm run lint
+	npm run format:check
 
-format: ## Auto-format backend
+format: ## Auto-format backend and frontend
 	cd backend && ruff check --fix . && ruff format .
+	npm run format
 
 typecheck: ## Type-check backend and frontend
 	cd backend && mypy
