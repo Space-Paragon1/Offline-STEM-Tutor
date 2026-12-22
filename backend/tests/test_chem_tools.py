@@ -8,6 +8,7 @@ from stem_tutor.tools.base import ToolInputError, default_registry
 from stem_tutor.tools.equations import BalanceError, BalanceTool, balance, parse_equation
 from stem_tutor.tools.gas import IdealGasArgs, IdealGasTool
 from stem_tutor.tools.numbers import to_float
+from stem_tutor.tools.stoichiometry import LimitingReagentTool
 
 
 class TestNumbers:
@@ -227,3 +228,45 @@ def test_tools_route_by_question() -> None:
         tool = reg.find(question, Subject.CHEM)
         assert tool is not None, question
         assert tool.name == name
+
+
+class TestLimitingReagent:
+    tool = LimitingReagentTool()
+
+    @pytest.mark.parametrize(
+        "question",
+        [
+            "What is the limiting reagent for N2 + H2 -> NH3 with 28 g N2 and 5 g H2?",
+            "If 28 g of N2 reacts with 5 g of H2, which is limiting? N2 + H2 -> NH3",
+            "Limiting reagent: 28 g of N2 + 5 g of H2 -> NH3",
+        ],
+    )
+    def test_reads_question(self, question: str) -> None:
+        assert self.tool.matches(question)
+        data = self.tool.run(question).data
+        assert data["limiting_reagent"] == "H2"
+        assert data["yields"][0]["grams"] == pytest.approx(28.16, abs=0.01)
+        left = {e["formula"]: e["moles"] for e in data["excess"]}
+        assert left["N2"] == pytest.approx(0.1728, abs=1e-4)
+        assert left["H2"] == 0
+
+    def test_exact_ratio(self) -> None:
+        result = self.tool.run("limiting reagent: 2 mol H2 and 1 mol O2, H2 + O2 -> H2O")
+        assert result.data["limiting_reagent"] is None
+        assert "right ratio" in result.answer
+
+    @pytest.mark.parametrize(
+        ("question", "message"),
+        [
+            ("limiting reagent in N2 + H2 -> NH3 with 28 g N2", "also need the amount of H2"),
+            ("limiting reagent in N2 + H2 -> NH3 with 2 g He and 3 g H2", "isn't a reactant"),
+            ("limiting reagent in N2 + H2 -> NH3", "give me the equation and the amount"),
+        ],
+    )
+    def test_says_what_is_missing(self, question: str, message: str) -> None:
+        result = self.tool.run(question)
+        assert message in result.answer
+        assert not result.data
+
+    def test_balance_questions_still_go_to_the_balancer(self) -> None:
+        assert not self.tool.matches("Balance N2 + H2 -> NH3")

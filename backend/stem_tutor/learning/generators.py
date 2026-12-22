@@ -169,5 +169,155 @@ class ComplexityGenerator:
         )
 
 
+# ---------------------------------------------------------------------------
+# Math
+# ---------------------------------------------------------------------------
+
+
+def _signed(n: int, unit: str = "") -> str:
+    """`` + 3x`` or `` − 3x``; nothing for zero, and no 1 in front of a letter."""
+    if n == 0:
+        return ""
+    size = "" if abs(n) == 1 and unit else str(abs(n))
+    return f" {'−' if n < 0 else '+'} {size}{unit}"
+
+
+def _int(n: int) -> str:
+    return str(n).replace("-", "−")
+
+
+class _IntegerGenerator:
+    """A question set by a few whole numbers, which are also its id."""
+
+    skill: str
+    _ranges: tuple[range, ...]
+
+    @property
+    def _prefix(self) -> str:
+        return f"gen:{self.skill}:"
+
+    def _valid(self, values: Sequence[int]) -> bool:
+        return True
+
+    def generate(self, rng: random.Random) -> Question:
+        while True:
+            values = [rng.choice(r) for r in self._ranges]
+            if self._valid(values):
+                return self._make(*values)
+
+    def rebuild(self, question_id: str) -> Question | None:
+        if not question_id.startswith(self._prefix):
+            return None
+        parts = question_id.removeprefix(self._prefix).split(":")
+        if len(parts) != len(self._ranges) or not all(re.fullmatch(r"-?\d{1,3}", p) for p in parts):
+            return None
+        values = [int(p) for p in parts]
+        in_range = all(v in r for v, r in zip(values, self._ranges, strict=True))
+        return self._make(*values) if in_range and self._valid(values) else None
+
+    def _make(self, *values: int) -> Question:
+        raise NotImplementedError
+
+    def _question(
+        self, values: Sequence[int], prompt: str, answer: int, explanation: str
+    ) -> Question:
+        return Numeric(
+            id=self._prefix + ":".join(map(str, values)),
+            skill=self.skill,
+            prompt=prompt,
+            answer=answer,
+            unit="",
+            tolerance=0.0,
+            explanation=explanation,
+        )
+
+
+class LinearGenerator(_IntegerGenerator):
+    """ax + b = c with a whole-number solution."""
+
+    skill = "linear-equations"
+    _ranges = (range(2, 10), range(-12, 13), range(-10, 11))  # a, b, x
+
+    def _valid(self, values: Sequence[int]) -> bool:
+        return values[1] != 0
+
+    def _make(self, *values: int) -> Question:
+        a, b, x = values
+        c = a * x + b
+        return self._question(
+            values,
+            f"Solve {a}x{_signed(b)} = {_int(c)}. What is x?",
+            x,
+            f"{'Subtract' if b > 0 else 'Add'} {abs(b)}: {a}x = {_int(a * x)}. "
+            f"Divide by {a}: x = {_int(x)}.",
+        )
+
+
+class QuadraticGenerator(_IntegerGenerator):
+    """(x − p)(x − q) = 0, asking for the larger root."""
+
+    skill = "quadratics"
+    _ranges = (range(-9, 10), range(-9, 10))  # p < q
+
+    def _valid(self, values: Sequence[int]) -> bool:
+        return values[0] < values[1] and 0 not in values
+
+    def _make(self, *values: int) -> Question:
+        p, q = values
+        return self._question(
+            values,
+            f"Solve x²{_signed(-(p + q), 'x')}{_signed(p * q)} = 0. What is the larger solution?",
+            q,
+            f"Factor: (x{_signed(-p)})(x{_signed(-q)}) = 0, so x = {_int(p)} or x = {_int(q)}.",
+        )
+
+
+class DerivativeGenerator(_IntegerGenerator):
+    """The slope of ax³ + bx² + cx at a point."""
+
+    skill = "derivatives"
+    _ranges = (range(1, 5), range(-6, 7), range(-9, 10), range(-3, 4))  # a, b, c, point
+
+    def _make(self, *values: int) -> Question:
+        a, b, c, x = values
+        lead = "x³" if a == 1 else f"{a}x³"
+        slope = 3 * a * x * x + 2 * b * x + c
+        return self._question(
+            values,
+            f"f(x) = {lead}{_signed(b, 'x²')}{_signed(c, 'x')}. What is f′({_int(x)})?",
+            slope,
+            f"f′(x) = {3 * a}x²{_signed(2 * b, 'x')}{_signed(c)}, "
+            f"so f′({_int(x)}) = {_int(slope)}.",
+        )
+
+
+class IntegralGenerator(_IntegerGenerator):
+    """A definite integral of 3ax² + 2bx + c from 0, with a whole-number value."""
+
+    skill = "integrals"
+    _ranges = (range(1, 4), range(-4, 5), range(-6, 7), range(1, 4))  # a, b, c, upper
+
+    def _make(self, *values: int) -> Question:
+        a, b, c, upper = values
+        area = a * upper**3 + b * upper**2 + c * upper
+        lead = "x³" if a == 1 else f"{a}x³"
+        return self._question(
+            values,
+            f"What is the integral of {3 * a}x²{_signed(2 * b, 'x')}{_signed(c)} "
+            f"from 0 to {upper}?",
+            area,
+            f"An antiderivative is F(x) = {lead}{_signed(b, 'x²')}{_signed(c, 'x')}. "
+            f"F({upper}) − F(0) = {_int(area)}.",
+        )
+
+
 def default_generators() -> Sequence[Generator]:
-    return (MolarMassGenerator(), MolarityGenerator(), ComplexityGenerator())
+    return (
+        MolarMassGenerator(),
+        MolarityGenerator(),
+        ComplexityGenerator(),
+        LinearGenerator(),
+        QuadraticGenerator(),
+        DerivativeGenerator(),
+        IntegralGenerator(),
+    )

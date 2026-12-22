@@ -76,6 +76,14 @@ def test_streams_tokens(ollama_url: str) -> None:
     }
 
 
+def test_json_schema_becomes_format(ollama_url: str) -> None:
+    llm = OllamaProvider(ollama_url, "phi3:mini")
+    llm.generate("p", PARAMS)
+    assert "format" not in FakeOllama.requests[-1]
+    llm.generate("p", GenerationParams(json_schema={"type": "object"}))
+    assert FakeOllama.requests[-1]["format"] == {"type": "object"}
+
+
 def test_generate_joins(ollama_url: str) -> None:
     llm = OllamaProvider(ollama_url, "phi3:mini")
     assert llm.generate("p", PARAMS) == "Recursion is self-reference."

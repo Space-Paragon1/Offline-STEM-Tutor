@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 import time
-from collections.abc import Generator
+from collections.abc import Generator, Sequence
 
 from stem_tutor.llm.base import GenerationParams
 
@@ -21,8 +21,17 @@ class FakeProvider:
 
     name = "fake"
 
-    def __init__(self, reply: str | None = None, token_delay: float = 0.0) -> None:
+    def __init__(
+        self,
+        reply: str | None = None,
+        token_delay: float = 0.0,
+        json_replies: Sequence[str] = (),
+    ) -> None:
         self.reply = reply
+        # Replies to schema-constrained requests (tool choices), in order. When they run
+        # out, the answer is "no tool".
+        self.json_replies = list(json_replies)
+        self.json_prompts: list[str] = []
         self.token_delay = token_delay
         self.prompts: list[str] = []
 
@@ -50,6 +59,9 @@ class FakeProvider:
         return f"[fake model] You asked: {question}"
 
     def generate(self, prompt: str, params: GenerationParams) -> str:
+        if params.json_schema is not None:
+            self.json_prompts.append(prompt)
+            return self.json_replies.pop(0) if self.json_replies else '{"tool": "none"}'
         return self._reply_for(prompt)
 
     def stream(self, prompt: str, params: GenerationParams) -> Generator[str, None, None]:

@@ -7,6 +7,8 @@ right. A plugin is an ordinary Python package that adds tools. Once it's
 installed, its tools work everywhere the built-in ones do:
 
 - **in chat**, when a student's question matches;
+- **when the model picks a tool** for a question your `matches()` missed (works best with `args_model`
+  fields with clear names, since that is all the model sees besides the description);
 - **over HTTP**, at `POST /v1/tools/{name}/call` with typed arguments;
 - **to other agents**, through the MCP server (`stem-tutor mcp`).
 
@@ -55,7 +57,7 @@ class DensityTool:
 |---|---|---|
 | `name` | yes | 2–48 characters: lower-case letters, digits, `_`. It is the MCP and function-calling name. |
 | `description` | yes | One sentence on what it computes. Agents read it to decide when to call the tool. |
-| `subjects` | yes | `Subject.CS`, `Subject.CHEM` or both. Chat only offers the tool in these subjects. |
+| `subjects` | yes | Any of `Subject.CS`, `Subject.CHEM` and `Subject.MATH`. Chat only offers the tool in these subjects. |
 | `matches(question)` | yes | Must be fast and must not raise. Return `True` only when you can answer. |
 | `run(question)` | yes | Returns a `ToolResult`. Raise `ValueError` with a student-facing message if you can't answer. |
 | `args_model` | no | A pydantic model. Its JSON Schema is published in `GET /v1/tools` and over MCP. |

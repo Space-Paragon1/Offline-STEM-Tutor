@@ -41,7 +41,7 @@ export function mockFetch(routes: Record<string, Handler>) {
 
 export const HEALTH = {
   ok: true,
-  version: "0.5.0",
+  version: "0.6.0",
   llm: { provider: "fake", ready: true, error: null, model: "fake" },
   index: { chunks: 3, documents: 1, vectors: false, docs_dir: "/docs" },
   tools: 3,

@@ -10,6 +10,7 @@ from dataclasses import dataclass
 
 from stem_tutor.config import Settings
 from stem_tutor.core.prompts import STOP_SEQUENCES, ContextBlock, build_prompt
+from stem_tutor.core.tool_calling import ToolCaller, describe_choice, looks_computable
 from stem_tutor.core.types import (
     Citation,
     DoneEvent,
@@ -24,7 +25,7 @@ from stem_tutor.core.types import (
 )
 from stem_tutor.llm.base import GenerationParams, LLMProvider, LLMUnavailableError
 from stem_tutor.rag.hybrid import HybridRetriever
-from stem_tutor.tools.base import ToolRegistry
+from stem_tutor.tools.base import StructuredTool, ToolRegistry
 
 log = logging.getLogger(__name__)
 
@@ -40,7 +41,8 @@ class _Generation:
 class Tutor:
     """Answers one question.
 
-    1. **Tools.** If a registered tool matches, it answers deterministically.
+    1. **Tools.** If a registered tool fits, it answers deterministically. Keyword
+       rules pick the tool, then the model (see :mod:`stem_tutor.core.tool_calling`).
     2. **Retrieval.** Otherwise the hybrid retriever finds relevant chunks.
     3. **Generation.** The LLM answers using the chunks and recent history.
 
@@ -59,6 +61,7 @@ class Tutor:
         self.llm = llm
         self.retriever = retriever
         self.tools = tools
+        self.tool_caller = ToolCaller(llm, tools)
 
     # -- public API ----------------------------------------------------------
     def stream(
@@ -133,12 +136,9 @@ class Tutor:
         if not question:
             return TutorAnswer("Please type a question.", route="error")
 
-        tool = self.tools.find(question, subject)
-        if tool is not None:
-            try:
-                return TutorAnswer(tool.run(question).answer, route=f"tool:{tool.name}")
-            except ValueError as e:
-                return TutorAnswer(str(e), route=f"tool:{tool.name}")
+        answer = self._tool_answer(question, subject, mode, history)
+        if answer is not None:
+            return answer
 
         s = self.settings
         hits = self.retriever.retrieve(question, s.retrieval_top_k, s.retrieval_candidates)
@@ -168,6 +168,58 @@ class Tutor:
         ]
         prompt = build_prompt(subject, question, mode, context, history, s.history_turns)
         return _Generation(prompt, citations)
+
+    def _tool_answer(
+        self, question: str, subject: Subject, mode: Mode, history: Sequence[Message]
+    ) -> TutorAnswer | None:
+        """Answer with a tool, chosen by keyword rules, by the model, or both.
+
+        In the default "hybrid" routing, a keyword match that gets an answer wins,
+        because it costs nothing. The model is asked when no rule matched, or when
+        one did but couldn't find what it needs ("molar mass of table salt").
+        """
+        routing = self.settings.tool_routing
+        if routing == "model":
+            chosen = self._model_choice(question, subject, mode, history)
+            if chosen is not None:
+                return chosen
+
+        incomplete: TutorAnswer | None = None
+        tool = self.tools.find(question, subject)
+        if tool is not None:
+            route = f"tool:{tool.name}"
+            try:
+                result = tool.run(question)
+            except ValueError as e:
+                incomplete = TutorAnswer(str(e), route=route)
+            else:
+                answer = TutorAnswer(result.answer, route=route)
+                # A built-in tool that asks for more information returns no data.
+                if result.data or not isinstance(tool, StructuredTool):
+                    return answer
+                incomplete = answer
+
+        if routing == "hybrid" and (incomplete is not None or looks_computable(question)):
+            chosen = self._model_choice(question, subject, mode, history)
+            if chosen is not None:
+                return chosen
+        return incomplete
+
+    def _model_choice(
+        self, question: str, subject: Subject, mode: Mode, history: Sequence[Message]
+    ) -> TutorAnswer | None:
+        if mode is not Mode.EXPLAIN:  # hints and quizzes shouldn't jump to the answer
+            return None
+        self.llm.load()
+        if not self.llm.is_ready:
+            return None
+        choice = self.tool_caller.choose(question, subject, history)
+        if choice is None:
+            return None
+        log.info("The model chose %s", choice.tool)
+        return TutorAnswer(
+            f"{describe_choice(choice)}\n\n{choice.result.answer}", route=f"tool:{choice.tool}"
+        )
 
     def _params(self) -> GenerationParams:
         s = self.settings

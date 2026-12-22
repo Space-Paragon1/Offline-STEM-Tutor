@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Generator
 from dataclasses import dataclass, field
-from typing import Protocol
+from typing import Any, Protocol
 
 
 @dataclass(frozen=True)
@@ -13,6 +13,8 @@ class GenerationParams:
     temperature: float = 0.2
     top_p: float = 0.9
     stop: tuple[str, ...] = field(default_factory=tuple)
+    # Constrain the output to JSON matching this schema (llama.cpp grammar, Ollama format).
+    json_schema: dict[str, Any] | None = None
 
 
 class LLMUnavailableError(RuntimeError):

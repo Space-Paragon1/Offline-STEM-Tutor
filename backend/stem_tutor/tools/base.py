@@ -199,17 +199,21 @@ def default_registry(load_plugins: bool = True) -> ToolRegistry:
     from stem_tutor.tools.cs import ComplexityTool
     from stem_tutor.tools.equations import BalanceTool
     from stem_tutor.tools.gas import IdealGasTool
+    from stem_tutor.tools.mathematics.tools import math_tools
+    from stem_tutor.tools.stoichiometry import LimitingReagentTool
 
     # Order matters: the first tool that matches wins. Molarity goes before molar
     # mass because "molarity of 10 g NaCl (molar mass 58.44)" is a molarity question.
     registry = ToolRegistry(
         [
+            LimitingReagentTool(),
             BalanceTool(),
             MolarityTool(),
             PHTool(),
             IdealGasTool(),
             MolarMassTool(),
             ComplexityTool(),
+            *math_tools(),
         ]
     )
     if load_plugins:

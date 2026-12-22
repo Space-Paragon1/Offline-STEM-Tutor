@@ -66,6 +66,34 @@ describe("App", () => {
     expect(await within(sidebar).findByText("Why is phenol acidic?")).toBeInTheDocument();
   });
 
+  it("asks math questions and renders the LaTeX in the answer", async () => {
+    const { calls } = mockFetch({
+      "GET /v1/health": () => jsonResponse(HEALTH),
+      "GET /v1/conversations": () => jsonResponse([]),
+      "POST /v1/conversations": () => jsonResponse({ ...CONV, subject: "math" }, 201),
+      "POST /v1/ask/stream": () =>
+        streamResponse([
+          sse("start", { route: "tool:solve_equation", citations: [], conversation_id: "c1" }),
+          sse("token", { text: "**Answer:** $x = 2$" }),
+          sse("done", {
+            answer: "**Answer:** $x = 2$",
+            route: "tool:solve_equation",
+            latency_ms: 5,
+            conversation_id: "c1",
+          }),
+        ]),
+    });
+    const user = userEvent.setup();
+    const { container } = render(<App />);
+    await user.click(await screen.findByRole("radio", { name: "Math" }));
+    expect(screen.getByPlaceholderText(/Ask a math question/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Solve x^2 - 5x + 6 = 0" }));
+
+    expect(await screen.findByText(/Exact tool · solve_equation/)).toBeInTheDocument();
+    expect(container.querySelector(".katex")).not.toBeNull();
+    expect(calls.find((c) => c.path === "/v1/ask/stream")!.body).toMatchObject({ subject: "math" });
+  });
+
   it("loads a saved conversation from the sidebar", async () => {
     mockFetch({
       "GET /v1/health": () => jsonResponse(HEALTH),

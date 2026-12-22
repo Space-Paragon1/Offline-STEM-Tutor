@@ -1323,3 +1323,10 @@ textarea {
   content: "Hint: ";
   font-weight: 600;
 }
+
+/* Wide equations scroll inside the message instead of stretching it. */
+.katex-display {
+  margin: 0.6em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}

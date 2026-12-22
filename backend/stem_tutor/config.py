@@ -56,6 +56,12 @@ class Settings(BaseSettings):
     temperature: float = Field(0.2, ge=0.0, le=2.0)
     top_p: float = Field(0.9, gt=0.0, le=1.0)
 
+    # --- Tools --------------------------------------------------------------
+    tool_routing: Literal["keywords", "hybrid", "model"] = Field(
+        "hybrid",
+        description="Who picks a tool: keyword rules, keywords then the model, or the model first.",
+    )
+
     # --- Retrieval ----------------------------------------------------------
     data_dir: Path = BACKEND_DIR / "data"
     embedding_model: str = "all-MiniLM-L6-v2"
