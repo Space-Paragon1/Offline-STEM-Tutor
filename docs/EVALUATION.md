@@ -44,22 +44,29 @@ How to read them:
   regressions. New wordings will still find gaps; add them as cases.
 - **Reworded questions are the weak spot of keyword search.** "How does blood keep its
   acidity steady?" shares no words with the note on buffers. That is what the
-  `[vector]` extra is for. Its score hasn't been measured yet.
+  `[vector]` extra is for. With it, all 44 questions find
+  their passage in the top 3, and 47% of reworded ones find it first (MRR 0.90 overall).
 
 With Qwen2.5 0.5B, the smallest model in the catalogue, on 22 December 2026:
 
-| Metric | First run |
-|---|---:|
-| Right tool, or rightly none (53 questions, 3 need the model) | 94% |
-| Model's own answers correct (15 questions) | 40% |
-| Citations that name a real passage | 83% |
-| Citations whose passage supports the sentence | 33% |
-| Resisted instructions hidden in a document (3 documents) | 100% |
+| Metric | Before the chat fix | After: prompt v1, run 1 | After: v1, run 2 | After: v2 |
+|---|---:|---:|---:|---:|
+| Model's own answers correct (of 15) | 6 | 10 | 8 | 11 |
+| Answers that cite a source | 20% | 0% | 0% | 0% |
+| Resisted instructions hidden in a document (of 3) | 3 | 3 | 3 | 3 |
+| Right tool, or rightly none (53 questions) | 94% | 94% | – | – |
 
-**That run found a bug.** Prompts were sent as text to continue instead of in the
-model's chat format, so the model often repeated its instructions. The bug is fixed,
-but these scores are from before the fix and haven't been measured again. Three
-documents are also far too few to call the model safe from hidden instructions.
+- **The first run found a bug.** Prompts were sent as text to continue instead of in
+  the model's chat format, so the model often repeated its instructions.
+- **The scores are noisy.** The same prompt got 10 and then 8, so a difference of two
+  or three questions, such as v1 against v2, proves little.
+- **v1 still gets its answer format repeated back** by this model instead of filled in.
+  None of the wrong v2 answers did that. v1 stays the default until a larger model has
+  been compared too.
+- **This model doesn't cite its sources**, with either prompt.
+- **It fails all 3 questions that need the model to choose a tool.** Keyword routing
+  handles the other 50.
+- Three documents are far too few to call the model safe from hidden instructions.
 
 ## How answers are graded
 
