@@ -6,7 +6,7 @@ an AI tutor for Computer Science, Chemistry and Math that runs on your own compu
 ```bash
 pip install "stem-tutor[llm]"
 stem-tutor models                          # list models you can download
-stem-tutor ask -s chem "What is the molar mass of CuSO4·5H2O?"
+stem-tutor ask "What is the molar mass of CuSO4·5H2O?"
 stem-tutor serve                           # HTTP API on http://127.0.0.1:8123
 stem-tutor mcp                             # tools for MCP clients
 ```

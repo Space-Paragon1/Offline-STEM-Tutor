@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.7.1] — First fixes after the PyPI release
+
+### Fixed
+- `stem-tutor ask` without `--subject` picks the subject of the built-in tool
+  that fits the question, and says which it used. It always used Computer
+  Science before, so chemistry and math tools were never tried.
+- Install hints name the PyPI package, for example
+  `pip install 'stem-tutor[vector]'`. They only worked in a source checkout.
+
 ## [0.7.0] — Finishing Phases 2 to 4
 
 ### Added

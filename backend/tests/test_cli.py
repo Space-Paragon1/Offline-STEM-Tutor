@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+import stem_tutor
 from stem_tutor.cli import main
 from stem_tutor.config import get_settings
 
@@ -67,6 +68,37 @@ def test_ingest_then_ask(capsys: pytest.CaptureFixture[str]) -> None:
 def test_ask_uses_tools(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["ask", "-s", "chem", "molar mass of NaCl"]) == 0
     assert "58.440 g/mol" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("question", "subject", "answer"),
+    [
+        ("Balance H2 + O2 -> H2O", "chem", "2 H2 + O2 → 2 H2O"),
+        ("What is the time complexity of merge sort?", "cs", "O(n log n)"),
+        ("differentiate x^2", "math", "2"),
+        ("why is phenol acidic", "cs", "You asked: why is phenol acidic"),  # no tool fits
+    ],
+)
+def test_ask_picks_the_subject(
+    capsys: pytest.CaptureFixture[str], question: str, subject: str, answer: str
+) -> None:
+    assert main(["ask", question]) == 0
+    captured = capsys.readouterr()
+    assert f"Subject: {subject} " in captured.err
+    assert answer in captured.out
+
+
+def test_ask_keeps_the_chosen_subject(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["ask", "-s", "cs", "Balance H2 + O2 -> H2O"]) == 0
+    captured = capsys.readouterr()
+    assert "Subject:" not in captured.err
+    assert "2 H2 + O2" not in captured.out
+
+
+def test_install_hints_work_outside_a_source_checkout() -> None:
+    package = Path(stem_tutor.__file__).parent
+    for file in package.rglob("*.py"):
+        assert "'.[" not in file.read_text(encoding="utf-8"), file
 
 
 def test_version(capsys: pytest.CaptureFixture[str]) -> None:

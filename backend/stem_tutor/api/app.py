@@ -36,7 +36,10 @@ def build_encoder(settings: Settings) -> Encoder | None:
     if not settings.enable_vector_search:
         return None
     if importlib.util.find_spec("sentence_transformers") is None:
-        log.warning("sentence-transformers not installed; using BM25 only. pip install '.[vector]'")
+        log.warning(
+            "sentence-transformers not installed; using BM25 only. "
+            "Run: pip install 'stem-tutor[vector]'"
+        )
         return None
     return SentenceTransformerEncoder(settings.embedding_model)
 
