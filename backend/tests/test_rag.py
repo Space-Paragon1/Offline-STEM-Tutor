@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from stem_tutor.rag.bm25 import stem
 from stem_tutor.rag.chunking import Chunk, chunk_documents, chunk_text, load_chunks, save_chunks
 from stem_tutor.rag.hybrid import HybridRetriever, reciprocal_rank_fusion
 
@@ -114,3 +115,32 @@ class TestHybridRetriever:
         r = HybridRetriever(tmp_path / "index")
         r.load()
         assert r.retrieve("anything") == []
+
+
+@pytest.mark.parametrize(
+    "forms",
+    [
+        "function functions",
+        "nest nested nesting",
+        "stop stops stopped stopping",
+        "base bases",
+        "query queries",
+        "gas gases",
+        "add added adding",
+        "class classes",
+        "differentiate differentiates differentiated differentiating",
+    ],
+)
+def test_forms_of_a_word_share_a_stem(forms: str) -> None:
+    assert len({stem(w) for w in forms.split()}) == 1
+
+
+def test_stemming_keeps_different_words_apart() -> None:
+    assert stem("ionic") != stem("ionise")
+    for word in ("ring", "string", "radius", "analysis", "h2o", "c6h12o6", "gas", "bed"):
+        assert stem(word) == word
+
+
+def test_keyword_search_matches_other_forms(retriever: HybridRetriever) -> None:
+    hits = retriever.retrieve("functions calling themselves", top_k=1)
+    assert hits[0].chunk.source == "recursion.md"

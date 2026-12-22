@@ -145,7 +145,7 @@ _SECTION_TAG_RE = re.compile(
     r"ALREADY_ASKED|CONVERSATION_HISTORY|USER_QUESTION)\s*>)",
     re.IGNORECASE,
 )
-_CHAT_TOKEN_RE = re.compile(r"<\|(?=\w+\|>)|<(?=/?s>)")
+_CHAT_TOKEN_RE = re.compile(r"<\|(?=\w+\|>)|<(?=/?s>|(?:start|end)_of_turn>)")
 
 
 def neutralise(text: str) -> str:

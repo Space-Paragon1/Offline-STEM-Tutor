@@ -104,8 +104,8 @@ def llama(monkeypatch: pytest.MonkeyPatch) -> list[str]:
             loaded.append(Path(model_path).name)
             self.path = Path(model_path).name
 
-        def __call__(self, prompt: str, **_: Any) -> Iterator[dict[str, Any]]:
-            yield {"choices": [{"text": f"from {self.path}"}]}
+        def create_chat_completion(self, **_: Any) -> Iterator[dict[str, Any]]:
+            yield {"choices": [{"delta": {"content": f"from {self.path}"}}]}
 
     monkeypatch.setitem(sys.modules, "llama_cpp", SimpleNamespace(Llama=Llama))  # type: ignore[arg-type]
     # find_spec() needs a real spec on the stand-in module.

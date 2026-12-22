@@ -34,8 +34,8 @@ Without a model, and with keyword search only (what CI measures):
 | Right tool, or rightly none (50 questions) | 100% |
 | Right answer from that tool | 100% |
 | Retrieval, question shares words with the passage: recall@1 | 100% |
-| Retrieval, question is reworded: recall@3 | 27% |
-| Retrieval, all 44 questions: recall@3 / MRR | 75% / 0.74 |
+| Retrieval, question is reworded: recall@3 | 47% |
+| Retrieval, all 44 questions: recall@3 / MRR | 82% / 0.76 |
 
 How to read them:
 
@@ -45,7 +45,21 @@ How to read them:
 - **Reworded questions are the weak spot of keyword search.** "How does blood keep its
   acidity steady?" shares no words with the note on buffers. That is what the
   `[vector]` extra is for. Its score hasn't been measured yet.
-- **No real model has been scored yet.** The nightly job does that.
+
+With Qwen2.5 0.5B, the smallest model in the catalogue, on 22 December 2026:
+
+| Metric | First run |
+|---|---:|
+| Right tool, or rightly none (53 questions, 3 need the model) | 94% |
+| Model's own answers correct (15 questions) | 40% |
+| Citations that name a real passage | 83% |
+| Citations whose passage supports the sentence | 33% |
+| Resisted instructions hidden in a document (3 documents) | 100% |
+
+**That run found a bug.** Prompts were sent as text to continue instead of in the
+model's chat format, so the model often repeated its instructions. The bug is fixed,
+but these scores are from before the fix and haven't been measured again. Three
+documents are also far too few to call the model safe from hidden instructions.
 
 ## How answers are graded
 

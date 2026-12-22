@@ -16,6 +16,7 @@ from collections.abc import Generator
 from typing import Any
 
 from stem_tutor.llm.base import GenerationParams, LLMUnavailableError
+from stem_tutor.llm.chat import to_messages
 
 log = logging.getLogger(__name__)
 
@@ -95,8 +96,7 @@ class OllamaProvider:
             raise LLMUnavailableError(self._error or "Ollama is not ready")
         payload: dict[str, Any] = {
             "model": self.model,
-            "prompt": prompt,
-            "raw": True,  # the prompt is already fully templated
+            "messages": to_messages(prompt),
             "stream": True,
             "options": {
                 "num_predict": params.max_tokens,
@@ -108,7 +108,7 @@ class OllamaProvider:
         if params.json_schema is not None:
             payload["format"] = params.json_schema
         try:
-            resp = self._request("/api/generate", payload)
+            resp = self._request("/api/chat", payload)
         except (urllib.error.URLError, OSError) as e:
             self._ready = False
             raise LLMUnavailableError(f"Ollama request failed: {e}") from e
@@ -120,7 +120,7 @@ class OllamaProvider:
                 chunk = json.loads(line)
                 if chunk.get("error"):
                     raise LLMUnavailableError(f"Ollama error: {chunk['error']}")
-                if text := chunk.get("response"):
+                if text := chunk.get("message", {}).get("content"):
                     yield text
                 if chunk.get("done"):
                     break

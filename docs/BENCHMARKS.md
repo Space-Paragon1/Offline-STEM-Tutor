@@ -27,6 +27,21 @@ No language model was measured: none is installed.
 
 Peak memory of the backend process: 121 MB
 
+### With a real model
+
+stem-tutor 0.8.0 on a GitHub Actions runner (2 cores of an AMD EPYC 7763, 7.7 GB RAM),
+Linux, Python 3.12.16. Qwen2.5 0.5B (Q4_K_M), 5 answers of up to 128 tokens:
+
+| What | p50 | p95 |
+|---|---:|---:|
+| Time to first token | 2.8 s | 5.0 s |
+| Whole answer | 7.5 s | 10.4 s |
+
+Speed: 24 tokens per second (slowest: 22). Peak memory of the backend process: 677 MB.
+
+## Reading the numbers
+
 Times vary with what else the computer is doing: repeated runs on this one differed by
-up to a factor of two. The p95 of whole answers and tokens per second for each model
-will be added once they have been measured on real hardware.
+up to a factor of two. Five answers are
+few for a p95, so treat it as the slowest one seen. Larger models and ordinary laptops
+haven't been measured yet.

@@ -26,15 +26,17 @@ class FakeOllama(BaseHTTPRequestHandler):
         self._json({"models": [{"name": m} for m in self.models]})
 
     def do_POST(self) -> None:
-        assert self.path == "/api/generate"
+        assert self.path == "/api/chat"
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         type(self).requests.append(body)
         self.send_response(200)
         self.send_header("Content-Type", "application/x-ndjson")
         self.end_headers()
         for piece in ["Recursion ", "is ", "self-reference."]:
-            self.wfile.write(json.dumps({"response": piece, "done": False}).encode() + b"\n")
-        self.wfile.write(json.dumps({"response": "", "done": True}).encode() + b"\n")
+            self.wfile.write(
+                json.dumps({"message": {"content": piece}, "done": False}).encode() + b"\n"
+            )
+        self.wfile.write(json.dumps({"message": {"content": ""}, "done": True}).encode() + b"\n")
 
     def _json(self, data: Any) -> None:
         raw = json.dumps(data).encode()
@@ -67,7 +69,7 @@ def test_streams_tokens(ollama_url: str) -> None:
 
     sent = FakeOllama.requests[-1]
     assert sent["model"] == "phi3:mini"
-    assert sent["raw"] is True
+    assert sent["messages"] == [{"role": "user", "content": "prompt"}]
     assert sent["options"] == {
         "num_predict": 50,
         "temperature": 0.1,
