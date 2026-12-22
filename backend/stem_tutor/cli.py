@@ -50,7 +50,13 @@ def _ask(args: argparse.Namespace) -> int:
     from stem_tutor.api.app import build_tutor
 
     tutor = build_tutor(get_settings())
-    result = tutor.ask(" ".join(args.question), Subject(args.subject), Mode(args.mode))
+    question = " ".join(args.question)
+    if args.subject:
+        subject = Subject(args.subject)
+    else:
+        subject = tutor.tools.guess_subject(question) or Subject.CS
+        print(f"Subject: {subject.value} (choose another with --subject)", file=sys.stderr)
+    result = tutor.ask(question, subject, Mode(args.mode))
     print(result.answer)
     if result.citations:
         print("\nSources:")
@@ -240,7 +246,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("ask", help="Ask a single question from the terminal")
     p.add_argument("question", nargs="+")
-    p.add_argument("-s", "--subject", choices=[s.value for s in Subject], default="cs")
+    p.add_argument(
+        "-s",
+        "--subject",
+        choices=[s.value for s in Subject],
+        help="Default: the subject of the tool that fits the question, otherwise cs",
+    )
     p.add_argument("-m", "--mode", choices=[m.value for m in Mode], default="explain")
     p.set_defaults(func=_ask)
 

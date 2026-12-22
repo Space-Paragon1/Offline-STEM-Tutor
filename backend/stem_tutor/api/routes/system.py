@@ -86,7 +86,7 @@ def call_tool(name: str, body: ToolCallRequest, services: ServicesDep) -> ToolCa
 def structure_drawing(smiles: Annotated[str, Query(min_length=1, max_length=300)]) -> Response:
     """The drawing used in the ``structure`` tool's answers."""
     if not rdkit_available():
-        raise HTTPException(404, "Install the [structures] extra to draw molecules.")
+        raise HTTPException(404, "To draw molecules, run: pip install 'stem-tutor[structures]'")
     try:
         svg = draw_svg(smiles)
     except ValueError as e:

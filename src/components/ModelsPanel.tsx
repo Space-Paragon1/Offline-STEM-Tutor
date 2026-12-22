@@ -114,7 +114,7 @@ export function ModelsPanel({ setup, onClose, onChanged }: Props) {
         {overview && !overview.runtime_installed ? (
           <p className="notice">
             The model runtime isn&apos;t installed yet. In the <code>backend</code> folder, run{" "}
-            <code>pip install -e &quot;.[llm]&quot;</code> and restart the backend.
+            <code>pip install &quot;stem-tutor[llm]&quot;</code> and restart the backend.
           </p>
         ) : null}
         {error ? (

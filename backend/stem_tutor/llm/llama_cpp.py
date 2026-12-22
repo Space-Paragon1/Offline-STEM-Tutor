@@ -96,7 +96,7 @@ class LlamaCppProvider:
                     verbose=False,
                 )
             except ImportError:
-                self._error = "llama-cpp-python is not installed. Run: pip install -e '.[llm]'"
+                self._error = "llama-cpp-python isn't installed. Run: pip install 'stem-tutor[llm]'"
                 log.error(self._error)
             except Exception as e:
                 self._error = f"Failed to load model: {e!r}"

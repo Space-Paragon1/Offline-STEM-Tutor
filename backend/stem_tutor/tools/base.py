@@ -169,6 +169,13 @@ class ToolRegistry:
                 return tool
         return None
 
+    def guess_subject(self, question: str) -> Subject | None:
+        """The subject of the first tool that matches, or ``None`` if none does."""
+        for tool in self._tools.values():
+            if tool.subjects and tool.matches(question):
+                return next(s for s in Subject if s in tool.subjects)
+        return None
+
     def __iter__(self) -> Iterator[Tool]:
         return iter(self._tools.values())
 
