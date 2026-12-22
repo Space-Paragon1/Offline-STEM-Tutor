@@ -23,6 +23,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, ValidationError
 
+from stem_tutor.core.prompts import neutralise
 from stem_tutor.core.types import Subject
 from stem_tutor.learning.grading import grade
 from stem_tutor.learning.models import MultipleChoice, Question, RubricItem, ShortAnswer
@@ -139,7 +140,7 @@ class QuizWriter:
     # -- prompts ---------------------------------------------------------------
     def _notes(self, subject: Subject, topic: str) -> str:
         hits = self.retriever.retrieve(topic, top_k=2, subject=subject)
-        return "\n\n".join(h.chunk.text[:500] for h in hits)
+        return "\n\n".join(neutralise(h.chunk.text[:500]) for h in hits)
 
     @staticmethod
     def _prompt(subject: Subject, topic: str, notes: str, asked: list[str], task: str) -> str:
@@ -155,7 +156,7 @@ class QuizWriter:
         if asked:
             listed = "\n".join(f"- {q[:160]}" for q in asked)
             sections.append(f"<ALREADY_ASKED>\n{listed}\n</ALREADY_ASKED>")
-        sections.append(f"<TOPIC>\n{topic}\n</TOPIC>")
+        sections.append(f"<TOPIC>\n{neutralise(topic)}\n</TOPIC>")
         sections.append(f"<TASK>\n{task}\n</TASK>")
         return "\n\n".join(sections) + "\n\nJSON:"
 

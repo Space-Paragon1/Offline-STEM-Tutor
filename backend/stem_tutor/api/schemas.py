@@ -49,10 +49,11 @@ class AskResponse(BaseModel):
     answer: str
     route: str = Field(
         description='What answered: "tool:<name>", "llm", "hint:<step>/<total>", '
-        '"socratic:<step>/<total>" or "error".'
+        '"socratic:<step>/<total>", "refused" or "error".'
     )
     citations: list[CitationOut] = Field(default_factory=list)
     latency_ms: float
+    trace_id: str | None = Field(None, description="For GET /v1/traces/{id}, while it is kept.")
     conversation_id: str | None = None
 
 

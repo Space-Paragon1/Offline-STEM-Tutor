@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stem-tutor"
-version = "0.7.1"
+version = "0.8.0"
 description = "Offline-first AI tutor for Computer Science, Chemistry and Math: local LLM, hybrid RAG, and deterministic tools."
 readme = "README.md"
 license = "MIT"
@@ -27,6 +27,7 @@ dependencies = [
     "numpy>=1.26",
     "python-multipart>=0.0.9",  # document uploads
     "sympy>=1.13",  # math tools
+    "opentelemetry-sdk>=1.25",  # local traces; nothing is exported
 ]
 
 [project.optional-dependencies]
@@ -63,7 +64,7 @@ complexity = "stem_tutor.tools.cs:ComplexityTool"
 include = ["stem_tutor*"]
 
 [tool.setuptools.package-data]
-stem_tutor = ["learning/packs/*.json", "py.typed"]
+stem_tutor = ["learning/packs/*.json", "evals/*.json", "evals/cases/*.json", "py.typed"]
 
 # ---------------------------------------------------------------------------
 # Tooling

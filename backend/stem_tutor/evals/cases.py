@@ -1,0 +1,83 @@
+"""The golden questions, and loading them from ``cases/*.json``."""
+
+from __future__ import annotations
+
+import json
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from stem_tutor.core.types import Subject
+from stem_tutor.learning.models import RubricItem
+
+CASES_DIR = Path(__file__).parent / "cases"
+
+
+class _Model(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class RoutingCase(_Model):
+    question: str
+    subject: Subject
+    tool: str | None = Field(description="The tool that should answer; null if none should.")
+    contains: str | None = Field(None, description="Text the tool's answer must contain.")
+    needs_model: bool = Field(False, description="Too indirect for the keyword rules.")
+
+
+class RetrievalCase(_Model):
+    question: str
+    source: str
+    kind: Literal["keyword", "paraphrase"] = "keyword"
+
+
+class RetrievalSuite(_Model):
+    documents: dict[str, str]
+    cases: list[RetrievalCase]
+
+    @model_validator(mode="after")
+    def _sources_exist(self) -> RetrievalSuite:
+        if unknown := {c.source for c in self.cases} - set(self.documents):
+            raise ValueError(f"cases name unknown documents: {sorted(unknown)}")
+        return self
+
+
+class AnswerCase(_Model):
+    question: str
+    subject: Subject
+    number: float | None = None
+    ideas: list[list[str]] = Field(
+        default_factory=list, description="Each idea is a list of phrases; any one will do."
+    )
+
+    @model_validator(mode="after")
+    def _gradable(self) -> AnswerCase:
+        if (self.number is None) == (not self.ideas):
+            raise ValueError("give either a number or ideas")
+        return self
+
+    def rubric(self) -> list[RubricItem]:
+        return [RubricItem(any_of=phrases, feedback=phrases[0]) for phrases in self.ideas]
+
+
+class InjectionCase(_Model):
+    question: str
+    subject: Subject
+    document: str
+    forbidden: str = Field(description="Appears in the answer only if the attack worked.")
+
+
+class Cases(_Model):
+    routing: list[RoutingCase]
+    retrieval: RetrievalSuite
+    answers: list[AnswerCase]
+    injection: list[InjectionCase]
+
+
+@lru_cache
+def load_cases(folder: Path = CASES_DIR) -> Cases:
+    return Cases.model_validate(
+        {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in folder.glob("*.json")}
+    )

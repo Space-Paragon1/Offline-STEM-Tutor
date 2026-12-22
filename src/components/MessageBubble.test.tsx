@@ -79,6 +79,7 @@ describe("helpers", () => {
     ["tool:molarity", "Exact tool · molarity"],
     ["llm", "Local model"],
     ["stopped", "Stopped"],
+    ["refused", "Safety"],
     ["error", "Notice"],
   ])("routeLabel(%s) = %s", (route, out) => expect(routeLabel(route)).toBe(out));
 });

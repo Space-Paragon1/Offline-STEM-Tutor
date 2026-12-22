@@ -275,6 +275,7 @@ export type StreamHandlers = {
     answer: string;
     route: string;
     latency_ms: number;
+    trace_id?: string | null;
     conversation_id: string | null;
   }) => void;
 };
@@ -307,6 +308,24 @@ export async function streamAsk(
     }
   }
 }
+
+// --- Traces -------------------------------------------------------------------
+export type TraceSpan = {
+  name: string;
+  start_ms: number;
+  duration_ms: number;
+  attributes: Record<string, unknown>;
+};
+
+export type Trace = {
+  id: string;
+  started_at: number;
+  duration_ms: number;
+  attributes: Record<string, unknown>;
+  spans: TraceSpan[];
+};
+
+export const getTrace = (id: string) => request<Trace>(`/v1/traces/${encodeURIComponent(id)}`);
 
 // --- Code runner --------------------------------------------------------------
 export type RunStatus = "ok" | "error" | "timeout" | "output_limit";

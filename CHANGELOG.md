@@ -4,6 +4,29 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.8.0] — Phase 5: evaluation and reliability
+
+### Added
+- `stem-tutor eval` scores tool routing, retrieval, answers, citations and resistance
+  to instructions hidden in documents. `--check` fails below a minimum and runs on
+  every pull request; a nightly job adds a real small model.
+- `stem-tutor bench` measures speed and memory.
+- "How this was answered" under each answer: the steps and their timing, the passages
+  found, the exact prompt and the model's speed. Built on OpenTelemetry traces kept in
+  memory, also at `/v1/traces`; nothing is exported. `STEM_TUTOR_ENABLE_TRACING=false`
+  switches it off.
+- Versioned prompts (`STEM_TUTOR_PROMPT_VERSION`), compared with `eval --compare`.
+- Requests to make weapons, explosives or illegal drugs are refused by rules, before
+  any tool or model runs.
+
+### Fixed
+- "What does molar mass mean?" and quizzes about a tool's topic are answered by the
+  notes and the model. The calculator used to reply by asking for a formula.
+- "What is the pOH of a solution with pH 3?", "How many grams are in one mole of CO2?"
+  and "the concentration when 5.85 g of NaCl is dissolved to make 1 L" reach their tools.
+- Text in documents, chats and questions can no longer imitate the prompt's section
+  tags or chat markers.
+
 ## [0.7.1] — First fixes after the PyPI release
 
 ### Fixed

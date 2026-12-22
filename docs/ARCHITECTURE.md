@@ -234,6 +234,23 @@ disclosure line is there so the student can.
 substitution, antiderivatives by differentiating, definite integrals by
 numerical integration when that converges.
 
+## Traces and evaluation
+
+Each answer is one OpenTelemetry trace with spans for `tools`, `retrieve` and
+`llm.generate`. `tracing.py` keeps the newest 50 in memory for the app's "How this
+was answered" panel and `GET /v1/traces`. Its tracer provider has no exporter and
+isn't registered globally, so neither another library nor an `OTEL_*` variable can
+send the traces anywhere.
+
+Parents are passed explicitly instead of through the current context, because a
+streamed answer is a generator that may resume on another thread.
+
+The `done` event carries the `trace_id`. It isn't saved with the chat, so the panel
+appears only on answers from the current session.
+
+`stem_tutor/evals` scores the same `Tutor` on golden questions. See
+[EVALUATION.md](EVALUATION.md).
+
 ## The code runner
 
 `POST /v1/run`, the Run button and the `run_python` MCP tool all use
@@ -344,6 +361,8 @@ variables with the `STEM_TUTOR_` prefix or a `.env` file. The most useful ones:
 | `STEM_TUTOR_N_CTX` | `2048` | Context window |
 | `STEM_TUTOR_ENABLE_VECTOR_SEARCH` | `true` | Turn off to use BM25 only |
 | `STEM_TUTOR_EMBEDDING_MODEL` | `all-MiniLM-L6-v2` | sentence-transformers model |
+| `STEM_TUTOR_PROMPT_VERSION` | `v1` | Prompt wording: `v1`, or the shorter `v2` |
+| `STEM_TUTOR_ENABLE_TRACING` | `true` | Keep recent traces in memory |
 | `STEM_TUTOR_RETRIEVAL_TOP_K` | `3` | Chunks put in the prompt |
 | `STEM_TUTOR_DATA_DIR` | `backend/data` | Holds `docs/`, `index/`, `packs/` and `tutor.db`. `~/.stem-tutor/data` when installed with pip |
 | `STEM_TUTOR_MAX_UPLOAD_MB` | `50` | Largest document the library accepts |

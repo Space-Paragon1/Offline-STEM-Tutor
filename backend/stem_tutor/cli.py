@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 
 from stem_tutor import __version__
 from stem_tutor.config import get_settings
+from stem_tutor.core.prompts import PROMPT_VERSIONS
 from stem_tutor.core.types import Mode, Subject
 from stem_tutor.log import configure_logging
 
@@ -151,6 +152,57 @@ def _models(args: argparse.Namespace) -> int:
     return 0
 
 
+def _eval(args: argparse.Namespace) -> int:
+    import json
+
+    from stem_tutor.api.app import build_encoder
+    from stem_tutor.evals import runner
+    from stem_tutor.llm import create_provider
+
+    s = get_settings()
+    llm, encoder = create_provider(s), build_encoder(s)
+    suites = args.suite or runner.SUITES
+    if args.compare:
+        reports = {
+            version: runner.run(
+                s.model_copy(update={"prompt_version": version}), llm, encoder, suites
+            )
+            for version in args.compare
+        }
+        if not runner.has_real_model(llm):
+            print("Comparing prompts needs a language model: stem-tutor models", file=sys.stderr)
+            return 2
+        print(runner.format_comparison(reports))
+        output: object = {v: runner.to_json(r) for v, r in reports.items()}
+        failed: list[str] = []
+    else:
+        report = runner.run(s, llm, encoder, suites)
+        print(runner.format_report(report))
+        output = runner.to_json(report)
+        failed = runner.below_threshold(report, runner.load_thresholds()) if args.check else []
+    if args.json:
+        Path(args.json).write_text(json.dumps(output, indent=2, ensure_ascii=False), "utf-8")
+    for problem in failed:
+        print(f"✗ {problem}", file=sys.stderr)
+    if args.check and not failed:
+        print("\n✓ Every score is at or above its minimum.")
+    return 1 if failed else 0
+
+
+def _bench(args: argparse.Namespace) -> int:
+    import json
+
+    from stem_tutor.evals import bench
+    from stem_tutor.llm import create_provider
+
+    s = get_settings()
+    report = bench.run(s, create_provider(s), args.rounds, args.model_runs)
+    print(bench.format_report(report))
+    if args.json:
+        Path(args.json).write_text(json.dumps(report.to_json(), indent=2), "utf-8")
+    return 0
+
+
 def _learning() -> Learning:
     from stem_tutor.learning import BUILTIN_PACKS_DIR, Learning, QuestionBank
     from stem_tutor.storage.learning import LearningStore
@@ -279,6 +331,31 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--download", metavar="ID", help="Download a model from the list")
     p.add_argument("--use", metavar="FILE", help="Use this installed model from now on")
     p.set_defaults(func=_models)
+
+    p = sub.add_parser("eval", help="Score the tutor on golden questions")
+    p.add_argument(
+        "--suite",
+        action="append",
+        choices=["routing", "retrieval", "answers", "injection"],
+        help="Run only this suite (repeatable)",
+    )
+    group = p.add_mutually_exclusive_group()
+    group.add_argument("--check", action="store_true", help="Fail if a score is below its minimum")
+    group.add_argument(
+        "--compare",
+        nargs="+",
+        choices=list(PROMPT_VERSIONS),
+        metavar="VERSION",
+        help=f"Compare prompt versions: {', '.join(PROMPT_VERSIONS)}",
+    )
+    p.add_argument("--json", metavar="FILE", help="Also write the results to a file")
+    p.set_defaults(func=_eval)
+
+    p = sub.add_parser("bench", help="Measure speed and memory on this computer")
+    p.add_argument("--rounds", type=int, default=20, help="Repeats of the tool questions")
+    p.add_argument("--model-runs", type=int, default=5, help="Answers to time with the model")
+    p.add_argument("--json", metavar="FILE", help="Also write the results to a file")
+    p.set_defaults(func=_bench)
 
     p = sub.add_parser("mcp", help="Serve the tools to MCP clients over stdio")
     p.set_defaults(func=_mcp)

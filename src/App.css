@@ -475,6 +475,47 @@ textarea {
   overflow: hidden;
 }
 
+/* --- How this was answered ------------------------------------------------ */
+.trace p {
+  margin: 8px 0 0;
+}
+.trace details {
+  margin-top: 10px;
+}
+.traceSteps li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.citations .traceSteps {
+  padding-left: 0;
+  list-style: none;
+}
+.citations .traceSteps li + li {
+  margin-top: 4px;
+}
+.traceTime,
+.traceNote {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.traceTime {
+  flex-shrink: 0;
+}
+.tracePassage {
+  white-space: pre-wrap;
+}
+.tracePrompt {
+  max-height: 320px;
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  overflow: auto;
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+
 /* --- Composer ------------------------------------------------------------ */
 .footer {
   padding: 12px 24px 18px;

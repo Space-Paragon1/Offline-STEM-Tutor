@@ -63,6 +63,19 @@ test("uploads a document, cites it, and stops citing it when it is switched off"
   await expect(page.getByRole("link", { name: "axolotl.md" })).toHaveCount(0);
 });
 
+test("shows how an answer was made", async ({ page }) => {
+  await open(page);
+  await ask(page, "What stops a recursive function?");
+  await page.getByText("How this was answered").click();
+  await expect(page.getByText(/Searched your library/)).toBeVisible();
+  await page.getByText("Passages found").click();
+  await expect(page.getByText(/recursion\.md p/).first()).toBeVisible();
+  await page.getByText(/Exact prompt/).click();
+  await expect(page.getByLabel("Prompt sent to the model")).toContainText(
+    "What stops a recursive function?",
+  );
+});
+
 test("practises a question written by the model", async ({ page }) => {
   await open(page);
   await page.getByRole("button", { name: "Practice" }).click();

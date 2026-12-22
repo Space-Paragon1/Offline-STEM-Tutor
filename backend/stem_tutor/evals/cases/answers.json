@@ -1,0 +1,202 @@
+[
+  {
+    "question": "What does pop do on a stack?",
+    "subject": "cs",
+    "ideas": [
+      [
+        "removes",
+        "remove",
+        "takes off"
+      ],
+      [
+        "most recent",
+        "last added",
+        "top"
+      ]
+    ]
+  },
+  {
+    "question": "Why does a recursive function need a base case?",
+    "subject": "cs",
+    "ideas": [
+      [
+        "stop",
+        "terminat",
+        "end the"
+      ],
+      [
+        "smallest",
+        "direct",
+        "simple",
+        "overflow",
+        "infinite",
+        "forever"
+      ]
+    ]
+  },
+  {
+    "question": "What happens when two keys collide in a hash table?",
+    "subject": "cs",
+    "ideas": [
+      [
+        "same index",
+        "same slot",
+        "same bucket",
+        "same position",
+        "same location"
+      ],
+      [
+        "chain",
+        "list",
+        "probing"
+      ]
+    ]
+  },
+  {
+    "question": "Why must the array be sorted for binary search?",
+    "subject": "cs",
+    "ideas": [
+      [
+        "half",
+        "halve"
+      ],
+      [
+        "middle",
+        "order",
+        "compare"
+      ]
+    ]
+  },
+  {
+    "question": "A loop runs 12 times, and a loop inside it runs 5 times per pass. How many times does the inner body run?",
+    "subject": "cs",
+    "number": 60
+  },
+  {
+    "question": "Why is phenol more acidic than ethanol?",
+    "subject": "chem",
+    "ideas": [
+      [
+        "resonance",
+        "delocali"
+      ],
+      [
+        "phenoxide",
+        "ring",
+        "negative charge"
+      ]
+    ]
+  },
+  {
+    "question": "How does a buffer resist changes in pH?",
+    "subject": "chem",
+    "ideas": [
+      [
+        "weak acid"
+      ],
+      [
+        "conjugate base",
+        "conjugate"
+      ]
+    ]
+  },
+  {
+    "question": "How does a catalyst speed up a reaction?",
+    "subject": "chem",
+    "ideas": [
+      [
+        "activation energy"
+      ],
+      [
+        "lower",
+        "reduc",
+        "alternative",
+        "different route"
+      ]
+    ]
+  },
+  {
+    "question": "How is a covalent bond different from an ionic bond?",
+    "subject": "chem",
+    "ideas": [
+      [
+        "share",
+        "sharing"
+      ],
+      [
+        "transfer",
+        "gives",
+        "donat"
+      ]
+    ]
+  },
+  {
+    "question": "How many hydrogen atoms are there in one molecule of C2H6?",
+    "subject": "chem",
+    "number": 6
+  },
+  {
+    "question": "What does the discriminant tell us about a quadratic?",
+    "subject": "math",
+    "ideas": [
+      [
+        "real solution",
+        "solutions",
+        "roots"
+      ],
+      [
+        "positive",
+        "negative",
+        "zero"
+      ]
+    ]
+  },
+  {
+    "question": "Why do we add + C to an indefinite integral?",
+    "subject": "math",
+    "ideas": [
+      [
+        "derivative",
+        "differentiat"
+      ],
+      [
+        "constant"
+      ]
+    ]
+  },
+  {
+    "question": "When can two matrices be multiplied?",
+    "subject": "math",
+    "ideas": [
+      [
+        "column"
+      ],
+      [
+        "row"
+      ]
+    ]
+  },
+  {
+    "question": "What does a proof by induction show?",
+    "subject": "math",
+    "ideas": [
+      [
+        "first case",
+        "base case",
+        "n = 1"
+      ],
+      [
+        "n + 1",
+        "n+1",
+        "k + 1",
+        "k+1",
+        "next"
+      ]
+    ]
+  },
+  {
+    "question": "What is 15 percent of 80?",
+    "subject": "math",
+    "number": 12
+  }
+]

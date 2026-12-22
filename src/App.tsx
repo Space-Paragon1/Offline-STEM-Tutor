@@ -213,6 +213,7 @@ export default function App() {
               content: e.answer,
               route: e.route,
               latencyMs: e.latency_ms,
+              traceId: e.trace_id,
               streaming: false,
             })),
         },
