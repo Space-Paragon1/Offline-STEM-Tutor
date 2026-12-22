@@ -39,6 +39,11 @@ Linux, Python 3.12.16. Qwen2.5 0.5B (Q4_K_M), 5 answers of up to 128 tokens:
 
 Speed: 24 tokens per second (slowest: 22). Peak memory of the backend process: 677 MB.
 
+A later run landed on a 4-core runner with the same processor type and 15.6 GB RAM: first token
+1.5 s, whole answer 4.6 s, 44 tokens per second (all p50), 676 MB. The backend uses half
+the cores by default, so that run had twice the threads. The model was also given its
+prompt in chat format by then, so the two runs aren't a pure hardware comparison.
+
 ## Reading the numbers
 
 Times vary with what else the computer is doing: repeated runs on this one differed by
