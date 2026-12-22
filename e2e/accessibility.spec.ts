@@ -36,7 +36,10 @@ for (const colorScheme of ["light", "dark"] as const) {
       await check(page, "math answer");
       await page.getByLabel("Mode", { exact: true }).selectOption("hints");
       await ask(page, "Why does the discriminant tell you how many solutions there are?");
-      await page.getByText(/^\d+ sources?$/).last().click();
+      await page
+        .getByText(/^\d+ sources?$/)
+        .last()
+        .click();
       await check(page, "hint with sources");
       await page
         .getByRole("button", { name: /^Solve x\^2/ })
