@@ -72,6 +72,11 @@ jobs:
         run: |
           stem-tutor eval --check --json eval.json | tee eval.txt
           { echo '```text'; cat eval.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Compare prompt versions
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          stem-tutor eval --compare v1 v2 --suite answers --suite injection --json compare.json | tee compare.txt
+          { echo '### Prompt versions'; echo '```text'; cat compare.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Benchmark
         if: always()
         run: stem-tutor bench --json bench.json | tee -a "$GITHUB_STEP_SUMMARY"
@@ -81,4 +86,36 @@ jobs:
           name: evaluation
           path: |
             eval.json
+            compare.json
             bench.json
+
+  search:
+    name: Semantic search
+    needs: changed
+    if: needs.changed.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+      # The CPU build of PyTorch is a fraction of the size of the default one.
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -e "backend[vector]"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: embeddings-all-MiniLM-L6-v2
+      - name: Evaluate
+        env:
+          STEM_TUTOR_LLM_PROVIDER: fake
+        run: |
+          stem-tutor eval --suite retrieval --json search.json | tee search.txt
+          { echo '### Keyword and semantic search'; echo '```text'; cat search.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: search
+          path: search.json

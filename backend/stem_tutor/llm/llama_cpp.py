@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from stem_tutor.llm.base import GenerationParams, LLMUnavailableError
+from stem_tutor.llm.chat import to_messages
 
 log = logging.getLogger(__name__)
 
@@ -120,16 +121,15 @@ class LlamaCppProvider:
         # iterator early (client disconnected, user pressed Stop), GeneratorExit
         # unwinds through the ``with`` and frees the model for the next request.
         with self._lock:
-            for chunk in self._llm(
-                prompt,
+            for chunk in self._llm.create_chat_completion(
+                messages=to_messages(prompt),
                 max_tokens=params.max_tokens,
                 temperature=params.temperature,
                 top_p=params.top_p,
                 stop=list(params.stop),
-                echo=False,
                 stream=True,
                 grammar=grammar,
             ):
-                text = str(chunk["choices"][0]["text"])
-                if text:
+                # The first and last chunks carry only the role and the finish reason.
+                if text := chunk["choices"][0]["delta"].get("content"):
                     yield text

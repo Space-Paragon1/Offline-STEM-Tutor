@@ -30,6 +30,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from stem_tutor.core.prompts import neutralise
 from stem_tutor.core.types import Message, Role, Subject
 from stem_tutor.llm.base import GenerationParams, LLMProvider, LLMUnavailableError
 from stem_tutor.tools.base import (
@@ -164,11 +165,12 @@ def build_tool_prompt(
     recent = list(history)[-HISTORY_MESSAGES:]
     if recent:
         turns = "\n".join(
-            f"{'Student' if m.role is Role.USER else 'Tutor'}: {m.content.strip()[:HISTORY_CHARS]}"
+            f"{'Student' if m.role is Role.USER else 'Tutor'}: "
+            f"{neutralise(m.content.strip()[:HISTORY_CHARS])}"
             for m in recent
         )
         sections.append(f"<CONVERSATION_HISTORY>\n{turns}\n</CONVERSATION_HISTORY>")
-    sections.append(f"<USER_QUESTION>\n{question.strip()}\n</USER_QUESTION>")
+    sections.append(f"<USER_QUESTION>\n{neutralise(question.strip())}\n</USER_QUESTION>")
     if problem:
         sections.append(f"<PROBLEM>\nYour last reply was rejected: {problem}\n</PROBLEM>")
     return "\n\n".join(sections) + "\n\nJSON:"

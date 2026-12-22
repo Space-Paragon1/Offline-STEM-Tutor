@@ -19,7 +19,15 @@ All notable changes to this project are documented here. The format follows
 - Requests to make weapons, explosives or illegal drugs are refused by rules, before
   any tool or model runs.
 
+### Changed
+- Keyword search matches different forms of a word, so "nested functions" finds "a
+  nested function". Reworded questions find their passage in the top 3 in 47% of cases,
+  up from 27%.
+
 ### Fixed
+- Models receive questions in their own chat format. Both llama.cpp and Ollama were
+  given bare text to continue, so small models often repeated their instructions
+  instead of answering. Found by the first evaluation with a real model.
 - "What does molar mass mean?" and quizzes about a tool's topic are answered by the
   notes and the model. The calculator used to reply by asking for a formula.
 - "What is the pOH of a solution with pH 3?", "How many grams are in one mole of CO2?"

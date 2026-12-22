@@ -341,8 +341,13 @@ failed upload never leaves half a PDF in the index.
 
 **Ollama without a client library.** `OllamaProvider` talks to Ollama's HTTP API
 with `urllib` and parses its newline-delimited JSON stream, so it adds no
-dependency. It sends the fully formatted prompt with `raw: true` so the prompt
-builder stays the single source of truth for both providers.
+dependency.
+
+**Models get a chat message.** Instruction-tuned models are trained on
+conversations in their own template, and continue bare text instead of answering
+it. Both providers send the prompt as one user message (`llm/chat.py`), and
+llama.cpp or Ollama applies the template stored with the model. The rules aren't
+a separate system message because some templates drop or reject one.
 
 **Testable without a model.** `FakeProvider` and a hash-based test encoder let
 the whole stack, HTTP included, run in CI in under a second with no downloads.
