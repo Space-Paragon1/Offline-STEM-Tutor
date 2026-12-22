@@ -11,6 +11,7 @@ from stem_tutor.llm.fake import FakeProvider
 from stem_tutor.llm.llama_cpp import LlamaCppProvider
 from stem_tutor.rag.hybrid import HybridRetriever
 from stem_tutor.tools.base import default_registry
+from stem_tutor.tools.structures import rdkit_available
 
 
 def test_health(client: TestClient) -> None:
@@ -20,7 +21,7 @@ def test_health(client: TestClient) -> None:
     assert body["index"]["chunks"] > 0
     assert body["index"]["documents"] == 3
     assert body["index"]["vectors"] is True
-    assert body["tools"] == 12
+    assert body["tools"] == 12 + rdkit_available()
 
 
 def test_tools_listing(client: TestClient) -> None:
@@ -74,7 +75,7 @@ def test_llm_route_with_citations(client: TestClient, fake_llm: FakeProvider) ->
         },
     )
     body = r.json()
-    assert body["route"] == "llm"
+    assert body["route"] == "socratic:1/4"
     assert body["answer"] == "[fake model] You asked: Why is phenol acidic?"
     assert body["citations"][0]["source"] == "phenol.txt"
     assert body["latency_ms"] >= 0

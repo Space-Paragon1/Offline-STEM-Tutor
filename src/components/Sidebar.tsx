@@ -1,3 +1,4 @@
+import { FormEvent, useState } from "react";
 import { Conversation, conversationExportUrl } from "../api";
 import { SUBJECT_SHORT_NAMES } from "../lib/subjects";
 import type { View } from "../types";
@@ -20,6 +21,8 @@ function relativeTime(iso: string, now = Date.now()): string {
 
 type Props = {
   view: View;
+  /** On narrow screens the sidebar is a drawer; this says whether it is showing. */
+  open: boolean;
   onView: (view: View) => void;
   conversations: Conversation[];
   activeId: string | null;
@@ -27,14 +30,55 @@ type Props = {
   onNew: () => void;
   onSelect: (id: string) => void;
   onDelete: (id: string) => void;
+  onRename: (id: string, title: string) => void;
   onOpenLibrary: () => void;
+  onOpenModels: () => void;
   documentCount: number;
 };
 
+const TITLE_MAX = 200;
+
+/** Edits a chat's title in place: Enter or clicking away saves, Escape cancels. */
+function RenameForm(props: {
+  title: string;
+  onSave: (title: string) => void;
+  onCancel: () => void;
+}) {
+  const [title, setTitle] = useState(props.title);
+
+  function save(e?: FormEvent) {
+    e?.preventDefault();
+    const next = title.trim();
+    if (next && next !== props.title) props.onSave(next);
+    else props.onCancel();
+  }
+
+  return (
+    <form className="convRename" onSubmit={save}>
+      <input
+        className="input"
+        value={title}
+        maxLength={TITLE_MAX}
+        aria-label="Chat title"
+        autoFocus
+        onFocus={(e) => e.target.select()}
+        onChange={(e) => setTitle(e.target.value)}
+        onBlur={() => save()}
+        onKeyDown={(e) => {
+          if (e.key !== "Escape") return;
+          e.stopPropagation();
+          props.onCancel();
+        }}
+      />
+    </form>
+  );
+}
+
 export function Sidebar(props: Props) {
   const { conversations, activeId, disabled, view } = props;
+  const [renaming, setRenaming] = useState<string | null>(null);
   return (
-    <aside className="sidebar" aria-label="Sidebar">
+    <aside id="sidebar" className={`sidebar ${props.open ? "open" : ""}`} aria-label="Sidebar">
       <div className="brand">
         <span className="brandMark" aria-hidden>
           ∑
@@ -64,49 +108,75 @@ export function Sidebar(props: Props) {
         {conversations.length === 0 ? (
           <p className="muted small">No saved chats yet.</p>
         ) : (
-          conversations.map((c) => (
-            <div
-              key={c.id}
-              className={`convItem ${c.id === activeId && view === "chat" ? "active" : ""}`}
-            >
-              <button
-                className="convSelect"
-                onClick={() => props.onSelect(c.id)}
-                disabled={disabled}
-                aria-current={c.id === activeId ? "true" : undefined}
+          conversations.map((c) =>
+            c.id === renaming ? (
+              <RenameForm
+                key={c.id}
+                title={c.title}
+                onCancel={() => setRenaming(null)}
+                onSave={(title) => {
+                  setRenaming(null);
+                  props.onRename(c.id, title);
+                }}
+              />
+            ) : (
+              <div
+                key={c.id}
+                className={`convItem ${c.id === activeId && view === "chat" ? "active" : ""}`}
               >
-                <span className="convTitle">{c.title}</span>
-                <span className="convMeta">
-                  {SUBJECT_SHORT_NAMES[c.subject]} · {relativeTime(c.updated_at)}
-                </span>
-              </button>
-              <div className="convActions">
-                <a
-                  className="iconButton"
-                  href={conversationExportUrl(c.id)}
-                  aria-label={`Export "${c.title}" as Markdown`}
-                  title="Export as Markdown"
-                >
-                  ↓
-                </a>
                 <button
-                  className="iconButton danger"
-                  onClick={() => props.onDelete(c.id)}
+                  className="convSelect"
+                  onClick={() => props.onSelect(c.id)}
                   disabled={disabled}
-                  aria-label={`Delete "${c.title}"`}
-                  title="Delete"
+                  aria-current={c.id === activeId ? "true" : undefined}
                 >
-                  ×
+                  <span className="convTitle">{c.title}</span>
+                  <span className="convMeta">
+                    {SUBJECT_SHORT_NAMES[c.subject]} · {relativeTime(c.updated_at)}
+                  </span>
                 </button>
+                <div className="convActions">
+                  <button
+                    className="iconButton"
+                    onClick={() => setRenaming(c.id)}
+                    disabled={disabled}
+                    aria-label={`Rename "${c.title}"`}
+                    title="Rename"
+                  >
+                    ✎
+                  </button>
+                  <a
+                    className="iconButton"
+                    href={conversationExportUrl(c.id)}
+                    aria-label={`Export "${c.title}" as Markdown`}
+                    title="Export as Markdown"
+                  >
+                    ↓
+                  </a>
+                  <button
+                    className="iconButton danger"
+                    onClick={() => props.onDelete(c.id)}
+                    disabled={disabled}
+                    aria-label={`Delete "${c.title}"`}
+                    title="Delete"
+                  >
+                    ×
+                  </button>
+                </div>
               </div>
-            </div>
-          ))
+            ),
+          )
         )}
       </nav>
 
-      <button className="button block" onClick={props.onOpenLibrary}>
-        Library <span className="countBadge">{props.documentCount}</span>
-      </button>
+      <div className="sidebarFoot">
+        <button className="button block" onClick={props.onOpenLibrary}>
+          Library <span className="countBadge">{props.documentCount}</span>
+        </button>
+        <button className="button block" onClick={props.onOpenModels}>
+          Models
+        </button>
+      </div>
     </aside>
   );
 }

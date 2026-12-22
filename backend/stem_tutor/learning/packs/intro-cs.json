@@ -1,7 +1,7 @@
 {
   "id": "intro-cs",
   "name": "Introduction to Computer Science",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Complexity, recursion, core data structures, sorting and hashing. Complexity questions are generated from the algorithm table.",
   "skills": [
     {"id": "complexity", "name": "Time complexity", "subject": "cs", "description": "Big-O of common algorithms and code patterns."},
@@ -143,6 +143,16 @@
       "pass_score": 0.6,
       "sample_answer": "Each bucket stores a linked list of every entry whose key hashes to it. To look a key up, hash it to find the bucket, then scan that list comparing keys.",
       "explanation": "With a low load factor the chains stay short, so operations stay O(1) on average."
+    }
+  ],
+  "documents": [
+    {
+      "name": "recursion.md",
+      "text": "# Recursion\n\nA recursive function calls itself on a smaller version of the same problem. It needs two parts. The base case is an input small enough to answer directly, and it stops the recursion. The recursive case calls the function again on an input that is closer to the base case.\n\nFactorial is the usual first example: factorial(0) = 1 is the base case, and factorial(n) = n * factorial(n - 1) is the recursive case. If the base case is missing, or the input never gets closer to it, the calls never stop and Python raises RecursionError.\n\nEach call waits on the call stack until the calls it made have finished, so a recursion n levels deep uses O(n) memory even when it stores nothing else. Any recursion can be rewritten as a loop, sometimes with an explicit stack.\n"
+    },
+    {
+      "name": "time-complexity.md",
+      "text": "# Time complexity\n\nBig O notation describes how the number of steps grows as the input size n grows, ignoring constant factors and smaller terms. For example, 3n^2 + 10n steps is O(n^2).\n\nCommon growth rates, from slowest-growing to fastest-growing: O(1) constant, such as reading an array element by index; O(log n) logarithmic, such as binary search; O(n) linear, such as scanning a list; O(n log n), such as merge sort; O(n^2) quadratic, such as comparing every pair; O(2^n) exponential, such as trying every subset.\n\nTo find the complexity of code, count how many times the innermost statement runs. Two loops one after the other add, so the larger one wins. A loop inside a loop multiplies. Halving the input each time gives a logarithm.\n\nBest, average and worst case are different questions. Quicksort takes O(n log n) on average but O(n^2) in the worst case, when the pivots split the array badly.\n"
     }
   ]
 }

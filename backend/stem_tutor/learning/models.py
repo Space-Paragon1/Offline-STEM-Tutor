@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_validator
 
 from stem_tutor.core.types import Subject
 
@@ -78,7 +78,15 @@ class ShortAnswer(_QuestionBase):
 
 
 Question = Annotated[MultipleChoice | Numeric | ShortAnswer, Field(discriminator="kind")]
+QUESTION_ADAPTER: TypeAdapter[MultipleChoice | Numeric | ShortAnswer] = TypeAdapter(Question)
 QuestionKind = Literal["multiple_choice", "numeric", "short_answer"]
+
+
+class PackDocument(_Model):
+    """A short reading note that comes with a pack and can be searched and cited."""
+
+    name: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9 _-]*\.(md|txt)$", max_length=80)
+    text: str = Field(min_length=1, max_length=200_000)
 
 
 class Pack(_Model):
@@ -88,6 +96,7 @@ class Pack(_Model):
     description: str = ""
     skills: list[Skill] = Field(min_length=1)
     questions: list[Question] = Field(default_factory=list)
+    documents: list[PackDocument] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _consistent(self) -> Pack:
@@ -98,9 +107,12 @@ class Pack(_Model):
         dupes = {i for i in question_ids if question_ids.count(i) > 1}
         if dupes:
             raise ValueError(f"duplicate question ids: {sorted(dupes)}")
+        names = [d.name.lower() for d in self.documents]
+        if len(set(names)) != len(names):
+            raise ValueError("document names must be unique within a pack")
         for q in self.questions:
             if q.skill not in skill_ids:
                 raise ValueError(f"question {q.id} uses unknown skill {q.skill!r}")
-            if re.match(r"^gen:", q.id):
-                raise ValueError(f"question id {q.id} uses the reserved 'gen:' prefix")
+            if m := re.match(r"^(gen|ai):", q.id):
+                raise ValueError(f"question id {q.id} uses the reserved {m[0]!r} prefix")
         return self

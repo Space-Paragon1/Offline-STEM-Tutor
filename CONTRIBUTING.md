@@ -96,6 +96,15 @@ Question kinds:
   the `feedback` to show when it's missing; plus `pass_score` and a
   `sample_answer`.
 
+A pack can also carry `documents`: short notes that join the library, are searched for the
+pack's subjects and can be cited in answers. Students can switch them off but not edit them.
+
+```json
+"documents": [{"name": "gas-laws.md", "text": "# Gas laws\n\nPV = nRT ..."}]
+```
+
+Names must be plain `.md` or `.txt` file names, unique within the pack.
+
 The test suite checks that every built-in question's own answer grades as
 correct, so a typo in an answer key fails CI.
 

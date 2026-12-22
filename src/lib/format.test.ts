@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDue, percent } from "./format";
+import { formatDue, formatSize, parseStep, percent, routeLabel } from "./format";
 
 const NOW = Date.parse("2026-12-10T12:00:00Z");
 
@@ -20,4 +20,30 @@ describe("percent", () => {
     expect(percent(0.456)).toBe("46%");
     expect(percent(null)).toBe("–");
   });
+});
+
+describe("tutoring steps", () => {
+  it.each([
+    ["hint:1/5", "Hint 1 of 4"],
+    ["hint:5/5", "Full solution"],
+    ["socratic:2/4", "Socratic · round 2"],
+    ["socratic:4/4", "Socratic · full answer"],
+    ["llm", "Local model"],
+  ])("routeLabel(%s) = %s", (route, label) => {
+    expect(routeLabel(route)).toBe(label);
+  });
+
+  it("ignores other routes", () => {
+    expect(parseStep("tool:ph")).toBeNull();
+    expect(parseStep(undefined)).toBeNull();
+  });
+});
+
+it.each([
+  [12, "12 B"],
+  [2048, "2 KB"],
+  [491_400_032, "491.4 MB"],
+  [2_393_231_072, "2.4 GB"],
+])("formatSize(%s) = %s", (bytes, text) => {
+  expect(formatSize(bytes)).toBe(text);
 });

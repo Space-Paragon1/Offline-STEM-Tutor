@@ -16,11 +16,13 @@ from stem_tutor.api.schemas import (
     SkillOut,
     SkillProgressOut,
     SuggestionOut,
+    WriteQuizRequest,
 )
 from stem_tutor.core.types import Subject
 from stem_tutor.learning import UnknownQuestionError, UnknownSkillError
 from stem_tutor.learning.models import MultipleChoice, Numeric, Question
 from stem_tutor.learning.service import SkillProgress
+from stem_tutor.llm.base import LLMUnavailableError
 
 router = APIRouter(tags=["learning"])
 
@@ -63,6 +65,7 @@ def list_packs(services: ServicesDep) -> list[PackOut]:
             description=p.description,
             skills=sum(bank.pack_of(s.id) == p.id for s in bank.skills.values()),
             questions=len(p.questions),
+            documents=len(p.documents),
         )
         for p in bank.packs.values()
     ]
@@ -94,6 +97,29 @@ def start_quiz(body: QuizRequest, services: ServicesDep) -> QuizOut:
     return QuizOut(questions=[_question_out(q) for q in questions])
 
 
+@router.post(
+    "/quiz/write",
+    response_model=QuizOut,
+    responses={422: {"description": "No usable question"}, 503: {"description": "No model"}},
+)
+def write_quiz(body: WriteQuizRequest, services: ServicesDep) -> QuizOut:
+    """Have the local model write checked questions on any topic. This can take a while."""
+    services.tutor.llm.load()
+    if not services.tutor.llm.is_ready:
+        raise HTTPException(503, "Writing questions needs the language model, which isn't ready.")
+    try:
+        questions = services.learning.write_quiz(
+            services.writer, body.subject, body.topic, body.count
+        )
+    except LLMUnavailableError as e:
+        raise HTTPException(503, f"The language model stopped working: {e}") from e
+    if not questions:
+        raise HTTPException(
+            422, "The model couldn't write a reliable question on this. Try a more specific topic."
+        )
+    return QuizOut(questions=[_question_out(q) for q in questions])
+
+
 @router.post("/quiz/answer", response_model=AnswerOut)
 def answer_question(body: AnswerRequest, services: ServicesDep) -> AnswerOut:
     try:
@@ -106,8 +132,8 @@ def answer_question(body: AnswerRequest, services: ServicesDep) -> AnswerOut:
         feedback=result.grade.feedback,
         expected=result.grade.expected,
         explanation=result.question.explanation,
-        mastery_before=round(result.mastery_before, 4),
-        skill=_progress_out(result.progress),
+        mastery_before=None if result.mastery_before is None else round(result.mastery_before, 4),
+        skill=_progress_out(result.progress) if result.progress else None,
     )
 
 

@@ -111,7 +111,7 @@ class EchoTool:
 class TestRegistry:
     def test_default_registry_has_builtins(self) -> None:
         names = {t.name for t in default_registry(load_plugins=False)}
-        assert names == {
+        assert names - {"structure"} == {  # needs RDKit, which is optional
             "balance_equation",
             "molarity",
             "ph",

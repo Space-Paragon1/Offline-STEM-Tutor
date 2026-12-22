@@ -47,7 +47,10 @@ class CitationOut(BaseModel):
 
 class AskResponse(BaseModel):
     answer: str
-    route: str = Field(description='What answered: "tool:<name>", "llm", or "error".')
+    route: str = Field(
+        description='What answered: "tool:<name>", "llm", "hint:<step>/<total>", '
+        '"socratic:<step>/<total>" or "error".'
+    )
     citations: list[CitationOut] = Field(default_factory=list)
     latency_ms: float
     conversation_id: str | None = None
@@ -144,6 +147,20 @@ class DocumentOut(BaseModel):
     size_bytes: int
     modified_at: str
     chunks: int
+    origin: Literal["upload", "pack"] = Field(description='"pack": a note from a curriculum pack.')
+    enabled: bool = Field(description="Whether answers may use this document.")
+
+
+class DocumentUpdate(BaseModel):
+    enabled: bool
+
+
+class IndexProgressOut(BaseModel):
+    active: bool
+    stage: Literal["reading", "embedding"] | None = None
+    done: int = 0
+    total: int = 0
+    current: str | None = None
 
 
 class DocumentsChanged(BaseModel):
@@ -169,12 +186,19 @@ class PackOut(BaseModel):
     description: str
     skills: int
     questions: int
+    documents: int
 
 
 class QuizRequest(BaseModel):
     subject: Subject | None = None
     skill_id: str | None = Field(None, description="Omit for a mix of due and weak skills.")
     count: int = Field(5, ge=1, le=20)
+
+
+class WriteQuizRequest(BaseModel):
+    subject: Subject
+    topic: str = Field(min_length=2, max_length=200)
+    count: int = Field(3, ge=1, le=5)
 
 
 class QuestionOut(BaseModel):
@@ -219,8 +243,8 @@ class AnswerOut(BaseModel):
     feedback: str
     expected: str
     explanation: str
-    mastery_before: float
-    skill: SkillProgressOut
+    mastery_before: float | None = Field(description="Null for model-written questions.")
+    skill: SkillProgressOut | None = Field(description="Null for model-written questions.")
 
 
 class SuggestionOut(BaseModel):
@@ -237,6 +261,48 @@ class ProgressOut(BaseModel):
     due_count: int
     mastered_count: int
     suggestion: SuggestionOut
+
+
+# --- Models -----------------------------------------------------------------
+class ModelOut(BaseModel):
+    id: str | None = Field(description="Set for models that can be downloaded.")
+    name: str
+    filename: str
+    description: str
+    license: str | None
+    size_bytes: int
+    min_ram_gb: float | None
+    installed: bool
+    active: bool
+    recommended: bool
+    partial_bytes: int = Field(description="Size of an unfinished download that can continue.")
+
+
+class DownloadOut(BaseModel):
+    model_id: str
+    status: Literal["downloading", "verifying", "done", "failed", "cancelled"]
+    received_bytes: int
+    total_bytes: int
+    error: str | None
+
+
+class ModelsOut(BaseModel):
+    provider: str
+    can_download: bool
+    can_switch: bool
+    runtime_installed: bool = Field(description="Whether llama-cpp-python is installed.")
+    ram_gb: float | None
+    models_dir: str
+    models: list[ModelOut]
+    download: DownloadOut | None
+
+
+class DownloadRequest(BaseModel):
+    id: str
+
+
+class ActivateRequest(BaseModel):
+    filename: str = Field(min_length=1, max_length=255)
 
 
 class RunRequest(BaseModel):

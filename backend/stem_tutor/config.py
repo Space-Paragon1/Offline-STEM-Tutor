@@ -16,8 +16,19 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from stem_tutor.runner.sandbox import RunLimits
 
-# backend/ — the directory that holds models/ and data/ in a source checkout.
-BACKEND_DIR = Path(__file__).resolve().parent.parent
+
+def home_dir(package_parent: Path) -> Path:
+    """The folder that holds ``models/`` and ``data/``.
+
+    That is ``backend/`` in a source checkout. An installed package must not write next to
+    itself: that is ``site-packages``, which is lost with the virtual environment.
+    """
+    if (package_parent / "pyproject.toml").is_file():
+        return package_parent
+    return Path.home() / ".stem-tutor"
+
+
+HOME_DIR = home_dir(Path(__file__).resolve().parent.parent)
 
 
 class Settings(BaseSettings):
@@ -43,7 +54,7 @@ class Settings(BaseSettings):
 
     # --- LLM ----------------------------------------------------------------
     llm_provider: Literal["llama_cpp", "ollama", "fake"] = "llama_cpp"
-    model_path: Path = BACKEND_DIR / "models" / "model.gguf"
+    model_path: Path = HOME_DIR / "models" / "model.gguf"
     ollama_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "phi3:mini"
     fake_token_delay: float = Field(
@@ -63,7 +74,7 @@ class Settings(BaseSettings):
     )
 
     # --- Retrieval ----------------------------------------------------------
-    data_dir: Path = BACKEND_DIR / "data"
+    data_dir: Path = HOME_DIR / "data"
     embedding_model: str = "all-MiniLM-L6-v2"
     enable_vector_search: bool = True
     retrieval_top_k: int = Field(3, ge=1, le=20)
@@ -77,6 +88,9 @@ class Settings(BaseSettings):
     database_path: Path | None = Field(None, description="Defaults to <data_dir>/tutor.db.")
 
     # --- Documents ----------------------------------------------------------
+    enable_pack_documents: bool = Field(
+        True, description="Add the notes that come with curriculum packs to the library."
+    )
     max_upload_mb: int = Field(50, ge=1)
 
     # --- Code runner --------------------------------------------------------
@@ -87,6 +101,15 @@ class Settings(BaseSettings):
     @property
     def run_limits(self) -> RunLimits:
         return RunLimits(timeout_s=self.run_timeout, memory_mb=self.run_memory_mb)
+
+    @property
+    def models_dir(self) -> Path:
+        """Where downloaded models go: the folder that holds ``model_path``."""
+        return self.model_path.parent
+
+    @property
+    def model_selection_path(self) -> Path:
+        return self.data_dir / "model.json"
 
     @property
     def docs_dir(self) -> Path:
@@ -100,6 +123,11 @@ class Settings(BaseSettings):
     def packs_dir(self) -> Path:
         """Extra curriculum packs; a pack here overrides a built-in one with the same id."""
         return self.data_dir / "packs"
+
+    @property
+    def pack_docs_dir(self) -> Path:
+        """Notes that come with curriculum packs, written out so they can be indexed."""
+        return self.data_dir / "pack-docs"
 
     @property
     def db_path(self) -> Path:

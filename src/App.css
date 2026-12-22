@@ -547,7 +547,6 @@ textarea {
 .button kbd {
   font-family: var(--mono);
   font-size: 11px;
-  opacity: 0.75;
 }
 
 .iconButton {
@@ -1014,7 +1013,7 @@ textarea {
 }
 .docList li {
   display: grid;
-  grid-template-columns: auto 1fr auto auto;
+  grid-template-columns: auto auto 1fr auto auto;
   align-items: center;
   gap: 10px;
   padding: 8px 0;
@@ -1195,12 +1194,48 @@ textarea {
 /* ==========================================================================
    Narrow windows
    ========================================================================== */
+.menuButton {
+  display: none;
+}
+.sidebarScrim {
+  display: none;
+}
+
 @media (max-width: 760px) {
   .layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .topbar {
+    justify-content: flex-start;
+  }
+  .menuButton {
+    display: inline-flex;
+    font-size: 18px;
   }
   .sidebar {
     display: none;
+  }
+  .sidebar.open {
+    display: flex;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 30;
+    width: min(300px, 86vw);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.3);
+  }
+  .sidebarScrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: rgba(0, 0, 0, 0.4);
+  }
+  .controls {
+    flex-wrap: wrap;
+    flex-shrink: 1;
+  }
+  .segmented button {
+    padding-inline: 10px;
   }
   .topbar {
     flex-wrap: wrap;
@@ -1329,4 +1364,134 @@ textarea {
   margin: 0.6em 0;
   overflow-x: auto;
   overflow-y: hidden;
+}
+
+/* --- Models, setup and document switches ---------------------------------- */
+.dialog:focus {
+  outline: none;
+}
+progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--accent);
+}
+.notice {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-size: 14px;
+}
+.downloadBox {
+  margin: 16px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.downloadBox p {
+  margin: 0 0 8px;
+}
+.downloadFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+.modelList {
+  list-style: none;
+  margin: 16px 0;
+  padding: 0;
+}
+.modelList li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+.modelInfo {
+  min-width: 0;
+}
+.modelInfo h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+}
+.modelInfo p {
+  margin: 2px 0 0;
+}
+.modelActions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+code.path {
+  overflow-wrap: anywhere;
+}
+.docList li.off .docName {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.docList input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+
+/* --- Sidebar foot and renaming --------------------------------------------- */
+.sidebarFoot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.convRename {
+  padding: 4px;
+}
+.convRename .input {
+  width: 100%;
+}
+
+/* --- Next steps in Hints and Socratic mode ---------------------------------- */
+.nextSteps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* --- Drawings from the structure tool ---------------------------------------- */
+.prose .figure {
+  display: block;
+  max-width: 100%;
+  border-radius: 8px;
+  background: #fff;
+}
+
+/* --- Keyboard and screen readers --------------------------------------------- */
+.skipLink {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-text);
+  transform: translateY(-200%);
+}
+.skipLink:focus {
+  transform: none;
+}
+.main:focus {
+  outline: none;
+}
+
+/* Touch screens can't hover, so the chat actions are always visible there. */
+@media (hover: none) {
+  .convActions {
+    display: flex;
+  }
 }

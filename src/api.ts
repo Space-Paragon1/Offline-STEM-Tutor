@@ -58,6 +58,10 @@ export type StoredMessage = {
 export type ConversationDetail = Conversation & { messages: StoredMessage[] };
 
 export type DocumentInfo = {
+  /** "pack": a read-only note that comes with a curriculum pack. */
+  origin: "upload" | "pack";
+  /** Switched-off documents stay in the library but aren't searched. */
+  enabled: boolean;
   name: string;
   kind: string;
   size_bytes: number;
@@ -166,8 +170,9 @@ export type AnswerResult = {
   feedback: string;
   expected: string;
   explanation: string;
-  mastery_before: number;
-  skill: SkillProgress;
+  /** Null for model-written questions, which don't change mastery. */
+  mastery_before: number | null;
+  skill: SkillProgress | null;
 };
 
 export type Progress = {
@@ -184,6 +189,9 @@ export type Progress = {
 export const listSkills = (subject: Subject) => request<Skill[]>(`/v1/skills?subject=${subject}`);
 export const startQuiz = (req: { subject: Subject; skill_id?: string | null; count?: number }) =>
   request<{ questions: QuizQuestion[] }>("/v1/quiz", json("POST", req));
+/** Have the local model write questions on any topic. Slow: allow a minute or more. */
+export const writeQuiz = (req: { subject: Subject; topic: string; count: number }) =>
+  request<{ questions: QuizQuestion[] }>("/v1/quiz/write", json("POST", req));
 export const answerQuestion = (question_id: string, answer: string) =>
   request<AnswerResult>("/v1/quiz/answer", json("POST", { question_id, answer }));
 export const getProgress = (subject: Subject) =>
@@ -192,6 +200,16 @@ export const resetProgress = () => request<void>("/v1/progress", { method: "DELE
 
 // --- Documents ----------------------------------------------------------------
 export const listDocuments = () => request<DocumentInfo[]>("/v1/documents");
+export type IndexProgress = {
+  active: boolean;
+  stage: "reading" | "embedding" | null;
+  done: number;
+  total: number;
+  current: string | null;
+};
+export const getIndexProgress = () => request<IndexProgress>("/v1/documents/progress");
+export const setDocumentEnabled = (name: string, enabled: boolean) =>
+  request<DocumentInfo>(`/v1/documents/${encodeURIComponent(name)}`, json("PATCH", { enabled }));
 export const deleteDocument = (name: string) =>
   request<DocumentsChanged>(`/v1/documents/${encodeURIComponent(name)}`, { method: "DELETE" });
 export function uploadDocuments(files: File[]): Promise<DocumentsChanged> {
@@ -203,6 +221,50 @@ export function documentUrl(name: string, page?: number): string {
   const url = `${API_BASE_URL}/v1/documents/${encodeURIComponent(name)}/file`;
   return page && page > 0 ? `${url}#page=${page}` : url;
 }
+
+// --- Models -------------------------------------------------------------------
+export type ModelInfo = {
+  id: string | null;
+  name: string;
+  filename: string;
+  description: string;
+  license: string | null;
+  size_bytes: number;
+  min_ram_gb: number | null;
+  installed: boolean;
+  active: boolean;
+  recommended: boolean;
+  partial_bytes: number;
+};
+
+export type ModelDownload = {
+  model_id: string;
+  status: "downloading" | "verifying" | "done" | "failed" | "cancelled";
+  received_bytes: number;
+  total_bytes: number;
+  error: string | null;
+};
+
+export type ModelsOverview = {
+  provider: string;
+  can_download: boolean;
+  can_switch: boolean;
+  runtime_installed: boolean;
+  ram_gb: number | null;
+  models_dir: string;
+  models: ModelInfo[];
+  download: ModelDownload | null;
+};
+
+export const getModels = () => request<ModelsOverview>("/v1/models");
+export const downloadModel = (id: string) =>
+  request<ModelsOverview>("/v1/models/download", json("POST", { id }));
+export const cancelModelDownload = () =>
+  request<ModelsOverview>("/v1/models/download", { method: "DELETE" });
+export const activateModel = (filename: string) =>
+  request<ModelsOverview>("/v1/models/activate", json("POST", { filename }));
+export const deleteModel = (filename: string) =>
+  request<ModelsOverview>(`/v1/models/${encodeURIComponent(filename)}`, { method: "DELETE" });
 
 // --- Asking -------------------------------------------------------------------
 export type StreamHandlers = {

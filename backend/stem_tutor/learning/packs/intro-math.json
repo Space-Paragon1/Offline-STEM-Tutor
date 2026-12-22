@@ -1,7 +1,7 @@
 {
   "id": "intro-math",
   "name": "Introductory Math",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Equations, derivatives and integrals. Most questions are generated, with exact answers.",
   "skills": [
     {
@@ -133,6 +133,16 @@
       ],
       "answer": 1,
       "explanation": "The derivative of any constant is 0, so an antiderivative is only known up to a constant."
+    }
+  ],
+  "documents": [
+    {
+      "name": "quadratic-equations.md",
+      "text": "# Quadratic equations\n\nA quadratic equation has the form ax^2 + bx + c = 0 with a not equal to 0. If it factors, set each factor to zero: x^2 - 5x + 6 = (x - 2)(x - 3), so x = 2 or x = 3.\n\nThe quadratic formula always works: x = (-b +/- sqrt(b^2 - 4ac)) / (2a). The part under the root, b^2 - 4ac, is the discriminant. If it is positive there are two real solutions, if it is zero there is one repeated solution, and if it is negative there are no real solutions.\n\nCheck a solution by substituting it back into the original equation.\n"
+    },
+    {
+      "name": "derivatives-and-integrals.md",
+      "text": "# Derivatives and integrals\n\nThe derivative of f at x is the slope of its graph there. The power rule says the derivative of x^n is n x^(n-1). The product rule says (fg)' = f'g + fg'. The chain rule says the derivative of f(g(x)) is f'(g(x)) g'(x).\n\nAn antiderivative of f is a function whose derivative is f. For n not equal to -1, the integral of x^n is x^(n+1)/(n+1) + C. The constant C is needed because constants disappear when differentiating.\n\nThe fundamental theorem of calculus connects the two: the definite integral of f from a to b equals F(b) - F(a), where F is any antiderivative of f. You can check an integral by differentiating the result.\n"
     }
   ]
 }

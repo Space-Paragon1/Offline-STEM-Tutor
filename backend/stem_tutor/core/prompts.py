@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from stem_tutor.core.tutoring import TutoringState, advance
 from stem_tutor.core.types import Message, Mode, Role, Subject
 
 SYSTEM_PROMPTS: dict[Subject, str] = {
@@ -30,24 +31,13 @@ Goals:
 - Cite sources as [Source N] when you use the provided context.""",
 }
 
+# Hints and Socratic mode change from turn to turn: see stem_tutor.core.tutoring.
 MODE_INSTRUCTIONS: dict[Mode, str] = {
     Mode.EXPLAIN: (
         "Mode: EXPLAIN\n"
         "- Give a clear, step-by-step explanation.\n"
         "- Use small examples.\n"
         "- End with a 2-line summary."
-    ),
-    Mode.SOCRATIC: (
-        "Mode: SOCRATIC\n"
-        "- Ask 1-3 guiding questions to help the student discover the answer.\n"
-        "- Do NOT give the final answer immediately.\n"
-        "- If the student insists after 2 exchanges, give the full answer."
-    ),
-    Mode.HINTS: (
-        "Mode: HINTS\n"
-        "- Give exactly ONE hint that nudges without spoiling.\n"
-        "- Do not give the full solution unless explicitly asked.\n"
-        "- End by asking: 'Want another hint or the full solution?'"
     ),
     Mode.QUIZ: (
         "Mode: QUIZ\n"
@@ -92,8 +82,13 @@ def build_prompt(
     context: Sequence[ContextBlock] = (),
     history: Sequence[Message] = (),
     history_turns: int = 6,
+    tutoring: TutoringState | None = None,
+    reference: str | None = None,
 ) -> str:
     """Assemble the full completion prompt.
+
+    ``tutoring`` is the current step in Hints or Socratic mode, and ``reference``
+    an exact worked solution the model may check itself against but not reveal.
 
     ``history`` is oldest first; only the last ``history_turns`` messages are kept
     so the prompt fits a small context window.
@@ -109,11 +104,25 @@ def build_prompt(
     else:
         context_text = "No external context provided."
 
+    tutoring = tutoring or advance(mode, question, None)
+    instructions = tutoring.instructions() if tutoring else MODE_INSTRUCTIONS[mode]
+    if mode is Mode.EXPLAIN:
+        instructions += f"\n\n{ANSWER_STYLE}"
     sections = [
         f"<SYSTEM>\n{SYSTEM_PROMPTS[subject]}\n</SYSTEM>",
-        f"<INSTRUCTIONS>\n{MODE_INSTRUCTIONS[mode]}\n\n{ANSWER_STYLE}\n</INSTRUCTIONS>",
+        f"<INSTRUCTIONS>\n{instructions}\n</INSTRUCTIONS>",
         f"<CONTEXT>\n{context_text}\n</CONTEXT>",
     ]
+    if reference:
+        rule = (
+            "The exact solution, for you only. Stay consistent with it, and do not reveal "
+            "more of it than the instructions allow."
+            if tutoring is None or not tutoring.is_final
+            else "The exact solution. Base your answer on it."
+        )
+        sections.append(f"<REFERENCE_SOLUTION>\n{rule}\n{reference}\n</REFERENCE_SOLUTION>")
+    if tutoring is not None and tutoring.topic.strip() != question.strip():
+        sections.append(f"<PROBLEM>\n{tutoring.topic.strip()}\n</PROBLEM>")
 
     recent = list(history)[-history_turns:] if history_turns > 0 else []
     if recent:

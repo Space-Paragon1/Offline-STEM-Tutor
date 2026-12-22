@@ -4,6 +4,43 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.7.0] — Finishing Phases 2 to 4
+
+### Added
+- Model manager, in the app and as `stem-tutor models`: recommends a model for
+  the computer's memory, downloads it (resumable, checked against a pinned
+  SHA-256) and switches models without a restart. It opens by itself on first run.
+- Hints climb a five-step ladder and Socratic mode runs three rounds before
+  answering, both counted by the server. Buttons under each answer ask for the
+  next hint or the solution.
+- Practice questions on any topic, written by the local model as
+  schema-constrained JSON and cross-checked before they are shown. They don't
+  change mastery.
+- `structure` tool (optional `[structures]` extra, RDKit): draws a molecule and
+  names its functional groups.
+- Curriculum packs can bundle notes, which join the library and can be cited.
+- Library: indexing progress, and a switch to leave a document out of search.
+- Rename chats from the sidebar.
+- Accessibility: skip link, focus kept inside dialogs, arrow keys in the subject
+  picker, quieter screen reader announcements, and WCAG 2.2 AA checks with axe
+  in both themes.
+- Playwright browser tests in CI, a PyPI publishing workflow and
+  `docs/RELEASING.md`.
+- 178 new backend tests (779 in total), 21 new frontend tests (66 in total) and
+  16 browser tests.
+
+### Changed
+- When installed with pip, data and models live in `~/.stem-tutor` instead of
+  next to the package. Source checkouts still use `backend/`.
+- Keyword search ignores filler words such as "what" and "the".
+- If creating embeddings fails, indexing continues with keyword search only.
+- Images in answers load only from the app's own backend.
+
+### Fixed
+- On narrow windows the sidebar was hidden with no way to open it. It is now a
+  drawer behind a menu button.
+- Hints no longer reveal a tool's exact answer straight away.
+
 ## [0.6.0] — Phase 4: Math and model-driven tools
 
 ### Added

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException
+from typing import Annotated
+
+from fastapi import APIRouter, HTTPException, Query, Response
 from starlette.concurrency import run_in_threadpool
 
 from stem_tutor import __version__
@@ -17,6 +19,7 @@ from stem_tutor.api.schemas import (
     ToolInfo,
 )
 from stem_tutor.tools.base import ToolError, ToolInputError, UnknownToolError, input_schema
+from stem_tutor.tools.structures import draw_svg, rdkit_available
 
 router = APIRouter(tags=["system"])
 
@@ -75,10 +78,28 @@ def call_tool(name: str, body: ToolCallRequest, services: ServicesDep) -> ToolCa
     return ToolCallResponse(tool=name, answer=result.answer, data=dict(result.data))
 
 
+@router.get(
+    "/structures.svg",
+    response_class=Response,
+    responses={200: {"content": {"image/svg+xml": {}}}, 404: {"description": "No RDKit"}},
+)
+def structure_drawing(smiles: Annotated[str, Query(min_length=1, max_length=300)]) -> Response:
+    """The drawing used in the ``structure`` tool's answers."""
+    if not rdkit_available():
+        raise HTTPException(404, "Install the [structures] extra to draw molecules.")
+    try:
+        svg = draw_svg(smiles)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from None
+    # The SMILES is caller-supplied, so make sure the SVG can never run a script.
+    headers = {
+        "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+        "Cache-Control": "max-age=86400",
+    }
+    return Response(svg, media_type="image/svg+xml", headers=headers)
+
+
 @router.post("/ingest", response_model=IngestResponse, tags=["documents"])
 async def ingest(services: ServicesDep) -> IngestResponse:
-    s = services.tutor.settings
-    count = await run_in_threadpool(
-        services.tutor.retriever.rebuild, s.docs_dir, s.chunk_size, s.chunk_overlap
-    )
-    return IngestResponse(ok=True, chunks=count, docs_dir=str(s.docs_dir))
+    count = await run_in_threadpool(services.reindex)
+    return IngestResponse(ok=True, chunks=count, docs_dir=str(services.library.docs_dir))

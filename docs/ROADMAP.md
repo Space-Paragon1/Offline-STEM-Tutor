@@ -36,7 +36,7 @@ What held it back:
 
 ---
 
-## Phase 1 — Foundations ✅ *(this branch)*
+## Phase 1 — Foundations ✅
 
 **Goal:** turn the prototype into a codebase that a senior engineer would be happy
 to review and extend.
@@ -61,17 +61,17 @@ a test suite.*
 
 ---
 
-## Phase 2 — Real-time tutor experience
+## Phase 2 — Real-time tutor experience ✅
 
 **Goal:** make it feel as responsive as ChatGPT on a CPU-only laptop.
 
 - [x] **Token streaming** over Server-Sent Events (`POST /v1/ask/stream`); the UI renders tokens as they arrive and can cancel generation
 - [x] **Ollama provider** alongside llama.cpp, so users can pick any local model
-- [ ] **Model manager**: list, download (with SHA-256 checks) and switch GGUF models from the UI; first-run setup wizard
-- [x] **Persistent conversations** in SQLite: sidebar of past chats, delete, export to Markdown *(rename is in the API; no UI for it yet)*
-- [x] **Document library UI**: drag-and-drop PDFs, click a citation to open the page *(still to do: ingestion progress, per-document enable/disable)*
-- [x] UI overhaul: LaTeX math (KaTeX), syntax-highlighted code, chemical equations (mhchem), dark mode, keyboard shortcuts *(a full WCAG AA audit is still to do)*
-- [x] Frontend tooling: ESLint, Prettier, Vitest + React Testing Library, in CI *(still to do: Playwright smoke test)*
+- [x] **Model manager**: list, download (resumable, with SHA-256 checks) and switch GGUF models from the UI or `stem-tutor models`; first-run setup
+- [x] **Persistent conversations** in SQLite: sidebar of past chats, rename, delete, export to Markdown
+- [x] **Document library UI**: drag-and-drop PDFs, click a citation to open the page, indexing progress, and a switch to leave a document out of search
+- [x] UI overhaul: LaTeX math (KaTeX), syntax-highlighted code, chemical equations (mhchem), dark mode, keyboard shortcuts, and automated WCAG 2.2 AA checks in both themes *(a pass with a real screen reader is worth doing before v1.0)*
+- [x] Frontend tooling: ESLint, Prettier, Vitest + React Testing Library, and Playwright browser tests, in CI
 
 **Resume line:** *Built token streaming over SSE and a model manager for local
 LLMs, cutting time-to-first-token from ~N s to ~M ms on an 8 GB laptop.*
@@ -79,17 +79,17 @@ LLMs, cutting time-to-first-token from ~N s to ~M ms on an 8 GB laptop.*
 
 ---
 
-## Phase 3 — Learning intelligence
+## Phase 3 — Learning intelligence ✅
 
 **Goal:** go from "chatbot that answers" to "tutor that knows what you know."
 
-- [ ] **Structured outputs** with llama.cpp JSON grammars so quizzes come back as validated JSON, not free text *(questions currently come from packs and generators, which need no model)*
+- [x] **Structured outputs**: the model writes practice questions on any topic as schema-constrained JSON, which is validated and cross-checked before the student sees it *(still to do: measure how often real small models get them right, in Phase 5)*
 - [x] **Auto-graded quizzes**: multiple choice, numeric (with tolerance and units), and short answer graded against a rubric
 - [x] **Student model**: Bayesian Knowledge Tracing per skill (e.g. *stoichiometry*, *recursion*), updated from quiz results
 - [x] **Spaced repetition** (FSRS-4.5) to schedule review of weak skills
 - [x] **Progress dashboard**: mastery per topic, streaks, suggested next lesson
-- [x] **Curriculum packs**: versioned bundles of skills and question banks, with question generators *(still to do: bundling documents into packs)*
-- [ ] Mode improvements: Socratic mode tracks turn count server-side; hints escalate in a defined ladder
+- [x] **Curriculum packs**: versioned bundles of skills and question banks, with question generators and notes that join the library
+- [x] Mode improvements: Socratic mode runs a set number of rounds and hints climb a five-step ladder, both counted by the server
 
 **Resume line:** *Implemented Bayesian Knowledge Tracing and FSRS spaced
 repetition to personalise practice, using grammar-constrained LLM output for
@@ -102,9 +102,9 @@ reliable auto-graded quizzes.*
 **Goal:** make the tutor extensible by the community, the way OpenClaw is
 extensible through skills.
 
-- [x] **Plugin SDK**: documented `Tool` interface with typed arguments ([docs/PLUGINS.md](PLUGINS.md)), a contract checker (`stem-tutor tools --check`), and an example plugin package that doubles as the template *(still to do: publish it to PyPI)*
+- [x] **Plugin SDK**: documented `Tool` interface with typed arguments ([docs/PLUGINS.md](PLUGINS.md)), a contract checker (`stem-tutor tools --check`), and an example plugin package that doubles as the template *(the PyPI workflow is ready; publishing needs the one-time setup in [RELEASING.md](RELEASING.md))*
 - [x] **Sandboxed code runner** for CS: student Python runs in a separate interpreter with time, output, file and (on Linux) memory limits and an audit hook, and errors are explained in plain language
-- [x] **Chemistry tools**: equation balancer (exact linear algebra, ionic equations), pH for strong and weak acids and bases, ideal gas law limiting reagent and theoretical yield *(still to do: RDKit structures)*
+- [x] **Chemistry tools**: equation balancer (exact linear algebra, ionic equations), pH for strong and weak acids and bases, ideal gas law, limiting reagent and theoretical yield, and skeletal structures with functional groups (RDKit, optional)
 - [x] **Math tools**: SymPy-backed equations, systems, derivatives, integrals, limits and simplifying, with steps and independent checks, read by a safe parser and run in a time-limited process; Math is a third subject with its own practice pack
 - [x] **LLM-driven tool calling**: the model chooses a tool and fills in its arguments under a JSON grammar when keyword rules don't fit; arguments are validated and must be grounded in the question *(still to do: measure accuracy on real small models, in Phase 5)*
 - [x] **MCP server**: `stem-tutor mcp` exposes the tools, library search and code runner over the Model Context Protocol, so other agents (Claude, IDEs) can use them

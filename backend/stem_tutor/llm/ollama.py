@@ -58,6 +58,12 @@ class OllamaProvider:
             body = json.load(resp)
         return [m["name"] for m in body.get("models", [])]
 
+    def use(self, model: str) -> None:
+        """Switch to another model that Ollama already has."""
+        with self._lock:
+            self.model, self._ready, self._error = model, False, None
+        self.load()
+
     def load(self) -> None:
         """Check the server is up and has the model. Retries on each call until it succeeds."""
         with self._lock:

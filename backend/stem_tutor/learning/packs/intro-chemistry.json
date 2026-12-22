@@ -1,7 +1,7 @@
 {
   "id": "intro-chemistry",
   "name": "Introductory Chemistry",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Moles, solutions, acids and bases, and phenols. Molar mass and molarity questions are generated, with exact answers.",
   "skills": [
     {"id": "molar-mass", "name": "Molar mass", "subject": "chem", "description": "Molar mass of compounds, including hydrates."},
@@ -112,6 +112,16 @@
       "pass_score": 0.6,
       "sample_answer": "When phenol loses H⁺ it forms the phenoxide ion, whose negative charge is delocalised into the benzene ring by resonance. This stabilises the phenoxide ion. The ethoxide ion has no such resonance, so ethanol is a much weaker acid.",
       "explanation": "Acid strength depends on how stable the conjugate base is."
+    }
+  ],
+  "documents": [
+    {
+      "name": "moles-and-solutions.md",
+      "text": "# Moles and solutions\n\nOne mole is 6.022 x 10^23 particles, a number called the Avogadro constant. The molar mass of a substance, in g/mol, is the mass of one mole of it. To find it, add the atomic masses of all the atoms in the formula.\n\nMoles, mass and molar mass are linked by n = m / M, where n is the amount in moles, m the mass in grams and M the molar mass in g/mol.\n\nMolarity is the amount of solute per litre of solution: c = n / V, with V in litres. A common mistake is to leave the volume in millilitres. When a solution is diluted the amount of solute stays the same, so c1 V1 = c2 V2.\n"
+    },
+    {
+      "name": "acids-and-bases.md",
+      "text": "# Acids and bases\n\nIn the Bronsted-Lowry definition an acid gives away a proton (H+) and a base accepts one. A strong acid such as HCl ionises completely in water. A weak acid such as acetic acid ionises only partly, and its acid dissociation constant Ka says how far: the larger the Ka, the stronger the acid.\n\npH = -log10[H3O+]. At 25 degrees C a neutral solution has pH 7, an acidic one less and a basic one more, and pH + pOH = 14. One pH unit is a factor of ten in concentration.\n\nPhenol is a stronger acid than ethanol because the phenoxide ion left behind is stabilised by resonance: its negative charge is spread over the aromatic ring. In the ethoxide ion the charge stays on the oxygen atom.\n"
     }
   ]
 }

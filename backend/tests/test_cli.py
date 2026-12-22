@@ -55,7 +55,7 @@ def test_tools_call_errors(
 
 def test_ingest_then_ask(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["ingest"]) == 0
-    assert "Indexed 3 chunks" in capsys.readouterr().out
+    assert "Indexed 9 chunks" in capsys.readouterr().out
 
     assert main(["ask", "-s", "chem", "why", "is", "phenol", "acidic"]) == 0
     captured = capsys.readouterr()
@@ -119,5 +119,5 @@ def test_packs(capsys: pytest.CaptureFixture[str], tmp_path: Path) -> None:
     bad.write_text('{"id": "x"}')
     assert main(["packs", "--validate", str(BUILTIN_PACKS_DIR / "intro-cs.json"), str(bad)]) == 1
     captured = capsys.readouterr()
-    assert "✓ intro-cs 1.0.0" in captured.out
+    assert "✓ intro-cs 1.1.0" in captured.out
     assert "✗ bad.json" in captured.err

@@ -31,7 +31,7 @@ Every question goes through `Tutor.stream` in `stem_tutor/core/tutor.py`
    reference material, not instructions), recent history and the question. The
    `LLMProvider` streams the answer token by token.
 
-Every response carries a `route` (`tool:<name>`, `llm`, `error`, or `stopped`
+Every response carries a `route` (`tool:<name>`, `llm`, `hint:2/5`, `socratic:1/4`, `error`, or `stopped`
 when the user cancels) and `latency_ms`, so the UI can show where an answer came
 from and evals can measure routing accuracy.
 
@@ -71,6 +71,36 @@ provider stream, and llama.cpp releases its lock immediately rather than after
 finishing the answer nobody is reading. The partial answer is saved with route
 `stopped`, so the conversation shows what the student saw.
 
+## Hints and Socratic mode
+
+A small model can't be trusted to remember how many hints it has given, so
+`core/tutoring.py` keeps count. Hints climb five steps (nudge, key idea, first
+step, almost there, full solution) and Socratic mode asks questions for three
+rounds before answering. Asking for another hint moves up a step, trying an
+answer stays on it, asking for the solution jumps to the end, and a new problem
+starts again. These are text rules, so an unusual phrasing can be misread; the
+buttons under each answer send wording that always works.
+
+The step is saved with the conversation (`tutoring_state`). Clients that send
+their own history instead get the same result by replaying it. When a tool
+knows the exact answer, the model sees it as a private reference to steer by,
+and the student gets it on the last step. If the model fails, the step isn't
+used up.
+
+## Models
+
+`models/` downloads GGUF files and switches between them:
+
+- **A fixed catalogue.** The API accepts a catalogue id, never a URL. Each entry
+  pins one file at one commit with its size and SHA-256, under a licence that
+  allows any use.
+- **Safe downloads.** HTTPS only, including redirects. Data goes to a `.part`
+  file that a later attempt resumes, and it becomes a model only once the
+  checksum matches.
+- **Switching** loads the new model in the background while the old one keeps
+  answering. The choice is kept in `data/model.json`; `STEM_TUTOR_MODEL_PATH` or
+  `STEM_TUTOR_OLLAMA_MODEL`, when set, wins at startup.
+
 ## Practice and the student model
 
 ```mermaid
@@ -93,6 +123,17 @@ whose answers can be computed. A generated question's id encodes its parameters
 (`gen:molarity:NaCl:10:500`), so grading rebuilds the question and recomputes
 the answer with the same tools the chat uses; nothing needs to be stored, and
 the client never sees an answer before it submits.
+
+**Questions written by the model** (`learning/writer.py`) cover any topic. The
+reply is constrained to a JSON Schema and validated, then checked: the model
+answers its own multiple-choice question again without seeing the key, and a
+short answer's sample must pass its own rubric. Anything that fails is dropped
+after one retry. The model can still agree with its own mistake, so these
+questions are labelled and never change mastery.
+
+**Pack notes.** A pack can bundle documents. They are written to
+`data/pack-docs/`, indexed with the student's files, and searched only for the
+pack's own subjects.
 
 **Grading** is deterministic and never calls the model. Numeric answers are
 parsed from free text (`2.5 × 10⁻³ M`, `500 mM`), converted to the expected
@@ -230,12 +271,13 @@ backend/stem_tutor/
 ├── learning/       Packs, question generators, grading, BKT, FSRS, Learning service
 ├── llm/            LLMProvider protocol; llama.cpp, Ollama and fake implementations
 ├── mcp/            Model Context Protocol server over stdio
+├── models/         Model catalogue, verified downloads, switching
 ├── rag/            Chunking, BM25, embeddings, hybrid retrieval with RRF
 ├── runner/         Sandboxed Python runner, guard script, error explanations
 ├── storage/        SQLite conversations and learning state; document library on disk
 ├── tools/          Tool protocol, registry, contract checks; chemistry, math and CS tools
 ├── config.py       Settings from STEM_TUTOR_* environment variables
-└── cli.py          stem-tutor serve | ingest | ask | practice | progress | packs | tools | mcp
+└── cli.py          stem-tutor serve | ingest | ask | practice | progress | packs | tools | models | mcp
 ```
 
 Dependencies point inward: (`api`, `mcp`) → (`core`, `learning`, `runner`) → (`llm`, `rag`, `tools`). The core never
@@ -298,13 +340,14 @@ variables with the `STEM_TUTOR_` prefix or a `.env` file. The most useful ones:
 | `STEM_TUTOR_LLM_PROVIDER` | `llama_cpp` | `ollama`, or `fake` to run without a model |
 | `STEM_TUTOR_OLLAMA_URL` | `http://127.0.0.1:11434` | Ollama server |
 | `STEM_TUTOR_OLLAMA_MODEL` | `phi3:mini` | Ollama model name |
-| `STEM_TUTOR_MODEL_PATH` | `backend/models/model.gguf` | GGUF file to load |
+| `STEM_TUTOR_MODEL_PATH` | `backend/models/model.gguf` | GGUF file to load; its folder holds downloaded models |
 | `STEM_TUTOR_N_CTX` | `2048` | Context window |
 | `STEM_TUTOR_ENABLE_VECTOR_SEARCH` | `true` | Turn off to use BM25 only |
 | `STEM_TUTOR_EMBEDDING_MODEL` | `all-MiniLM-L6-v2` | sentence-transformers model |
 | `STEM_TUTOR_RETRIEVAL_TOP_K` | `3` | Chunks put in the prompt |
-| `STEM_TUTOR_DATA_DIR` | `backend/data` | Holds `docs/`, `index/`, `packs/` and `tutor.db` |
+| `STEM_TUTOR_DATA_DIR` | `backend/data` | Holds `docs/`, `index/`, `packs/` and `tutor.db`. `~/.stem-tutor/data` when installed with pip |
 | `STEM_TUTOR_MAX_UPLOAD_MB` | `50` | Largest document the library accepts |
+| `STEM_TUTOR_ENABLE_PACK_DOCUMENTS` | `true` | Add curriculum packs' notes to the library |
 | `STEM_TUTOR_TOOL_ROUTING` | `hybrid` | Who picks a tool: `keywords`, `hybrid` or `model` |
 | `STEM_TUTOR_ENABLE_CODE_RUNNER` | `true` | The Run button, `POST /v1/run` and the `run_python` MCP tool |
 | `STEM_TUTOR_RUN_TIMEOUT` | `5` | Seconds before a program is stopped |
@@ -323,15 +366,23 @@ Interactive docs are served at `http://127.0.0.1:8123/docs` while the backend ru
 | `POST` | `/v1/ingest` | Re-index `data/docs` |
 | `POST` | `/v1/ask` | Ask a question; returns answer, route, citations, latency |
 | `POST` | `/v1/ask/stream` | Same, streamed as SSE events `start`, `token`, `error`, `done` |
+| `GET` | `/v1/models` | Catalogue and installed models, memory, download progress |
+| `POST` `DELETE` | `/v1/models/download` | Start (by catalogue `id`) or pause a download |
+| `POST` | `/v1/models/activate` | Switch to an installed `filename` |
+| `DELETE` | `/v1/models/{filename}` | Delete a model that isn't in use |
+| `GET` | `/v1/structures.svg` | Drawing for a `smiles` string |
 | `GET` `POST` | `/v1/conversations` | List recent conversations, or start one |
 | `GET` `PATCH` `DELETE` | `/v1/conversations/{id}` | Messages; rename or change subject/mode; delete |
 | `GET` | `/v1/conversations/{id}/export` | Markdown download |
 | `GET` `POST` | `/v1/documents` | List with chunk counts; upload (multipart `files`) and re-index |
-| `DELETE` | `/v1/documents/{name}` | Delete and re-index |
+| `PATCH` | `/v1/documents/{name}` | `{"enabled": false}` leaves it out of search |
+| `DELETE` | `/v1/documents/{name}` | Delete and re-index; 409 for notes from packs |
+| `GET` | `/v1/documents/progress` | Indexing stage and counts |
 | `GET` | `/v1/documents/{name}/file` | The original file, for citation links (`#page=N`) |
 | `GET` | `/v1/packs` | Loaded curriculum packs with versions |
 | `GET` | `/v1/skills` | Skills, optionally for one `subject` |
 | `POST` | `/v1/quiz` | Questions for `skill_id`, or a mix of due and weak skills; never includes answers |
+| `POST` | `/v1/quiz/write` | Questions on a `topic`, written and checked by the model |
 | `POST` | `/v1/quiz/answer` | Grade one answer; returns feedback, the expected answer, explanation and new mastery |
 | `GET` | `/v1/progress` | Per-skill mastery, status and next review; streak; suggestion |
 | `DELETE` | `/v1/progress` | Reset all practice history |
@@ -343,8 +394,17 @@ Practice (`PracticeView`: setup, one question at a time with instant feedback,
 summary) and Progress (`ProgressView`). It composes small components:
 `Sidebar` (sections and conversations), `MessageBubble` (Markdown with KaTeX, mhchem and
 highlight.js, citations, copy; Python code blocks become a `CodeBlock` that can be
-edited and run), `Composer` and `LibraryPanel`. `src/api.ts` is
+edited and run), `Composer`, `LibraryPanel` and `ModelsPanel` (also the first-run setup). `src/api.ts` is
 the only module that talks to the backend; `streamAsk` reads the SSE body with
 `fetch` and a small incremental parser (`src/lib/sse.ts`) because `EventSource`
 cannot send a POST body. Tests use Vitest and Testing Library against a mocked
 `fetch`, including a full send-and-stream flow through `App`.
+
+Images in answers load only from the backend itself; any other image is shown
+as its description, so a document or model can't make the app contact a server.
+
+Playwright tests in `e2e/` drive the real UI against the real backend with the
+fake model. They cover the main flows, keyboard use and a 320-pixel-wide screen,
+and run axe's WCAG 2.2 A and AA rules on every screen in both themes. Automated
+rules catch only part of what WCAG asks for, so they don't replace trying the
+app with a screen reader.

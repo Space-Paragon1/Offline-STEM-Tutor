@@ -39,18 +39,39 @@ class LlamaCppProvider:
         self._llm: Any = None
         self._error: str | None = None
         self._lock = threading.Lock()
+        self._switching = False
 
     @property
     def is_ready(self) -> bool:
-        return self._llm is not None
+        return self._llm is not None and not self._switching
 
     @property
     def error(self) -> str | None:
-        return self._error
+        return None if self._switching else self._error
 
     @property
     def model_name(self) -> str | None:
         return self.model_path.name
+
+    def use(self, model_path: Path) -> threading.Thread:
+        """Switch to another model file.
+
+        Returns at once: the old model finishes any answer it is writing, is
+        released, and the new one loads in the returned background thread.
+        """
+        self.model_path = Path(model_path)
+        self._switching = True
+
+        def swap() -> None:
+            with self._lock:
+                self._llm = None  # frees the old model's memory before loading the next
+                self._error = None
+                self._switching = False
+            self.load()
+
+        thread = threading.Thread(target=swap, name="llm-switcher", daemon=True)
+        thread.start()
+        return thread
 
     def load(self) -> None:
         with self._lock:

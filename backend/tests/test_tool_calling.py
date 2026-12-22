@@ -84,7 +84,7 @@ class TestHybridRouting:
     ) -> None:
         tutor, llm = make_tutor(settings, retriever, call("molar_mass", formula="NaCl"))
         answer = tutor.ask("How heavy is one mole of table salt?", Subject.CHEM, mode)
-        assert answer.route == "llm"
+        assert not answer.route.startswith("tool:")
         assert llm.json_prompts == []
 
 

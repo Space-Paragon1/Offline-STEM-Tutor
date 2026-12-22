@@ -9,25 +9,26 @@ student's laptop. No cloud APIs, no internet, no data leaving the device.
 
 - **Local LLM** through llama.cpp (any GGUF model) or Ollama; tested with Phi-3 Mini 3.8B on an 8 GB CPU-only laptop
 - **Streams answers token by token** over Server-Sent Events, with a Stop button that frees the model immediately
+- **Model manager**: the app recommends a model for your computer, downloads it with a checksum, and switches models without a restart
 - **Saved conversations** in SQLite: search back through past chats, export any of them to Markdown
-- **Your own library**: drag PDFs into the app, and click a citation to open the exact page
+- **Your own library**: drag PDFs into the app, click a citation to open the exact page, and switch off files you don't want searched
 - **Renders the notation STEM needs**: LaTeX math, `\ce{}` chemical equations and highlighted code
 - **Hybrid retrieval** over your own PDFs and notes: BM25 + embeddings, fused with Reciprocal Rank Fusion, with citations
 - **Exact tools before the model**: answers are computed, not guessed, and show their working
   - *Math* (SymPy): equations and systems, derivatives, integrals, limits, simplifying and factoring, each checked independently
-  - *Chemistry*: equation balancing, limiting reagent and yield, pH, the ideal gas law, molar mass, molarity
+  - *Chemistry*: equation balancing, limiting reagent and yield, pH, the ideal gas law, molar mass, molarity, drawing molecules and naming their functional groups
   - *Computer science*: algorithm complexity
 - **Model-driven tool calling** for wording the keyword rules miss ("how heavy is a mole of table salt?"): the model picks a tool and fills in its arguments under a JSON grammar, and calls with numbers that aren't in the question are rejected
 - **Run Python in the answer**: edit and run any Python example from the chat in a restricted sandbox, with plain-language hints when it fails
 - **MCP server**: `stem-tutor mcp` gives Claude Desktop, IDEs and other agents the tutor's tools, library search and code runner
 - **Plugin SDK**: add tools as Python packages through entry points, with typed arguments, a contract checker and an [example plugin](examples/plugin-half-life)
-- **Four teaching modes**: Explain, Socratic, Hints, Quiz
+- **Four teaching modes**: Explain, Socratic, Hints, Quiz. The server counts Socratic rounds and climbs a five-step hint ladder, so a hint never jumps to the answer
 - **Auto-graded practice** from versioned curriculum packs: multiple choice, numeric answers with units and tolerance, and short answers marked against a rubric. Chemistry and complexity questions are generated, so practice never runs out
+- **Questions on any topic**, written by the local model as validated JSON and cross-checked before you see them
 - **Knows what you know**: Bayesian Knowledge Tracing estimates mastery per skill, and FSRS spaced repetition schedules each skill's next review
 - **Progress dashboard** with mastery per skill, streaks, reviews due and a suggested next step
 
-> **Status:** Phases 1–4 of the [roadmap](docs/ROADMAP.md) are done, apart
-> from the model manager, LLM-written quizzes and a few follow-ups listed there.
+> **Status:** Phases 1–4 of the [roadmap](docs/ROADMAP.md) are built.
 > Next up: evaluation and reliability (Phase 5).
 
 ## How it works
@@ -66,11 +67,14 @@ make frontend        # in a second terminal: UI on http://localhost:1420
 **Full setup with a real model:**
 
 ```bash
-make install-full    # adds llama-cpp-python and sentence-transformers
-# Put a GGUF model at backend/models/model.gguf (e.g. Phi-3 Mini Q4_K_M, ~2.2 GB)
-make ingest          # index the documents in backend/data/docs
+make install-full    # adds llama-cpp-python, sentence-transformers and RDKit
 make serve
+make frontend        # in a second terminal
 ```
+
+On first start the app offers to download a model that suits your computer's
+memory. From the terminal, use `stem-tutor models`. To bring your own, put a
+GGUF file in `backend/models/` and choose it under **Models**.
 
 **Or use Ollama** instead of a GGUF file:
 
@@ -96,6 +100,7 @@ stem-tutor tools --check                   # list tools, checking each against t
 stem-tutor tools --call ph --args '{"concentration": 0.1, "species": "acetic acid"}'
 stem-tutor mcp                             # serve the tools to MCP clients over stdio
 stem-tutor ingest                          # re-index documents
+stem-tutor models                          # list, download and choose language models
 ```
 
 ### Use it from Claude Desktop or another MCP client
@@ -126,6 +131,7 @@ inside your virtual environment if it isn't on the client's `PATH`.
 | pH of 0.1 M acetic acid? | `ph` tool: exact quadratic, with the 5% check |
 | Volume of 16 g of O2 at STP? | `ideal_gas` tool, with unit conversions |
 | Limiting reagent for N2 + H2 -> NH3 with 28 g N2 and 5 g H2? | `limiting_reagent` tool: H2, 28.16 g of NH3 |
+| Draw the structure of aspirin | `structure` tool: drawing, C9H8O4, carboxylic acid + ester (needs `[structures]`) |
 | Time complexity of quicksort? | `complexity` tool |
 | Solve x^2 - 5x + 6 = 0 | `solve_equation` tool: discriminant, factoring, check |
 | Integral of sin(x) from 0 to pi? | `integrate` tool: 2, confirmed numerically |
@@ -179,15 +185,22 @@ POST /v1/ask
 | `POST` | `/v1/ingest` | Re-index `backend/data/docs` |
 | `POST` | `/v1/ask` | Ask a question |
 | `POST` | `/v1/ask/stream` | Ask a question; stream the answer as SSE |
+| `GET` | `/v1/models` | Models you can download or use, and download progress |
+| `POST` `DELETE` | `/v1/models/download` | Start or pause a download |
+| `POST` | `/v1/models/activate` | Switch to an installed model |
+| `DELETE` | `/v1/models/{filename}` | Delete a model file |
 | `GET` `POST` | `/v1/conversations` | List or start conversations |
 | `GET` `PATCH` `DELETE` | `/v1/conversations/{id}` | Read, rename or delete one |
 | `GET` | `/v1/conversations/{id}/export` | Download as Markdown |
 | `GET` `POST` | `/v1/documents` | List or upload documents (re-indexes) |
-| `DELETE` | `/v1/documents/{name}` | Remove a document (re-indexes) |
+| `PATCH` `DELETE` | `/v1/documents/{name}` | Switch a document on or off; remove it (re-indexes) |
+| `GET` | `/v1/documents/progress` | How far indexing has got |
 | `GET` | `/v1/documents/{name}/file` | Open the original file |
 | `GET` | `/v1/packs`, `/v1/skills` | Curriculum packs and their skills |
 | `POST` | `/v1/quiz` | Get questions for a skill, or a mix of due and weak skills |
+| `POST` | `/v1/quiz/write` | Have the model write questions on any topic |
 | `POST` | `/v1/quiz/answer` | Grade an answer; updates mastery and the review schedule |
+| `GET` | `/v1/structures.svg` | Draw a molecule from SMILES |
 | `GET` `DELETE` | `/v1/progress` | Mastery, streak and suggestion; or reset |
 | `GET` | `/v1/tools` | Tools with the JSON Schema of their arguments |
 | `POST` | `/v1/tools/{name}/call` | Run one tool with typed arguments |
@@ -201,7 +214,8 @@ that chat's history and saves the new exchange.
 Set `STEM_TUTOR_*` environment variables or copy `.env.example` to `.env`.
 Common ones: `STEM_TUTOR_MODEL_PATH`, `STEM_TUTOR_N_CTX`,
 `STEM_TUTOR_LLM_PROVIDER` (`llama_cpp`, `ollama` or `fake`), `STEM_TUTOR_OLLAMA_MODEL`,
-`STEM_TUTOR_ENABLE_VECTOR_SEARCH`. The full list is in
+`STEM_TUTOR_ENABLE_VECTOR_SEARCH`. A model set this way overrides the one
+chosen in the app. The full list is in
 [`backend/stem_tutor/config.py`](backend/stem_tutor/config.py).
 
 ## Project layout
@@ -214,6 +228,7 @@ backend/
 │   ├── learning/   Curriculum packs, grading, BKT, FSRS, practice sessions
 │   ├── llm/        Provider interface: llama.cpp, Ollama, fake
 │   ├── mcp/        Model Context Protocol server (stdio)
+│   ├── models/     Model catalogue, downloads and switching
 │   ├── rag/        Chunking, BM25, embeddings, rank fusion
 │   ├── runner/     Sandboxed Python runner and error explanations
 │   ├── storage/    SQLite conversations, learning state, document library
@@ -225,14 +240,16 @@ backend/
 └── data/packs/     Your own curriculum packs (optional)
 examples/           Example tool plugin (a template for your own)
 src/                React UI (components/, hooks/, lib/), Vitest tests
+e2e/                Playwright browser and accessibility tests
 src-tauri/          Desktop shell
-docs/               Roadmap, architecture, plugin guide
+docs/               Roadmap, architecture, plugin and release guides
 ```
 
 ## Development
 
 ```bash
-make check     # ruff, mypy --strict, pytest, ESLint, tsc, Vitest, build: the same as CI
+make check     # ruff, mypy --strict, pytest, ESLint, tsc, Vitest, build
+make e2e       # browser and accessibility tests, in your installed Chrome
 make test
 make format
 ```
@@ -243,7 +260,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for adding tools and providers.
 
 | Problem | Fix |
 |---|---|
-| UI says "Model unavailable" | Check `GET /v1/health`; the `llm.error` field says why |
+| UI says "Model unavailable" | Open **Models** and download or choose one. Otherwise check `GET /v1/health`; the `llm.error` field says why |
 | `Failed to create llama_context` | Free up RAM (4+ GB needed for a 3.8B Q4 model) or lower `STEM_TUTOR_N_CTX` |
 | No citations | Add documents from the Library panel, or put them in `backend/data/docs` and run `stem-tutor ingest` |
 | "Can't reach Ollama" | Start it with `ollama serve`; check `STEM_TUTOR_OLLAMA_URL` |

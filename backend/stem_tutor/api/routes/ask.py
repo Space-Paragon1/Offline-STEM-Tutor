@@ -16,6 +16,7 @@ from fastapi.responses import StreamingResponse
 
 from stem_tutor.api.deps import Services, ServicesDep, require_conversation
 from stem_tutor.api.schemas import AskRequest, AskResponse, CitationOut
+from stem_tutor.core.tutoring import TutoringState
 from stem_tutor.core.types import (
     Citation,
     DoneEvent,
@@ -40,6 +41,12 @@ def _history(services: Services, req: AskRequest) -> list[Message]:
     return [Message(role=h.role, content=h.content) for h in req.history]
 
 
+def _tutoring(services: Services, req: AskRequest) -> TutoringState | None:
+    if req.conversation_id is None:
+        return None
+    return services.conversations.tutoring(req.conversation_id)
+
+
 def _save(
     services: Services,
     req: AskRequest,
@@ -47,19 +54,31 @@ def _save(
     route: str,
     citations: list[Citation],
     latency_ms: float,
+    tutoring: TutoringState | None,
 ) -> None:
     if req.conversation_id is None:
         return
     store = services.conversations
-    store.add_exchange(req.conversation_id, req.question, answer, route, citations, latency_ms)
+    store.add_exchange(
+        req.conversation_id, req.question, answer, route, citations, latency_ms, tutoring
+    )
     store.update(req.conversation_id, subject=req.subject, mode=req.mode)
 
 
 @router.post("/ask", response_model=AskResponse)
 def ask(req: AskRequest, services: ServicesDep) -> AskResponse:
     history = _history(services, req)
-    result = services.tutor.ask(req.question, req.subject, req.mode, history)
-    _save(services, req, result.answer, result.route, result.citations, result.latency_ms)
+    state = _tutoring(services, req)
+    result = services.tutor.ask(req.question, req.subject, req.mode, history, state)
+    _save(
+        services,
+        req,
+        result.answer,
+        result.route,
+        result.citations,
+        result.latency_ms,
+        result.tutoring,
+    )
     return AskResponse(
         answer=result.answer,
         route=result.route,
@@ -111,23 +130,34 @@ async def ask_stream(req: AskRequest, services: ServicesDep) -> StreamingRespons
     to the conversation, marked as stopped.
     """
     history = _history(services, req)  # validates conversation_id before streaming starts
+    state = _tutoring(services, req)
 
     def run(stop: threading.Event) -> Generator[TutorEvent, None, None]:
         """Runs in a worker thread. Saves the exchange when it finishes or is stopped."""
         citations: list[Citation] = []
+        step: TutoringState | None = None
         parts: list[str] = []
-        with closing(services.tutor.stream(req.question, req.subject, req.mode, history)) as events:
+        answer = services.tutor.stream(req.question, req.subject, req.mode, history, state)
+        with closing(answer) as events:
             for event in events:
                 if isinstance(event, StartEvent):
-                    citations = event.citations
+                    citations, step = event.citations, event.tutoring
                 elif isinstance(event, TokenEvent):
                     parts.append(event.text)
                 elif isinstance(event, DoneEvent):
-                    _save(services, req, event.answer, event.route, citations, event.latency_ms)
+                    _save(
+                        services,
+                        req,
+                        event.answer,
+                        event.route,
+                        citations,
+                        event.latency_ms,
+                        step,
+                    )
                 if stop.is_set():
                     if parts and not isinstance(event, DoneEvent):
                         partial = "".join(parts).strip() + STOPPED_NOTE
-                        _save(services, req, partial, "stopped", citations, 0.0)
+                        _save(services, req, partial, "stopped", citations, 0.0, step)
                     return
                 yield event
 
