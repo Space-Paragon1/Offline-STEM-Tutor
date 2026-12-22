@@ -265,3 +265,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for adding tools and providers.
 | No citations | Add documents from the Library panel, or put them in `backend/data/docs` and run `stem-tutor ingest` |
 | "Can't reach Ollama" | Start it with `ollama serve`; check `STEM_TUTOR_OLLAMA_URL` |
 | Upgrading from 0.1 | Re-run `stem-tutor ingest`; the old pickle indexes are no longer read |
+
+## License
+
+[MIT](LICENSE)

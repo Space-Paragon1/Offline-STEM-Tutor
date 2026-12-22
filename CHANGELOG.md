@@ -24,6 +24,7 @@ All notable changes to this project are documented here. The format follows
 - Accessibility: skip link, focus kept inside dialogs, arrow keys in the subject
   picker, quieter screen reader announcements, and WCAG 2.2 AA checks with axe
   in both themes.
+- MIT licence.
 - Playwright browser tests in CI, a PyPI publishing workflow and
   `docs/RELEASING.md`.
 - 178 new backend tests (779 in total), 21 new frontend tests (66 in total) and
