@@ -1,0 +1,138 @@
+{
+  "id": "intro-math",
+  "name": "Introductory Math",
+  "version": "1.0.0",
+  "description": "Equations, derivatives and integrals. Most questions are generated, with exact answers.",
+  "skills": [
+    {
+      "id": "linear-equations",
+      "name": "Linear equations",
+      "subject": "math",
+      "description": "Solving equations of the form ax + b = c."
+    },
+    {
+      "id": "quadratics",
+      "name": "Quadratic equations",
+      "subject": "math",
+      "description": "Factoring, the discriminant and the quadratic formula."
+    },
+    {
+      "id": "derivatives",
+      "name": "Derivatives",
+      "subject": "math",
+      "description": "Power, product and chain rules, and slopes at a point."
+    },
+    {
+      "id": "integrals",
+      "name": "Integrals",
+      "subject": "math",
+      "description": "Antiderivatives and areas under curves."
+    }
+  ],
+  "questions": [
+    {
+      "kind": "multiple_choice",
+      "id": "math-linear-step",
+      "skill": "linear-equations",
+      "prompt": "What is the best first step to solve 3x + 5 = 20?",
+      "options": [
+        "Divide 5 by 3",
+        "Add 5 to both sides",
+        "Subtract 5 from both sides",
+        "Multiply both sides by 3"
+      ],
+      "answer": 2,
+      "explanation": "Undo the addition first: 3x = 15. Then divide by 3 to get x = 5."
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "math-quad-disc",
+      "skill": "quadratics",
+      "prompt": "The discriminant of a quadratic equation is negative. How many real solutions does it have?",
+      "options": [
+        "None",
+        "One",
+        "Two",
+        "Infinitely many"
+      ],
+      "answer": 0,
+      "explanation": "The formula needs the square root of the discriminant, and a negative number has no real square root."
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "math-quad-factor",
+      "skill": "quadratics",
+      "prompt": "Which is the factored form of x² − x − 6?",
+      "options": [
+        "(x + 3)(x − 2)",
+        "(x − 3)(x + 2)",
+        "(x − 6)(x + 1)",
+        "(x − 1)(x − 6)"
+      ],
+      "answer": 1,
+      "explanation": "−3 and 2 multiply to −6 and add up to −1."
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "math-deriv-rule",
+      "skill": "derivatives",
+      "prompt": "Which rule do you need to differentiate sin(x²)?",
+      "options": [
+        "Product rule",
+        "Quotient rule",
+        "Power rule only",
+        "Chain rule"
+      ],
+      "answer": 3,
+      "explanation": "It is a function inside a function: sin(u) with u = x². The derivative is 2x·cos(x²)."
+    },
+    {
+      "kind": "short_answer",
+      "id": "math-deriv-meaning",
+      "skill": "derivatives",
+      "prompt": "What does the derivative of a function at a point tell you?",
+      "rubric": [
+        {
+          "any_of": [
+            "slope",
+            "gradient",
+            "steep",
+            "rate of change",
+            "how fast",
+            "how quickly",
+            "tangent"
+          ],
+          "feedback": "Say that it is the slope, or rate of change, of the function."
+        },
+        {
+          "any_of": [
+            "at that point",
+            "at a point",
+            "at the point",
+            "instant",
+            "tangent",
+            "that moment"
+          ],
+          "feedback": "Say that it is the value at that exact point (the tangent line), not an average."
+        }
+      ],
+      "pass_score": 0.6,
+      "sample_answer": "It is the slope of the tangent line at that point: the instantaneous rate of change of the function.",
+      "explanation": "The average slope between two points becomes the derivative as the points move together."
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "math-int-constant",
+      "skill": "integrals",
+      "prompt": "Why do we write + C after an indefinite integral?",
+      "options": [
+        "To show the integral was checked",
+        "Functions that differ by a constant have the same derivative",
+        "Because the area can be negative",
+        "C stands for the chain rule"
+      ],
+      "answer": 1,
+      "explanation": "The derivative of any constant is 0, so an antiderivative is only known up to a constant."
+    }
+  ]
+}

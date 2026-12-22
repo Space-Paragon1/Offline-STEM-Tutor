@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 import threading
@@ -80,6 +81,12 @@ class LlamaCppProvider:
                 self._error = f"Failed to load model: {e!r}"
                 log.exception("Failed to load model")
 
+    @staticmethod
+    def _grammar(schema: dict[str, Any]) -> Any:
+        from llama_cpp import LlamaGrammar
+
+        return LlamaGrammar.from_json_schema(json.dumps(schema), verbose=False)
+
     def generate(self, prompt: str, params: GenerationParams) -> str:
         return "".join(self.stream(prompt, params)).strip()
 
@@ -87,6 +94,7 @@ class LlamaCppProvider:
         self.load()
         if self._llm is None:
             raise LLMUnavailableError(self._error or "Model not loaded")
+        grammar = self._grammar(params.json_schema) if params.json_schema is not None else None
         # The lock is held for the whole generation. If the caller closes this
         # iterator early (client disconnected, user pressed Stop), GeneratorExit
         # unwinds through the ``with`` and frees the model for the next request.
@@ -99,6 +107,7 @@ class LlamaCppProvider:
                 stop=list(params.stop),
                 echo=False,
                 stream=True,
+                grammar=grammar,
             ):
                 text = str(chunk["choices"][0]["text"])
                 if text:

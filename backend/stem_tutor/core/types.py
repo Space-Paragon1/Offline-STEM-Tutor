@@ -9,6 +9,7 @@ from enum import Enum
 class Subject(str, Enum):
     CS = "cs"
     CHEM = "chem"
+    MATH = "math"
 
 
 class Mode(str, Enum):

@@ -20,6 +20,7 @@ import { Sidebar } from "./components/Sidebar";
 import { statusText, useHealth } from "./hooks/useHealth";
 import { useTheme } from "./hooks/useTheme";
 import { CodeRunnerContext } from "./lib/code";
+import { SUBJECT_NAMES, SUBJECTS } from "./lib/subjects";
 import { ChatMessage, fromStored, newKey, View } from "./types";
 
 const EXAMPLES: Record<Subject, string[]> = {
@@ -33,6 +34,7 @@ const EXAMPLES: Record<Subject, string[]> = {
     "What is the molarity of 10 g NaCl in 500 mL?",
     "Why is phenol more acidic than ethanol?",
   ],
+  math: ["Solve x^2 - 5x + 6 = 0", "What is the derivative of x^2 sin(x)?", "Integrate x e^x"],
 };
 
 const MODES: { value: Mode; label: string }[] = [
@@ -246,7 +248,7 @@ export default function App() {
             </div>
             <div className="controls">
               <div className="segmented" role="radiogroup" aria-label="Subject">
-                {(["cs", "chem"] as const).map((s) => (
+                {SUBJECTS.map((s) => (
                   <button
                     key={s}
                     role="radio"
@@ -255,7 +257,7 @@ export default function App() {
                     onClick={() => setSubject(s)}
                     disabled={streaming}
                   >
-                    {s === "cs" ? "Computer Science" : "Chemistry"}
+                    {SUBJECT_NAMES[s]}
                   </button>
                 ))}
               </div>
@@ -293,7 +295,7 @@ export default function App() {
                     <div className="empty">
                       <h2>What are we learning today?</h2>
                       <p className="muted">
-                        Exact answers for formulas and complexity, cited answers from your own
+                        Exact answers for math, formulas and complexity, cited answers from your own
                         documents, all running on this computer.
                       </p>
                       <div className="examples">
@@ -325,7 +327,7 @@ export default function App() {
                     onSend={() => void send()}
                     onStop={stop}
                     streaming={streaming}
-                    placeholder={`Ask a ${subject === "chem" ? "chemistry" : "computer science"} question… (Enter to send, Shift+Enter for a new line)`}
+                    placeholder={`Ask a ${SUBJECT_NAMES[subject].toLowerCase()} question… (Enter to send, Shift+Enter for a new line)`}
                   />
                 </div>
               </footer>

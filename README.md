@@ -4,7 +4,7 @@
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Typed](https://img.shields.io/badge/mypy-strict-blue)
 
-An AI tutor for **Computer Science** and **Chemistry** that runs entirely on a
+An AI tutor for **Computer Science**, **Chemistry** and **Math** that runs entirely on a
 student's laptop. No cloud APIs, no internet, no data leaving the device.
 
 - **Local LLM** through llama.cpp (any GGUF model) or Ollama; tested with Phi-3 Mini 3.8B on an 8 GB CPU-only laptop
@@ -13,7 +13,11 @@ student's laptop. No cloud APIs, no internet, no data leaving the device.
 - **Your own library**: drag PDFs into the app, and click a citation to open the exact page
 - **Renders the notation STEM needs**: LaTeX math, `\ce{}` chemical equations and highlighted code
 - **Hybrid retrieval** over your own PDFs and notes: BM25 + embeddings, fused with Reciprocal Rank Fusion, with citations
-- **Exact tools before the model**: equation balancing (exact linear algebra, ionic equations too), pH of strong and weak acids and bases, the ideal gas law, molar mass, molarity and algorithm complexity are computed, not guessed, and show their working
+- **Exact tools before the model**: answers are computed, not guessed, and show their working
+  - *Math* (SymPy): equations and systems, derivatives, integrals, limits, simplifying and factoring, each checked independently
+  - *Chemistry*: equation balancing, limiting reagent and yield, pH, the ideal gas law, molar mass, molarity
+  - *Computer science*: algorithm complexity
+- **Model-driven tool calling** for wording the keyword rules miss ("how heavy is a mole of table salt?"): the model picks a tool and fills in its arguments under a JSON grammar, and calls with numbers that aren't in the question are rejected
 - **Run Python in the answer**: edit and run any Python example from the chat in a restricted sandbox, with plain-language hints when it fails
 - **MCP server**: `stem-tutor mcp` gives Claude Desktop, IDEs and other agents the tutor's tools, library search and code runner
 - **Plugin SDK**: add tools as Python packages through entry points, with typed arguments, a contract checker and an [example plugin](examples/plugin-half-life)
@@ -23,8 +27,8 @@ student's laptop. No cloud APIs, no internet, no data leaving the device.
 - **Progress dashboard** with mastery per skill, streaks, reviews due and a suggested next step
 
 > **Status:** Phases 1–4 of the [roadmap](docs/ROADMAP.md) are done, apart
-> from the model manager, LLM-written quizzes, math tools and model-driven tool
-> calling. Next up: evaluation and reliability (Phase 5).
+> from the model manager, LLM-written quizzes and a few follow-ups listed there.
+> Next up: evaluation and reliability (Phase 5).
 
 ## How it works
 
@@ -121,7 +125,11 @@ inside your virtual environment if it isn't on the client's `PATH`.
 | Balance KMnO4 + HCl -> KCl + MnCl2 + H2O + Cl2 | `balance_equation` tool: 2, 16, 2, 2, 8, 5 |
 | pH of 0.1 M acetic acid? | `ph` tool: exact quadratic, with the 5% check |
 | Volume of 16 g of O2 at STP? | `ideal_gas` tool, with unit conversions |
+| Limiting reagent for N2 + H2 -> NH3 with 28 g N2 and 5 g H2? | `limiting_reagent` tool: H2, 28.16 g of NH3 |
 | Time complexity of quicksort? | `complexity` tool |
+| Solve x^2 - 5x + 6 = 0 | `solve_equation` tool: discriminant, factoring, check |
+| Integral of sin(x) from 0 to pi? | `integrate` tool: 2, confirmed numerically |
+| How heavy is one mole of table salt? | The model calls `molar_mass(formula="NaCl")` |
 | Why is phenol acidic? | LLM + citations from your PDFs |
 | Quiz me on linked lists | LLM in Quiz mode |
 
@@ -209,7 +217,7 @@ backend/
 │   ├── rag/        Chunking, BM25, embeddings, rank fusion
 │   ├── runner/     Sandboxed Python runner and error explanations
 │   ├── storage/    SQLite conversations, learning state, document library
-│   ├── tools/      Tool contract and registry; chemistry and CS tools
+│   ├── tools/      Tool contract and registry; chemistry, math and CS tools
 │   ├── config.py   Settings
 │   └── cli.py      stem-tutor command
 ├── tests/          pytest suite (no model or network needed)

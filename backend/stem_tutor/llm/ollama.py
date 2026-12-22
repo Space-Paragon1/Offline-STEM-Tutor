@@ -87,7 +87,7 @@ class OllamaProvider:
         self.load()
         if not self._ready:
             raise LLMUnavailableError(self._error or "Ollama is not ready")
-        payload = {
+        payload: dict[str, Any] = {
             "model": self.model,
             "prompt": prompt,
             "raw": True,  # the prompt is already fully templated
@@ -99,6 +99,8 @@ class OllamaProvider:
                 "stop": list(params.stop),
             },
         }
+        if params.json_schema is not None:
+            payload["format"] = params.json_schema
         try:
             resp = self._request("/api/generate", payload)
         except (urllib.error.URLError, OSError) as e:

@@ -88,7 +88,7 @@ def create_app(
     app = FastAPI(
         title="Offline STEM Tutor",
         version=__version__,
-        description="Local-first AI tutor for Computer Science and Chemistry.",
+        description="Local-first AI tutor for Computer Science, Chemistry and Math.",
         lifespan=lifespan,
     )
     app.add_middleware(

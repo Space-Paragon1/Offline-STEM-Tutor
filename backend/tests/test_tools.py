@@ -117,7 +117,13 @@ class TestRegistry:
             "ph",
             "ideal_gas",
             "molar_mass",
+            "limiting_reagent",
             "complexity",
+            "solve_equation",
+            "differentiate",
+            "integrate",
+            "limit",
+            "simplify",
         }
 
     def test_find_respects_subject(self) -> None:

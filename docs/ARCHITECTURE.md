@@ -9,7 +9,7 @@ flowchart LR
     UI["React UI<br/>(Tauri window or browser)"] -- "HTTP /v1 + SSE" --> API["FastAPI<br/>stem_tutor.api"]
     API --> DB[("tutor.db<br/>SQLite conversations")]
     API --> T["Tutor pipeline<br/>stem_tutor.core.tutor"]
-    T -- "1. match?" --> TR["Tool registry<br/>balance · pH · gas law · molar mass · molarity · complexity · plugins"]
+    T -- "1. match, or chosen by the model?" --> TR["Tool registry<br/>math · balance · pH · gas law · molar mass · molarity · complexity · plugins"]
     T -- "2. retrieve" --> R["Hybrid retriever<br/>BM25 + vectors, RRF"]
     T -- "3. generate" --> L["LLM provider<br/>llama.cpp · Ollama · fake"]
     R --- IDX[("data/index<br/>chunks.jsonl · embeddings.npy")]
@@ -131,7 +131,7 @@ typed arguments: `ToolRegistry.call()` validates them against the tool's
 pydantic `args_model` and calls `invoke()`. Built-in tools parse free text into
 the same argument model and then call `invoke()`, so both paths share one
 solver and can't drift apart. The schemas are what `GET /v1/tools` and the MCP
-server publish, and what model-driven tool calling will use later.
+server publish, and what the model fills in when it chooses a tool.
 
 **The MCP server** (`stem_tutor/mcp/server.py`) is a small JSON-RPC 2.0
 implementation of MCP's `tools` capability over stdio, with no SDK dependency:
@@ -142,6 +142,56 @@ as `structuredContent`. Bad arguments come back as a tool result with
 unknown tools and methods are JSON-RPC errors. Logs go to stderr, because
 stdout carries only protocol messages; a test runs the real process to check
 exactly that.
+
+### Letting the model choose
+
+Keyword rules are instant but only know the phrasings we thought of.
+`core/tool_calling.py` lets the model pick instead, and
+`STEM_TUTOR_TOOL_ROUTING` decides when:
+
+| Setting | Behaviour |
+|---|---|
+| `keywords` | Rules only; the model never chooses |
+| `hybrid` (default) | Rules first. The model is asked when no rule matched and the question has something to compute with, or when a rule matched but the tool lacked an input |
+| `model` | The model first, rules as the fallback |
+
+The extra model call costs seconds on a slow CPU, which is why `hybrid` skips
+it for questions like "Explain recursion". It also only runs in Explain mode:
+a hint shouldn't jump to the answer.
+
+Small models are unreliable, so the reply isn't trusted:
+
+1. **Constrained output.** The tools' JSON Schemas become a llama.cpp grammar
+   or Ollama `format`, so the reply is one listed tool or `none`.
+2. **Validation.** `ToolRegistry.call()` checks the arguments. One retry, with
+   the error message, is allowed.
+3. **Grounding.** Every quantity in the arguments must appear in the question or
+   the last few messages. An invented "500 mL", or a unit the model converted
+   itself, rejects the call. Subscripts and charges in formulas are exempt,
+   because naming NaCl or H2O is what the model is for.
+4. **Disclosure.** The answer opens with how the question was read.
+
+A rejected call falls through to the normal answer path. Retrieved documents are
+never part of the choosing prompt, so text in an uploaded file can't trigger a
+tool. Grounding can't catch a wrong formula for a named substance; the
+disclosure line is there so the student can.
+
+### Math
+
+`tools/mathematics/` wraps SymPy with two safeguards:
+
+- **No `eval`.** SymPy's `sympify` and `parse_expr` evaluate their input as
+  Python. `parser.py` is a recursive-descent parser that builds expressions
+  only from a fixed list of functions, and refuses huge powers and factorials.
+- **A process that can be stopped.** Some integrals run for minutes, and a
+  thread can't be cancelled. `client.py` keeps one worker process, talks to it
+  in JSON lines, and kills it after 10 seconds; the next request starts a new
+  one. It starts on first use, so SymPy's import time and memory cost nothing
+  until someone asks for math.
+
+`engine.py` checks results a second way before showing them: roots by
+substitution, antiderivatives by differentiating, definite integrals by
+numerical integration when that converges.
 
 ## The code runner
 
@@ -183,7 +233,7 @@ backend/stem_tutor/
 ├── rag/            Chunking, BM25, embeddings, hybrid retrieval with RRF
 ├── runner/         Sandboxed Python runner, guard script, error explanations
 ├── storage/        SQLite conversations and learning state; document library on disk
-├── tools/          Tool protocol, registry, contract checks; chemistry and CS tools
+├── tools/          Tool protocol, registry, contract checks; chemistry, math and CS tools
 ├── config.py       Settings from STEM_TUTOR_* environment variables
 └── cli.py          stem-tutor serve | ingest | ask | practice | progress | packs | tools | mcp
 ```
@@ -255,6 +305,7 @@ variables with the `STEM_TUTOR_` prefix or a `.env` file. The most useful ones:
 | `STEM_TUTOR_RETRIEVAL_TOP_K` | `3` | Chunks put in the prompt |
 | `STEM_TUTOR_DATA_DIR` | `backend/data` | Holds `docs/`, `index/`, `packs/` and `tutor.db` |
 | `STEM_TUTOR_MAX_UPLOAD_MB` | `50` | Largest document the library accepts |
+| `STEM_TUTOR_TOOL_ROUTING` | `hybrid` | Who picks a tool: `keywords`, `hybrid` or `model` |
 | `STEM_TUTOR_ENABLE_CODE_RUNNER` | `true` | The Run button, `POST /v1/run` and the `run_python` MCP tool |
 | `STEM_TUTOR_RUN_TIMEOUT` | `5` | Seconds before a program is stopped |
 | `STEM_TUTOR_RUN_MEMORY_MB` | `512` | Memory limit for programs (Linux only) |

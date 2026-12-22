@@ -4,6 +4,31 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] — Phase 4: Math and model-driven tools
+
+### Added
+- Math as a third subject, with five SymPy tools that show their steps:
+  `solve_equation` (equations and systems), `differentiate`, `integrate`,
+  `limit` and `simplify`. Roots are checked by substitution, antiderivatives by
+  differentiating and definite integrals numerically.
+- Math input is read by a purpose-built parser (SymPy's own runs `eval`), and
+  SymPy runs in a separate process that is stopped after 10 seconds.
+- `limiting_reagent`: limiting reagent, theoretical yields and what is left
+  over, from an equation (balanced or not) and the amounts.
+- Model-driven tool calling: when no keyword rule fits, the model can choose a
+  tool. Its output is constrained to JSON (a llama.cpp grammar or Ollama
+  `format`), validated, and rejected if it contains quantities that aren't in
+  the question. The answer says how the question was read. Set
+  `STEM_TUTOR_TOOL_ROUTING` to `keywords`, `hybrid` (default) or `model`.
+- Introductory Math practice pack with generated linear, quadratic, derivative
+  and integral questions.
+- 191 new backend tests (601 in total) and 1 new frontend test (45 in total).
+
+### Changed
+- When a tool matches a question but lacks something it needs, the model gets a
+  chance to fill it in before the tool asks the student.
+- Wide equations scroll inside the message.
+
 ## [0.5.0] — Phase 4: Tool ecosystem
 
 ### Added

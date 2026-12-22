@@ -19,14 +19,20 @@ from stem_tutor.learning import (
 from stem_tutor.learning.generators import (
     MOLAR_MASS_FORMULAS,
     ComplexityGenerator,
+    DerivativeGenerator,
+    Generator,
+    IntegralGenerator,
+    LinearGenerator,
     MolarityGenerator,
     MolarMassGenerator,
+    QuadraticGenerator,
 )
 from stem_tutor.learning.grading import grade
 from stem_tutor.learning.models import MultipleChoice, Numeric, ShortAnswer
 from stem_tutor.learning.service import streak
 from stem_tutor.storage.learning import LearningStore
 from stem_tutor.tools.formula import molar_mass
+from stem_tutor.tools.mathematics import engine
 
 
 class Clock:
@@ -71,9 +77,10 @@ def correct_answer(q: object) -> str:
 
 class TestPacks:
     def test_builtin_packs_load(self, bank: QuestionBank) -> None:
-        assert set(bank.packs) == {"intro-chemistry", "intro-cs"}
+        assert set(bank.packs) == {"intro-chemistry", "intro-cs", "intro-math"}
         assert len(bank.skills_for("chem")) == 5
         assert len(bank.skills_for("cs")) == 5
+        assert len(bank.skills_for("math")) == 4
         assert all(bank.has_questions(s) for s in bank.skills)
 
     def test_every_sample_answer_and_key_grades_correct(self, bank: QuestionBank) -> None:
@@ -182,6 +189,60 @@ class TestGenerators:
 # ---------------------------------------------------------------------------
 # Service
 # ---------------------------------------------------------------------------
+
+
+class TestMathGenerators:
+    """The generators do plain integer arithmetic; SymPy checks them independently."""
+
+    @staticmethod
+    def _sample(generator: Generator) -> list[Numeric]:
+        rng = random.Random(1)
+        questions = [generator.generate(rng) for _ in range(15)]
+        for q in questions:
+            assert generator.rebuild(q.id) == q
+            assert isinstance(q, Numeric)
+            assert grade(q, str(int(q.answer))).correct
+            assert not grade(q, str(int(q.answer) + 1)).correct
+        return questions  # type: ignore[return-value]
+
+    @staticmethod
+    def _plain(text: str) -> str:
+        return text.replace("−", "-")
+
+    def test_linear(self) -> None:
+        for q in self._sample(LinearGenerator()):
+            equation = self._plain(q.prompt.removeprefix("Solve ").split(". ")[0])
+            assert engine.solve(equation)[1]["values"] == [q.answer]
+
+    def test_quadratic(self) -> None:
+        for q in self._sample(QuadraticGenerator()):
+            equation = self._plain(q.prompt.removeprefix("Solve ").split(". ")[0])
+            assert max(engine.solve(equation)[1]["values"]) == q.answer
+
+    def test_derivative(self) -> None:
+        for q in self._sample(DerivativeGenerator()):
+            f, rest = self._plain(q.prompt.removeprefix("f(x) = ")).split(". What is f′(")
+            assert engine.differentiate(f, at=rest.rstrip(")?"))[1]["approx"] == q.answer
+
+    def test_integral(self) -> None:
+        for q in self._sample(IntegralGenerator()):
+            body = self._plain(q.prompt.removeprefix("What is the integral of ").rstrip("?"))
+            f, upper = body.split(" from 0 to ")
+            assert engine.integrate(f, lower="0", upper=upper)[1]["approx"] == q.answer
+
+    @pytest.mark.parametrize(
+        "qid",
+        [
+            "gen:linear-equations:3:5",
+            "gen:linear-equations:1:5:2",  # out of range
+            "gen:linear-equations:3:0:2",
+            "gen:quadratics:5:2",
+            "gen:derivatives:a:b:c:d",
+            "gen:integrals:1:1:1:99",
+        ],
+    )
+    def test_invalid_ids(self, bank: QuestionBank, qid: str) -> None:
+        assert bank.get(qid) is None
 
 
 class TestQuiz:

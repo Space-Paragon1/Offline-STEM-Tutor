@@ -104,9 +104,9 @@ extensible through skills.
 
 - [x] **Plugin SDK**: documented `Tool` interface with typed arguments ([docs/PLUGINS.md](PLUGINS.md)), a contract checker (`stem-tutor tools --check`), and an example plugin package that doubles as the template *(still to do: publish it to PyPI)*
 - [x] **Sandboxed code runner** for CS: student Python runs in a separate interpreter with time, output, file and (on Linux) memory limits and an audit hook, and errors are explained in plain language
-- [x] **Chemistry tools**: equation balancer (exact linear algebra, ionic equations), pH for strong and weak acids and bases, ideal gas law *(still to do: limiting reagent, RDKit structures)*
-- [ ] **Math tools**: SymPy-backed algebra, calculus and step-by-step solving
-- [ ] **LLM-driven tool calling**: let the model choose tools via function-calling instead of keyword rules, with a keyword fallback for small models *(the typed tool schemas this needs are in place)*
+- [x] **Chemistry tools**: equation balancer (exact linear algebra, ionic equations), pH for strong and weak acids and bases, ideal gas law limiting reagent and theoretical yield *(still to do: RDKit structures)*
+- [x] **Math tools**: SymPy-backed equations, systems, derivatives, integrals, limits and simplifying, with steps and independent checks, read by a safe parser and run in a time-limited process; Math is a third subject with its own practice pack
+- [x] **LLM-driven tool calling**: the model chooses a tool and fills in its arguments under a JSON grammar when keyword rules don't fit; arguments are validated and must be grounded in the question *(still to do: measure accuracy on real small models, in Phase 5)*
 - [x] **MCP server**: `stem-tutor mcp` exposes the tools, library search and code runner over the Model Context Protocol, so other agents (Claude, IDEs) can use them
 
 **Resume line:** *Designed a plugin SDK and MCP server so third-party tools
@@ -150,7 +150,7 @@ auto-updating Tauri shell and bundled Python backend.*
 ## Phase 7 — Stretch goals
 
 - Classroom mode: teacher dashboard, assign curriculum packs, see anonymised class progress over the LAN
-- More subjects: physics (units-aware solver), biology, math
+- More subjects: physics (units-aware solver), biology
 - Multilingual tutoring with multilingual embeddings and UI translation
 - Voice input and output with local Whisper and Piper
 - Mobile companion app

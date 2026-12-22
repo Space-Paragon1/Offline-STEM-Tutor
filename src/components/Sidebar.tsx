@@ -1,4 +1,5 @@
 import { Conversation, conversationExportUrl } from "../api";
+import { SUBJECT_SHORT_NAMES } from "../lib/subjects";
 import type { View } from "../types";
 
 const VIEWS: { id: View; label: string; icon: string }[] = [
@@ -76,7 +77,7 @@ export function Sidebar(props: Props) {
               >
                 <span className="convTitle">{c.title}</span>
                 <span className="convMeta">
-                  {c.subject === "chem" ? "Chemistry" : "CS"} · {relativeTime(c.updated_at)}
+                  {SUBJECT_SHORT_NAMES[c.subject]} · {relativeTime(c.updated_at)}
                 </span>
               </button>
               <div className="convActions">
