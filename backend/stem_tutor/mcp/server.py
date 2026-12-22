@@ -17,9 +17,10 @@ from __future__ import annotations
 import contextlib
 import json
 import logging
+import re
 import sys
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import IO, Any
 
 from pydantic import BaseModel, Field, ValidationError
@@ -197,6 +198,7 @@ def _error(msg_id: object, code: int, message: str) -> dict[str, Any]:
 # Tools
 # ---------------------------------------------------------------------------
 
+_API_IMAGE_RE = re.compile(r"!\[[^\]]*\]\(/v1/[^)]*\)\n*")
 READ_ONLY = {"readOnlyHint": True, "idempotentHint": True, "openWorldHint": False}
 
 
@@ -212,7 +214,12 @@ def _validated(model: type[BaseModel], arguments: Mapping[str, Any]) -> Any:
 
 def registry_tools(registry: ToolRegistry) -> list[MCPTool]:
     def handler_for(name: str) -> Handler:
-        return lambda arguments: registry.call(name, arguments)
+        def handle(arguments: Mapping[str, Any]) -> ToolResult:
+            result = registry.call(name, arguments)
+            # Drawings are served by the HTTP API, which an MCP client can't reach.
+            return replace(result, answer=_API_IMAGE_RE.sub("", result.answer))
+
+        return handle
 
     return [
         MCPTool(t.name, t.description, input_schema(t), handler_for(t.name), dict(READ_ONLY))

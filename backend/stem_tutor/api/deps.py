@@ -8,7 +8,8 @@ from typing import Annotated
 from fastapi import Depends, HTTPException, Request
 
 from stem_tutor.core.tutor import Tutor
-from stem_tutor.learning import Learning
+from stem_tutor.learning import Learning, QuizWriter
+from stem_tutor.models import ModelManager
 from stem_tutor.storage.conversations import Conversation, ConversationStore
 from stem_tutor.storage.documents import DocumentLibrary
 
@@ -19,6 +20,13 @@ class Services:
     conversations: ConversationStore
     library: DocumentLibrary
     learning: Learning
+    writer: QuizWriter
+    models: ModelManager
+
+    def reindex(self) -> int:
+        """Rebuild the search index from everything in the library."""
+        s = self.tutor.settings
+        return self.tutor.retriever.rebuild(self.library.folders, s.chunk_size, s.chunk_overlap)
 
 
 def get_services(request: Request) -> Services:

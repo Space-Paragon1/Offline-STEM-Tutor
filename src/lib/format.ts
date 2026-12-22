@@ -2,9 +2,38 @@ export function formatLatency(ms: number): string {
   return ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`;
 }
 
+export function formatSize(bytes: number): string {
+  if (bytes < 1000) return `${bytes} B`;
+  if (bytes < 1e6) return `${(bytes / 1e3).toFixed(0)} KB`;
+  if (bytes < 1e9) return `${(bytes / 1e6).toFixed(1)} MB`;
+  return `${(bytes / 1e9).toFixed(1)} GB`;
+}
+
+export type TutoringStep = {
+  kind: "hint" | "socratic";
+  step: number;
+  total: number;
+  final: boolean;
+};
+
+/** Reads "hint:2/5" or "socratic:1/4". The last step is the full solution. */
+export function parseStep(route: string | null | undefined): TutoringStep | null {
+  const m = /^(hint|socratic):(\d+)\/(\d+)$/.exec(route ?? "");
+  if (!m) return null;
+  const [step, total] = [Number(m[2]), Number(m[3])];
+  return { kind: m[1] as TutoringStep["kind"], step, total, final: step >= total };
+}
+
 export function routeLabel(route: string): string {
   if (route.startsWith("tool:")) return `Exact tool · ${route.slice(5)}`;
   if (route === "llm") return "Local model";
+  const step = parseStep(route);
+  if (step) {
+    if (step.kind === "hint") {
+      return step.final ? "Full solution" : `Hint ${step.step} of ${step.total - 1}`;
+    }
+    return step.final ? "Socratic · full answer" : `Socratic · round ${step.step}`;
+  }
   if (route === "stopped") return "Stopped";
   return "Notice";
 }

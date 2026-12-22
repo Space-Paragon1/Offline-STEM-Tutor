@@ -18,6 +18,7 @@ from stem_tutor.learning.bank import QuestionBank
 from stem_tutor.learning.fsrs import Card, Scheduler, rating_for
 from stem_tutor.learning.grading import Grade, grade
 from stem_tutor.learning.models import Question, Skill
+from stem_tutor.learning.writer import AI_PREFIX, QuizWriter
 from stem_tutor.storage.learning import LearningStore, SkillState
 
 SkillStatus = Literal["new", "learning", "due", "mastered"]
@@ -71,8 +72,9 @@ class Progress:
 class AnswerResult:
     question: Question
     grade: Grade
-    mastery_before: float
-    progress: SkillProgress
+    # None for model-written questions, which don't count towards mastery.
+    mastery_before: float | None = None
+    progress: SkillProgress | None = None
 
 
 def _utcnow() -> datetime:
@@ -215,8 +217,21 @@ class Learning:
         )
         return [s.skill.id for s in ranked[:3]]
 
+    def write_quiz(
+        self, writer: QuizWriter, subject: Subject, topic: str, count: int
+    ) -> list[Question]:
+        """Have the model write questions on ``topic``, and keep them for grading."""
+        questions = writer.write(subject, topic, count)
+        self.store.save_written(questions)
+        return questions
+
     # -- answers ---------------------------------------------------------------
     def answer(self, question_id: str, answer: str) -> AnswerResult:
+        if question_id.startswith(AI_PREFIX):
+            written = self.store.written(question_id)
+            if written is None:
+                raise UnknownQuestionError(question_id)
+            return AnswerResult(written, grade(written, answer))
         question = self.bank.get(question_id)
         if question is None:
             raise UnknownQuestionError(question_id)

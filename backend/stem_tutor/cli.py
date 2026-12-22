@@ -33,13 +33,16 @@ def _serve(args: argparse.Namespace) -> int:
 
 
 def _ingest(_: argparse.Namespace) -> int:
-    from stem_tutor.api.app import build_encoder
+    from stem_tutor.api.app import build_encoder, build_library
+    from stem_tutor.learning import BUILTIN_PACKS_DIR, QuestionBank
     from stem_tutor.rag.hybrid import HybridRetriever
 
     s = get_settings()
+    bank = QuestionBank.load(BUILTIN_PACKS_DIR, s.packs_dir)
+    library, _changed = build_library(s, bank)
     retriever = HybridRetriever(s.index_dir, build_encoder(s))
-    count = retriever.rebuild(s.docs_dir, s.chunk_size, s.chunk_overlap)
-    print(f"Indexed {count} chunks from {s.docs_dir}")
+    count = retriever.rebuild(library.folders, s.chunk_size, s.chunk_overlap)
+    print(f"Indexed {count} chunks from {', '.join(map(str, library.folders))}")
     return 0
 
 
@@ -103,6 +106,45 @@ def _mcp(_: argparse.Namespace) -> int:
     return serve_mcp(get_settings())
 
 
+def _models(args: argparse.Namespace) -> int:
+    from stem_tutor.llm import create_provider
+    from stem_tutor.llm.selection import ModelSelection
+    from stem_tutor.models import ModelError, ModelManager
+
+    s = get_settings()
+    manager = ModelManager(
+        create_provider(s), s.models_dir, ModelSelection(s.model_selection_path), load_models=False
+    )
+    try:
+        if args.download:
+            manager.start_download(args.download)
+            try:
+                while (state := manager.download) is not None and state.running:
+                    done = 100 * state.received_bytes // state.total_bytes
+                    print(f"\r{state.status} {done}%   ", end="", file=sys.stderr, flush=True)
+                    manager.wait(0.5)
+            except KeyboardInterrupt:
+                manager.cancel_download()
+                manager.wait()
+            print(file=sys.stderr)
+            state = manager.download
+            if state is None or state.status != "done":
+                message = (state and state.error) or "Stopped. Run it again to continue."
+                print(message, file=sys.stderr)
+                return 1
+        if args.use:
+            manager.activate(args.use)
+    except ModelError as e:
+        print(e, file=sys.stderr)
+        return 2
+    for m in manager.models():
+        mark = "*" if m.active else " "
+        where = "installed" if m.installed else f"{m.size_bytes / 1e9:.1f} GB"
+        best = "  (recommended for this computer)" if m.recommended else ""
+        print(f"{mark} {m.id or '-':<14} {where:<10} {m.filename}{best}")
+    return 0
+
+
 def _learning() -> Learning:
     from stem_tutor.learning import BUILTIN_PACKS_DIR, Learning, QuestionBank
     from stem_tutor.storage.learning import LearningStore
@@ -143,8 +185,9 @@ def _practice(args: argparse.Namespace) -> int:
             print(f"  Expected: {result.grade.expected}")
         if result.question.explanation:
             print(f"  {result.question.explanation}")
-        before, after = round(result.mastery_before * 100), round(result.progress.mastery * 100)
-        print(f"  Mastery: {before}% → {after}%")
+        if result.mastery_before is not None and result.progress is not None:
+            before, after = round(result.mastery_before * 100), round(result.progress.mastery * 100)
+            print(f"  Mastery: {before}% → {after}%")
     print(f"\nScore: {score}/{len(questions)}")
     return 0
 
@@ -220,6 +263,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--call", metavar="NAME", help="Run one tool with --args")
     p.add_argument("--args", default="{}", help="JSON arguments for --call")
     p.set_defaults(func=_tools)
+
+    p = sub.add_parser("models", help="List, download and choose language models")
+    p.add_argument("--download", metavar="ID", help="Download a model from the list")
+    p.add_argument("--use", metavar="FILE", help="Use this installed model from now on")
+    p.set_defaults(func=_models)
 
     p = sub.add_parser("mcp", help="Serve the tools to MCP clients over stdio")
     p.set_defaults(func=_mcp)

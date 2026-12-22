@@ -8,19 +8,23 @@ import {
   getConversation,
   listConversations,
   Mode,
+  renameConversation,
   streamAsk,
   Subject,
 } from "./api";
 import { Composer } from "./components/Composer";
 import { LibraryPanel } from "./components/LibraryPanel";
 import { MessageBubble } from "./components/MessageBubble";
+import { ModelsPanel } from "./components/ModelsPanel";
 import { PracticeView } from "./components/PracticeView";
 import { ProgressView } from "./components/ProgressView";
 import { Sidebar } from "./components/Sidebar";
+import { SubjectPicker } from "./components/SubjectPicker";
 import { statusText, useHealth } from "./hooks/useHealth";
 import { useTheme } from "./hooks/useTheme";
 import { CodeRunnerContext } from "./lib/code";
-import { SUBJECT_NAMES, SUBJECTS } from "./lib/subjects";
+import { parseStep } from "./lib/format";
+import { SUBJECT_NAMES } from "./lib/subjects";
 import { ChatMessage, fromStored, newKey, View } from "./types";
 
 const EXAMPLES: Record<Subject, string[]> = {
@@ -44,6 +48,8 @@ const MODES: { value: Mode; label: string }[] = [
   { value: "quiz", label: "Quiz" },
 ];
 
+const SETUP_DISMISSED = "stem-tutor-setup-dismissed";
+
 export default function App() {
   const { theme, toggle: toggleTheme } = useTheme();
   const { health, offline, refresh: refreshHealth } = useHealth();
@@ -57,6 +63,11 @@ export default function App() {
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState("");
   const [libraryOpen, setLibraryOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false); // the sidebar, on narrow screens
+  const [modelsOpen, setModelsOpen] = useState(false);
+  const [setupDismissed, setSetupDismissed] = useState(
+    () => localStorage.getItem(SETUP_DISMISSED) === "yes",
+  );
   const [view, setView] = useState<View>("chat");
   // Bumping `nonce` remounts Practice, so "Practise this skill" always starts fresh.
   const [practice, setPractice] = useState({ skill: null as string | null, auto: false, nonce: 0 });
@@ -90,8 +101,24 @@ export default function App() {
     endRef.current?.scrollIntoView?.({ block: "end" });
   }, [messages]);
 
+  // First run: no model yet, so offer to set one up (once).
+  const needsModel =
+    !offline && health?.llm.provider === "llama_cpp" && !health.llm.ready && !!health.llm.error;
+  // Stays in setup mode until closed, even after the download made the model ready.
+  const [settingUp, setSettingUp] = useState(false);
+  if (needsModel && !setupDismissed && !settingUp) setSettingUp(true);
+  const dialogOpen = libraryOpen || modelsOpen || settingUp;
+
+  const closeModels = useCallback(() => {
+    setModelsOpen(false);
+    setSettingUp(false);
+    setSetupDismissed(true);
+    localStorage.setItem(SETUP_DISMISSED, "yes");
+  }, []);
+
   const newChat = useCallback(() => {
     if (abortRef.current) return;
+    setMenuOpen(false);
     setView("chat");
     setActiveId(null);
     setMessages([]);
@@ -103,27 +130,38 @@ export default function App() {
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k" && !dialogOpen) {
         e.preventDefault();
         newChat();
-      } else if (e.key === "Escape" && !libraryOpen) {
+      } else if (e.key === "Escape" && !dialogOpen) {
+        setMenuOpen(false);
         stop();
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [newChat, stop, libraryOpen]);
+  }, [newChat, stop, dialogOpen]);
 
   async function selectConversation(id: string) {
     if (streaming) return;
     try {
       const conv = await getConversation(id);
+      setMenuOpen(false);
       setView("chat");
       setActiveId(conv.id);
       setSubject(conv.subject);
       setMode(conv.mode);
       setMessages(conv.messages.map(fromStored));
       setError("");
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
+  async function rename(id: string, title: string) {
+    try {
+      await renameConversation(id, title);
+      await loadConversations();
     } catch (e) {
       setError((e as Error).message);
     }
@@ -209,6 +247,7 @@ export default function App() {
   }
 
   function changeView(next: View) {
+    setMenuOpen(false);
     if (next === "practice") openPractice(null, false);
     else setView(next);
   }
@@ -219,13 +258,20 @@ export default function App() {
       : view === "progress"
         ? "Progress"
         : (conversations.find((c) => c.id === activeId)?.title ?? "New chat");
+  // In Hints and Socratic mode, offer the next step under the latest answer.
+  const latest = messages[messages.length - 1];
+  const step = streaming ? null : parseStep(latest?.route);
   const dot = offline ? "bad" : health?.llm.ready ? "good" : "warn";
 
   return (
     <CodeRunnerContext.Provider value={health?.code_runner === true && !offline}>
+      <a className="skipLink" href="#main">
+        Skip to content
+      </a>
       <div className="layout">
         <Sidebar
           view={view}
+          open={menuOpen}
           onView={changeView}
           conversations={conversations}
           activeId={activeId}
@@ -233,12 +279,31 @@ export default function App() {
           onNew={newChat}
           onSelect={selectConversation}
           onDelete={removeConversation}
-          onOpenLibrary={() => setLibraryOpen(true)}
+          onRename={rename}
+          onOpenLibrary={() => {
+            setMenuOpen(false);
+            setLibraryOpen(true);
+          }}
+          onOpenModels={() => {
+            setMenuOpen(false);
+            setModelsOpen(true);
+          }}
           documentCount={health?.index.documents ?? 0}
         />
 
-        <main className="main">
+        {menuOpen ? <div className="sidebarScrim" onClick={() => setMenuOpen(false)} /> : null}
+
+        <main className="main" id="main" tabIndex={-1}>
           <header className="topbar">
+            <button
+              className="iconButton menuButton"
+              aria-label="Menu"
+              aria-expanded={menuOpen}
+              aria-controls="sidebar"
+              onClick={() => setMenuOpen((o) => !o)}
+            >
+              ☰
+            </button>
             <div className="topbarTitle">
               <h1>{activeTitle}</h1>
               <span className="status" role="status">
@@ -247,20 +312,7 @@ export default function App() {
               </span>
             </div>
             <div className="controls">
-              <div className="segmented" role="radiogroup" aria-label="Subject">
-                {SUBJECTS.map((s) => (
-                  <button
-                    key={s}
-                    role="radio"
-                    aria-checked={subject === s}
-                    className={subject === s ? "on" : ""}
-                    onClick={() => setSubject(s)}
-                    disabled={streaming}
-                  >
-                    {SUBJECT_NAMES[s]}
-                  </button>
-                ))}
-              </div>
+              <SubjectPicker value={subject} onChange={setSubject} disabled={streaming} />
               {view === "chat" ? (
                 <select
                   className="select"
@@ -289,7 +341,7 @@ export default function App() {
 
           {view === "chat" ? (
             <>
-              <section className="chat" aria-live="polite">
+              <section className="chat" aria-label="Conversation" tabIndex={0}>
                 <div className="chatInner">
                   {messages.length === 0 ? (
                     <div className="empty">
@@ -309,6 +361,29 @@ export default function App() {
                   ) : (
                     messages.map((m) => <MessageBubble key={m.key} message={m} />)
                   )}
+                  {step && !step.final && mode === (step.kind === "hint" ? "hints" : "socratic") ? (
+                    <div className="nextSteps">
+                      {step.kind === "hint" && step.step < step.total - 1 ? (
+                        <button className="button" onClick={() => void send("Another hint")}>
+                          Another hint
+                        </button>
+                      ) : null}
+                      <button
+                        className="button"
+                        onClick={() => void send("Show me the full solution")}
+                      >
+                        Show the solution
+                      </button>
+                    </div>
+                  ) : null}
+                  {/* Announcing every token would be unusable, so only say when it's done. */}
+                  <div className="visuallyHidden" role="status" aria-label="Answer status">
+                    {streaming
+                      ? "The tutor is answering."
+                      : latest?.role === "assistant" && !latest.key.startsWith("s")
+                        ? "Answer ready."
+                        : ""}
+                  </div>
                   <div ref={endRef} />
                 </div>
               </section>
@@ -333,7 +408,7 @@ export default function App() {
               </footer>
             </>
           ) : (
-            <section className="chat">
+            <section className="chat" aria-label={activeTitle} tabIndex={0}>
               <div className="chatInner">
                 {view === "practice" ? (
                   <PracticeView
@@ -355,6 +430,9 @@ export default function App() {
           )}
         </main>
 
+        {modelsOpen || settingUp ? (
+          <ModelsPanel setup={settingUp} onClose={closeModels} onChanged={refreshHealth} />
+        ) : null}
         {libraryOpen ? (
           <LibraryPanel
             onClose={() => setLibraryOpen(false)}

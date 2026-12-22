@@ -8,9 +8,9 @@ import tempfile
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import BinaryIO
+from typing import BinaryIO, Literal
 
-from stem_tutor.rag.chunking import SUPPORTED_SUFFIXES
+from stem_tutor.rag.chunking import SUPPORTED_SUFFIXES, document_paths
 
 _UNSAFE_CHARS_RE = re.compile(r"[^\w\-. ()]+")
 _COPY_BUFFER = 1024 * 1024
@@ -26,6 +26,7 @@ class DocumentInfo:
     size_bytes: int
     modified_at: str
     kind: str  # "pdf", "md" or "txt"
+    origin: Literal["upload", "pack"] = "upload"
 
 
 def safe_filename(name: str) -> str:
@@ -46,38 +47,51 @@ def safe_filename(name: str) -> str:
 
 
 class DocumentLibrary:
-    def __init__(self, docs_dir: Path, max_bytes: int = 50 * 1024 * 1024) -> None:
+    """The student's files in ``docs_dir``, plus read-only notes from curriculum packs."""
+
+    def __init__(
+        self,
+        docs_dir: Path,
+        max_bytes: int = 50 * 1024 * 1024,
+        pack_docs_dir: Path | None = None,
+    ) -> None:
         self.docs_dir = docs_dir
         self.max_bytes = max_bytes
+        self.pack_docs_dir = pack_docs_dir
+
+    @property
+    def folders(self) -> list[Path]:
+        """What retrieval indexes. The student's own files come first."""
+        return [self.docs_dir, *([self.pack_docs_dir] if self.pack_docs_dir else [])]
 
     def documents(self) -> list[DocumentInfo]:
-        if not self.docs_dir.exists():
-            return []
         docs = []
-        for path in sorted(self.docs_dir.iterdir(), key=lambda p: p.name.lower()):
-            if path.is_file() and path.suffix.lower() in SUPPORTED_SUFFIXES:
-                st = path.stat()
-                docs.append(
-                    DocumentInfo(
-                        name=path.name,
-                        size_bytes=st.st_size,
-                        modified_at=datetime.fromtimestamp(st.st_mtime, timezone.utc).isoformat(
-                            timespec="seconds"
-                        ),
-                        kind=path.suffix.lower().lstrip("."),
-                    )
+        for path in document_paths(self.folders):
+            st = path.stat()
+            docs.append(
+                DocumentInfo(
+                    name=path.name,
+                    size_bytes=st.st_size,
+                    modified_at=datetime.fromtimestamp(st.st_mtime, timezone.utc).isoformat(
+                        timespec="seconds"
+                    ),
+                    kind=path.suffix.lower().lstrip("."),
+                    origin="upload" if path.parent == self.docs_dir else "pack",
                 )
-        return docs
+            )
+        return sorted(docs, key=lambda d: (d.origin == "pack", d.name.lower()))
 
     def path_for(self, name: str) -> Path | None:
         """The path of an existing document, or ``None``. Never escapes the library."""
-        candidate = (self.docs_dir / name).resolve()
-        root = self.docs_dir.resolve()
-        if candidate.parent != root or not candidate.is_file():
-            return None
-        if candidate.suffix.lower() not in SUPPORTED_SUFFIXES:
-            return None
-        return candidate
+        for folder in self.folders:
+            candidate = (folder / name).resolve()
+            if (
+                candidate.parent == folder.resolve()
+                and candidate.is_file()
+                and candidate.suffix.lower() in SUPPORTED_SUFFIXES
+            ):
+                return candidate
+        return None
 
     def save(self, filename: str, data: BinaryIO, overwrite: bool = True) -> DocumentInfo:
         """Copy ``data`` into the library atomically, enforcing the size limit."""
@@ -110,5 +124,7 @@ class DocumentLibrary:
         path = self.path_for(name)
         if path is None:
             return False
+        if path.parent != self.docs_dir.resolve():
+            raise DocumentError(f"{name} comes with a curriculum pack. Switch it off instead.")
         path.unlink()
         return True

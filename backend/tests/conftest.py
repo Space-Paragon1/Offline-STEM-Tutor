@@ -66,6 +66,8 @@ def settings(data_dir: Path) -> Settings:
         llm_provider="fake",
         data_dir=data_dir,
         enable_vector_search=False,
+        enable_pack_documents=False,
+        model_path=data_dir / "models" / "model.gguf",
         chunk_size=200,
         chunk_overlap=40,
     )

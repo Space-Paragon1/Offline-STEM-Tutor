@@ -13,7 +13,7 @@ from stem_tutor.rag.hybrid import HybridRetriever
 
 def test_packs(client: TestClient) -> None:
     packs = {p["id"]: p for p in client.get("/v1/packs").json()}
-    assert packs["intro-chemistry"]["version"] == "1.0.0"
+    assert packs["intro-chemistry"]["version"] == "1.1.0"
     assert packs["intro-cs"]["skills"] == 5
     assert packs["intro-cs"]["questions"] > 0
 

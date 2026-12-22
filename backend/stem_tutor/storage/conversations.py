@@ -14,6 +14,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
+from stem_tutor.core.tutoring import TutoringState
 from stem_tutor.core.types import Citation, Message, Mode, Role, Subject
 from stem_tutor.storage.sqlite import connect, init_schema
 
@@ -38,6 +39,12 @@ CREATE TABLE IF NOT EXISTS messages (
     citations        TEXT NOT NULL DEFAULT '[]',
     latency_ms       REAL,
     created_at       TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS tutoring_state (
+    conversation_id  TEXT PRIMARY KEY REFERENCES conversations(id) ON DELETE CASCADE,
+    mode             TEXT NOT NULL,
+    topic            TEXT NOT NULL,
+    step             INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_messages_conversation ON messages(conversation_id, id);
 CREATE INDEX IF NOT EXISTS idx_conversations_updated ON conversations(updated_at DESC);
@@ -176,6 +183,15 @@ class ConversationStore:
             ).fetchall()
         return [Message(Role(r["role"]), r["content"]) for r in reversed(rows)]
 
+    def tutoring(self, conversation_id: str) -> TutoringState | None:
+        """Which hint or Socratic round the conversation is on."""
+        with self._connect() as db:
+            row = db.execute(
+                "SELECT mode, topic, step FROM tutoring_state WHERE conversation_id = ?",
+                (conversation_id,),
+            ).fetchone()
+        return TutoringState(Mode(row["mode"]), row["topic"], row["step"]) if row else None
+
     def add_exchange(
         self,
         conversation_id: str,
@@ -184,8 +200,12 @@ class ConversationStore:
         route: str,
         citations: list[Citation],
         latency_ms: float,
+        tutoring: TutoringState | None = None,
     ) -> None:
-        """Save a question and its answer, and title the conversation after its first question."""
+        """Save a question, its answer and the tutoring step it was answered on.
+
+        The first question becomes the conversation's title.
+        """
         now = _now()
         with self._connect() as db:
             db.execute(
@@ -206,6 +226,12 @@ class ConversationStore:
                     now,
                 ),
             )
+            db.execute("DELETE FROM tutoring_state WHERE conversation_id = ?", (conversation_id,))
+            if tutoring is not None:
+                db.execute(
+                    "INSERT INTO tutoring_state VALUES (?, ?, ?, ?)",
+                    (conversation_id, tutoring.mode.value, tutoring.topic, tutoring.step),
+                )
             db.execute(
                 """UPDATE conversations
                    SET updated_at = ?,

@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import sqlite3
+from collections.abc import Iterable
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
 
 from stem_tutor.learning.fsrs import Card
+from stem_tutor.learning.models import QUESTION_ADAPTER, Question
 from stem_tutor.storage.sqlite import connect, init_schema
 
 _SCHEMA = """
@@ -33,6 +35,11 @@ CREATE TABLE IF NOT EXISTS attempts (
     score        REAL NOT NULL,
     answer       TEXT NOT NULL,
     created_at   TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS written_questions (
+    seq       INTEGER PRIMARY KEY AUTOINCREMENT,
+    id        TEXT NOT NULL UNIQUE,
+    question  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_attempts_created ON attempts(created_at);
 """
@@ -108,6 +115,26 @@ class LearningStore:
                     _iso(c.last_review), _iso(c.due), at.isoformat(),
                 ),
             )  # fmt: skip
+
+    def save_written(self, questions: Iterable[Question], keep: int = 200) -> None:
+        """Keep model-written questions so they can be graded later; old ones are dropped."""
+        with self._connect() as db:
+            db.executemany(
+                "INSERT INTO written_questions (id, question) VALUES (?, ?)",
+                [(q.id, q.model_dump_json()) for q in questions],
+            )
+            db.execute(
+                "DELETE FROM written_questions WHERE seq <= "
+                "(SELECT MAX(seq) FROM written_questions) - ?",
+                (keep,),
+            )
+
+    def written(self, question_id: str) -> Question | None:
+        with self._connect() as db:
+            row = db.execute(
+                "SELECT question FROM written_questions WHERE id = ?", (question_id,)
+            ).fetchone()
+        return QUESTION_ADAPTER.validate_json(row["question"]) if row else None
 
     def practice_days(self) -> set[date]:
         """Local calendar days with at least one attempt (for streaks)."""

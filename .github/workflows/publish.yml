@@ -1,0 +1,56 @@
+name: Publish to PyPI
+
+# Started by hand from the Actions tab. See docs/RELEASING.md for the one-time setup.
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Package to publish
+        type: choice
+        options: [stem-tutor, stem-tutor-half-life]
+      index:
+        description: Where to publish it (try testpypi first)
+        type: choice
+        options: [testpypi, pypi]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      FOLDER: ${{ inputs.package == 'stem-tutor' && 'backend' || 'examples/plugin-half-life' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install build twine
+      - name: Test
+        run: |
+          pip install -e "backend[dev]"
+          if [ "$FOLDER" != backend ]; then pip install -e "$FOLDER"; fi
+          cd "$FOLDER" && pytest -q
+      - name: Build
+        run: python -m build --outdir dist "$FOLDER"
+      - run: twine check --strict dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.index }}
+    permissions:
+      id-token: write # trusted publishing: no API token is stored anywhere
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: ${{ inputs.index == 'testpypi' && 'https://test.pypi.org/legacy/' || 'https://upload.pypi.org/legacy/' }}

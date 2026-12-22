@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import logging
 import threading
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -19,6 +19,7 @@ import numpy.typing as npt
 log = logging.getLogger(__name__)
 
 Matrix = npt.NDArray[np.float32]
+BATCH = 64
 
 
 class Encoder(Protocol):
@@ -62,9 +63,21 @@ class VectorIndex:
         return int(self.embeddings.shape[0])
 
     @classmethod
-    def build(cls, texts: Sequence[str], encoder: Encoder) -> VectorIndex:
-        embs = encoder.encode(texts) if texts else np.zeros((0, 0), dtype=np.float32)
-        return cls(embs, encoder.model_name)
+    def build(
+        cls,
+        texts: Sequence[str],
+        encoder: Encoder,
+        on_progress: Callable[[int], None] | None = None,
+    ) -> VectorIndex:
+        """Embed ``texts`` in batches, reporting how many are done after each one."""
+        if not texts:
+            return cls(np.zeros((0, 0), dtype=np.float32), encoder.model_name)
+        parts = []
+        for start in range(0, len(texts), BATCH):
+            parts.append(encoder.encode(texts[start : start + BATCH]))
+            if on_progress is not None:
+                on_progress(min(start + BATCH, len(texts)))
+        return cls(np.concatenate(parts), encoder.model_name)
 
     def search(self, query: str, encoder: Encoder, k: int) -> list[tuple[int, float]]:
         if self.size == 0:
@@ -79,6 +92,12 @@ class VectorIndex:
         np.save(index_dir / "embeddings.npy", self.embeddings, allow_pickle=False)
         meta = {"model_name": self.model_name, "count": self.size}
         (index_dir / "embeddings.json").write_text(json.dumps(meta), encoding="utf-8")
+
+    @staticmethod
+    def discard(index_dir: Path) -> None:
+        """Remove a saved index that no longer matches the chunks."""
+        for name in ("embeddings.npy", "embeddings.json"):
+            (index_dir / name).unlink(missing_ok=True)
 
     @classmethod
     def load(cls, index_dir: Path) -> VectorIndex | None:

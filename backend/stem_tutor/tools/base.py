@@ -201,6 +201,7 @@ def default_registry(load_plugins: bool = True) -> ToolRegistry:
     from stem_tutor.tools.gas import IdealGasTool
     from stem_tutor.tools.mathematics.tools import math_tools
     from stem_tutor.tools.stoichiometry import LimitingReagentTool
+    from stem_tutor.tools.structures import StructureTool, rdkit_available
 
     # Order matters: the first tool that matches wins. Molarity goes before molar
     # mass because "molarity of 10 g NaCl (molar mass 58.44)" is a molarity question.
@@ -216,6 +217,8 @@ def default_registry(load_plugins: bool = True) -> ToolRegistry:
             *math_tools(),
         ]
     )
+    if rdkit_available():
+        registry.register(StructureTool())
     if load_plugins:
         registry.load_entry_points()
     return registry

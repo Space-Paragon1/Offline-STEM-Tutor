@@ -1,0 +1,119 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, Page, test } from "@playwright/test";
+import { ask, open, pretendNoModel } from "./helpers";
+
+/** WCAG 2.0, 2.1 and 2.2, levels A and AA, as far as they can be checked automatically. */
+async function check(page: Page, where: string) {
+  // Colours fade in; measure them once they have settled.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity) // spinners
+        .map((a) => a.finished),
+    ),
+  );
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  const problems = violations.flatMap((v) =>
+    v.nodes.map((n) => `${where}: ${v.id} at ${n.target.join(" ")}: ${n.failureSummary}`),
+  );
+  expect.soft(problems).toEqual([]);
+}
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test.describe(`${colorScheme} mode`, () => {
+    test.use({ colorScheme });
+
+    test("chat", async ({ page }) => {
+      await open(page);
+      await check(page, "empty chat");
+      await page.getByRole("radio", { name: "Math" }).click();
+      await ask(page, "Solve x^2 - 5x + 6 = 0");
+      await check(page, "math answer");
+      await page.getByLabel("Mode", { exact: true }).selectOption("hints");
+      await ask(page, "Why does the discriminant tell you how many solutions there are?");
+      await page.locator("summary").last().click();
+      await check(page, "hint with sources");
+      await page
+        .getByRole("button", { name: /^Solve x\^2/ })
+        .first()
+        .hover();
+      await check(page, "chat actions");
+    });
+
+    test("practice and progress", async ({ page }) => {
+      await open(page);
+      await page.getByRole("button", { name: "Practice" }).click();
+      await check(page, "practice setup");
+      await page.getByRole("button", { name: "Start practice" }).click();
+      await expect(page.getByText(/Question 1 of/)).toBeVisible();
+      await check(page, "question");
+      const text = page.getByLabel("Your answer");
+      if (await text.count()) await text.fill("1");
+      else await page.getByRole("radio", { name: /^A/ }).or(page.locator(".option")).last().click();
+      await page.getByRole("button", { name: "Check answer" }).click();
+      await expect(page.locator(".feedback")).toBeVisible();
+      await check(page, "feedback");
+      await page.getByRole("button", { name: "Progress" }).click();
+      await expect(page.getByText(/day streak|streak/i).first()).toBeVisible();
+      await check(page, "progress");
+    });
+
+    test("dialogs", async ({ page }) => {
+      await open(page);
+      await page.getByRole("button", { name: /^Library/ }).click();
+      await expect(page.getByLabel(/^Search intro-cs/).first()).toBeVisible();
+      await check(page, "library");
+    });
+
+    test("model setup", async ({ page }) => {
+      await pretendNoModel(page);
+      await page.goto("/");
+      await expect(page.getByRole("button", { name: "Download Small model" })).toBeVisible();
+      await check(page, "setup");
+    });
+  });
+}
+
+test("everything works from the keyboard", async ({ page }) => {
+  await open(page);
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+
+  await page.getByRole("radio", { name: "Computer Science" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("radio", { name: "Chemistry" })).toBeFocused();
+  await expect(page.getByRole("radio", { name: "Chemistry" })).toBeChecked();
+
+  const library = page.getByRole("button", { name: /^Library/ });
+  await library.focus();
+  await page.keyboard.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "Library" });
+  await expect(dialog).toBeFocused();
+  await expect(dialog.getByRole("checkbox").first()).toBeVisible();
+  for (let i = 0; i < 30; i++) {
+    await page.keyboard.press("Tab");
+    expect(await dialog.evaluate((d) => d.contains(document.activeElement))).toBe(true);
+  }
+  await page.keyboard.press("Escape");
+  await expect(library).toBeFocused();
+});
+
+test("nothing is cut off on a narrow screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 }); // WCAG 1.4.10: 400% zoom
+  await open(page);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  await expect(page.getByRole("button", { name: "Send" })).toBeInViewport();
+
+  // The sidebar becomes a drawer, so everything is still reachable.
+  await page.getByRole("button", { name: "Menu" }).click();
+  await check(page, "menu");
+  await page.getByRole("button", { name: "Practice" }).click();
+  await expect(page.getByRole("heading", { name: "Practice", level: 2 })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Library" })).toBeHidden();
+});

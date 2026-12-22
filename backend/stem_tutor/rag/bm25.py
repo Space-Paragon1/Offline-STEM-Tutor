@@ -13,6 +13,60 @@ from rank_bm25 import BM25Okapi
 
 from stem_tutor.rag.chunking import Chunk, tokenize
 
+# Ignored in queries: otherwise "what does the ..." matches every document a little.
+STOPWORDS = frozenset(
+    [
+        "a",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "be",
+        "by",
+        "can",
+        "could",
+        "do",
+        "does",
+        "for",
+        "from",
+        "how",
+        "i",
+        "in",
+        "is",
+        "it",
+        "its",
+        "me",
+        "of",
+        "on",
+        "or",
+        "please",
+        "show",
+        "so",
+        "tell",
+        "that",
+        "the",
+        "their",
+        "there",
+        "these",
+        "this",
+        "to",
+        "was",
+        "we",
+        "what",
+        "when",
+        "where",
+        "which",
+        "who",
+        "why",
+        "will",
+        "with",
+        "would",
+        "you",
+        "your",
+    ]
+)
+
 
 class BM25Index:
     def __init__(self, chunks: Sequence[Chunk]) -> None:
@@ -23,7 +77,8 @@ class BM25Index:
         """Return ``(chunk_index, score)`` for the top ``k`` chunks with a positive score."""
         if self._bm25 is None:
             return []
-        tokens = tokenize(query)
+        words = tokenize(query)
+        tokens = [w for w in words if w not in STOPWORDS] or words
         if not tokens:
             return []
         scores = self._bm25.get_scores(tokens)

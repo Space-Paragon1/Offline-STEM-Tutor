@@ -1,13 +1,13 @@
 .DEFAULT_GOAL := help
 PY ?= python3
 
-.PHONY: help install install-full serve serve-fake ingest test lint format typecheck check frontend
+.PHONY: help install install-full serve serve-fake ingest test lint format typecheck check e2e frontend
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
 
 install: ## Install backend (dev tools, no model runtime) and frontend deps
-	cd backend && $(PY) -m pip install -e ".[dev]"
+	cd backend && $(PY) -m pip install -e ".[dev,structures]"
 	npm ci
 
 install-full: ## Install backend with llama.cpp and vector search
@@ -30,6 +30,9 @@ test: ## Run backend and frontend tests
 	cd backend && pytest --cov
 	npm test
 
+e2e: ## Run the browser and accessibility tests (uses your installed Chrome)
+	npm run test:e2e
+
 lint: ## Lint backend and frontend
 	cd backend && ruff check . && ruff format --check .
 	npm run lint
@@ -43,5 +46,5 @@ typecheck: ## Type-check backend and frontend
 	cd backend && mypy
 	npm run typecheck
 
-check: lint typecheck test ## Everything CI runs
+check: lint typecheck test ## Everything CI runs except the browser tests (make e2e)
 	npm run build

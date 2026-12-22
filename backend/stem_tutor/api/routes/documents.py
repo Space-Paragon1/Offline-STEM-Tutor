@@ -10,7 +10,12 @@ from fastapi.responses import FileResponse
 from starlette.concurrency import run_in_threadpool
 
 from stem_tutor.api.deps import Services, ServicesDep
-from stem_tutor.api.schemas import DocumentOut, DocumentsChanged
+from stem_tutor.api.schemas import (
+    DocumentOut,
+    DocumentsChanged,
+    DocumentUpdate,
+    IndexProgressOut,
+)
 from stem_tutor.storage.documents import DocumentError
 
 router = APIRouter(prefix="/documents", tags=["documents"])
@@ -19,17 +24,18 @@ _MEDIA_TYPES = {"pdf": "application/pdf", "md": "text/markdown", "txt": "text/pl
 
 
 def _documents(services: Services) -> list[DocumentOut]:
-    chunks = Counter(c.source for c in services.tutor.retriever.chunks)
+    retriever = services.tutor.retriever
+    chunks = Counter(c.source for c in retriever.chunks)
     return [
-        DocumentOut(**asdict(d), chunks=chunks.get(d.name, 0)) for d in services.library.documents()
+        DocumentOut(
+            **asdict(d), chunks=chunks.get(d.name, 0), enabled=d.name not in retriever.disabled
+        )
+        for d in services.library.documents()
     ]
 
 
 async def _reindex(services: Services) -> DocumentsChanged:
-    s = services.tutor.settings
-    count = await run_in_threadpool(
-        services.tutor.retriever.rebuild, s.docs_dir, s.chunk_size, s.chunk_overlap
-    )
+    count = await run_in_threadpool(services.reindex)
     return DocumentsChanged(documents=_documents(services), chunks=count)
 
 
@@ -51,9 +57,31 @@ async def upload_documents(files: list[UploadFile], services: ServicesDep) -> Do
     return await _reindex(services)
 
 
+@router.get("/progress", response_model=IndexProgressOut)
+def index_progress(services: ServicesDep) -> IndexProgressOut:
+    """How far a running re-index has got (poll this while an upload is in flight)."""
+    p = services.tutor.retriever.progress
+    return (
+        IndexProgressOut(active=False) if p is None else IndexProgressOut(active=True, **asdict(p))
+    )
+
+
+@router.patch("/{name}", response_model=DocumentOut)
+def update_document(name: str, body: DocumentUpdate, services: ServicesDep) -> DocumentOut:
+    """Switch a document on or off for search, without deleting it."""
+    if services.library.path_for(name) is None:
+        raise HTTPException(status_code=404, detail="Document not found")
+    services.tutor.retriever.set_enabled(name, body.enabled)
+    return next(d for d in _documents(services) if d.name == name)
+
+
 @router.delete("/{name}", response_model=DocumentsChanged)
 async def delete_document(name: str, services: ServicesDep) -> DocumentsChanged:
-    if not services.library.delete(name):
+    try:
+        deleted = services.library.delete(name)
+    except DocumentError as e:
+        raise HTTPException(status_code=409, detail=str(e)) from e
+    if not deleted:
         raise HTTPException(status_code=404, detail="Document not found")
     return await _reindex(services)
 

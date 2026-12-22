@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import re
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -77,17 +77,33 @@ def read_document(path: Path) -> list[tuple[int, str]]:
     raise ValueError(f"Unsupported file type: {path.name}")
 
 
+def document_paths(docs_dirs: Sequence[Path]) -> list[Path]:
+    """Supported files in ``docs_dirs``, sorted. The first folder wins a name clash."""
+    found: dict[str, Path] = {}
+    for d in docs_dirs:
+        if d.is_dir():
+            for path in sorted(d.iterdir()):
+                if path.is_file() and path.suffix.lower() in SUPPORTED_SUFFIXES:
+                    found.setdefault(path.name, path)
+    return [found[name] for name in sorted(found)]
+
+
 def chunk_documents(
-    docs_dir: Path,
+    docs_dirs: Path | Sequence[Path],
     chunk_size: int = 900,
     overlap: int = 150,
     min_chars: int = 30,
+    on_file: Callable[[str, int, int], None] | None = None,
 ) -> list[Chunk]:
-    """Chunk every supported file in ``docs_dir`` (sorted, so ids are stable)."""
+    """Chunk every supported file (sorted, so ids are stable).
+
+    ``on_file(name, index, total)`` is called before each file is read.
+    """
+    paths = document_paths([docs_dirs] if isinstance(docs_dirs, Path) else docs_dirs)
     chunks: list[Chunk] = []
-    for path in sorted(docs_dir.iterdir()):
-        if not path.is_file() or path.suffix.lower() not in SUPPORTED_SUFFIXES:
-            continue
+    for index, path in enumerate(paths):
+        if on_file is not None:
+            on_file(path.name, index, len(paths))
         try:
             pages = read_document(path)
         except Exception:

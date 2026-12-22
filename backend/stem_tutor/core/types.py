@@ -4,6 +4,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from stem_tutor.core.tutoring import TutoringState
 
 
 class Subject(str, Enum):
@@ -43,15 +47,17 @@ class Citation:
 class TutorAnswer:
     """The result of answering one question.
 
-    ``route`` says what produced the answer: ``"tool:<name>"``, ``"llm"``, or
-    ``"error"``. It is returned to the client so the UI (and evals) can tell
-    deterministic answers apart from generated ones.
+    ``route`` says what produced the answer: ``"tool:<name>"``, ``"llm"``,
+    ``"hint:2/5"`` or ``"socratic:1/4"`` (the model, on that step), or ``"error"``.
+    It is returned to the client so the UI (and evals) can tell deterministic
+    answers apart from generated ones.
     """
 
     answer: str
     route: str
     citations: list[Citation] = field(default_factory=list)
     latency_ms: float = 0.0
+    tutoring: TutoringState | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -64,6 +70,7 @@ class TutorAnswer:
 class StartEvent:
     route: str
     citations: list[Citation]
+    tutoring: TutoringState | None = None  # to pass back in with the next question
 
 
 @dataclass(frozen=True)

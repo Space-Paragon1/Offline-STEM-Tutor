@@ -5,8 +5,10 @@ import {
   listSkills,
   QuizQuestion,
   Skill,
+  SkillProgress,
   startQuiz,
   Subject,
+  writeQuiz,
 } from "../api";
 import { percent } from "../lib/format";
 import { MasteryBar } from "./MasteryBar";
@@ -28,6 +30,8 @@ type Phase =
   | { name: "question"; questions: QuizQuestion[]; index: number; result: AnswerResult | null }
   | { name: "summary"; questions: QuizQuestion[] };
 
+// The "What to practise" choice that has the model write questions.
+const WRITE = "write:";
 const LETTERS = "ABCDEF";
 // Already said by the ✓/✗ heading, so not repeated underneath.
 const GENERIC_FEEDBACK = new Set(["Correct.", "Not quite."]);
@@ -35,6 +39,7 @@ const GENERIC_FEEDBACK = new Set(["Correct.", "Not quite."]);
 export function PracticeView({ subject, initialSkill, autoStart = false, onShowProgress }: Props) {
   const [skills, setSkills] = useState<Skill[]>([]);
   const [skillId, setSkillId] = useState<string>(initialSkill ?? "");
+  const [topic, setTopic] = useState("");
   const [count, setCount] = useState(5);
   const [phase, setPhase] = useState<Phase>(autoStart ? { name: "loading" } : { name: "setup" });
   const [answer, setAnswer] = useState("");
@@ -54,7 +59,11 @@ export function PracticeView({ subject, initialSkill, autoStart = false, onShowP
     };
   }, [subject]);
 
-  const skillName = (id: string) => skills.find((s) => s.id === id)?.name ?? id;
+  const writing = skillId === WRITE;
+  const skillName = (id: string) =>
+    id === "ai-written"
+      ? `Written by the model: ${topic}`
+      : (skills.find((s) => s.id === id)?.name ?? id);
 
   const start = useCallback(async () => {
     setPhase({ name: "loading" });
@@ -62,7 +71,9 @@ export function PracticeView({ subject, initialSkill, autoStart = false, onShowP
     setAnswer("");
     setError("");
     try {
-      const { questions } = await startQuiz({ subject, skill_id: skillId || null, count });
+      const { questions } = writing
+        ? await writeQuiz({ subject, topic: topic.trim(), count })
+        : await startQuiz({ subject, skill_id: skillId || null, count });
       if (questions.length === 0) {
         setError("There are no questions for this skill yet.");
         setPhase({ name: "setup" });
@@ -73,7 +84,7 @@ export function PracticeView({ subject, initialSkill, autoStart = false, onShowP
       setError((e as Error).message);
       setPhase({ name: "setup" });
     }
-  }, [subject, skillId, count]);
+  }, [subject, skillId, count, writing, topic]);
 
   // Auto-start once, when opened from the Progress screen.
   const autoStarted = useRef(false);
@@ -127,15 +138,42 @@ export function PracticeView({ subject, initialSkill, autoStart = false, onShowP
         </p>
         <label className="field">
           <span>What to practise</span>
-          <select className="select" value={skillId} onChange={(e) => setSkillId(e.target.value)}>
+          <select
+            className="select"
+            value={skillId}
+            onChange={(e) => {
+              setSkillId(e.target.value);
+              if (e.target.value === WRITE) setCount((n) => Math.min(n, 5));
+            }}
+          >
             <option value="">Smart mix: due and weakest skills first</option>
             {skills.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
               </option>
             ))}
+            <option value={WRITE}>Any topic: questions written by the model</option>
           </select>
         </label>
+        {writing ? (
+          <>
+            <label className="field">
+              <span>Topic</span>
+              <input
+                className="input"
+                value={topic}
+                maxLength={200}
+                placeholder="e.g. hash collisions"
+                aria-describedby="write-note"
+                onChange={(e) => setTopic(e.target.value)}
+              />
+            </label>
+            <p id="write-note" className="muted small">
+              The model checks its own questions, but it can still be wrong, so these don&apos;t
+              change your mastery. Writing them can take a few minutes on a slow computer.
+            </p>
+          </>
+        ) : null}
         <label className="field">
           <span>Questions</span>
           <select
@@ -143,7 +181,7 @@ export function PracticeView({ subject, initialSkill, autoStart = false, onShowP
             value={count}
             onChange={(e) => setCount(Number(e.target.value))}
           >
-            {[3, 5, 10].map((n) => (
+            {(writing ? [1, 3, 5] : [3, 5, 10]).map((n) => (
               <option key={n} value={n}>
                 {n}
               </option>
@@ -158,9 +196,13 @@ export function PracticeView({ subject, initialSkill, autoStart = false, onShowP
         <button
           className="button primary"
           onClick={() => void start()}
-          disabled={phase.name === "loading"}
+          disabled={phase.name === "loading" || (writing && topic.trim().length < 2)}
         >
-          {phase.name === "loading" ? "Preparing…" : "Start practice"}
+          {phase.name === "loading"
+            ? writing
+              ? "Writing questions…"
+              : "Preparing…"
+            : "Start practice"}
         </button>
       </div>
     );
@@ -169,8 +211,9 @@ export function PracticeView({ subject, initialSkill, autoStart = false, onShowP
   // --- Summary ---------------------------------------------------------------
   if (phase.name === "summary") {
     const correct = attempts.filter((a) => a.result.correct).length;
-    const bySkill = new Map<string, { before: number; after: AnswerResult["skill"] }>();
+    const bySkill = new Map<string, { before: number; after: SkillProgress }>();
     for (const a of attempts) {
+      if (!a.result.skill || a.result.mastery_before === null) continue;
       const prev = bySkill.get(a.question.skill_id);
       bySkill.set(a.question.skill_id, {
         before: prev?.before ?? a.result.mastery_before,
@@ -317,17 +360,23 @@ export function PracticeView({ subject, initialSkill, autoStart = false, onShowP
             </p>
           ) : null}
           {result.explanation ? <p className="muted">{result.explanation}</p> : null}
-          <div className="masteryChange">
-            <span className="small">
-              {result.skill.name} mastery {percent(result.mastery_before)} →{" "}
-              {percent(result.skill.mastery)}
-            </span>
-            <MasteryBar
-              value={result.skill.mastery}
-              label={`${result.skill.name} mastery`}
-              status={result.skill.status}
-            />
-          </div>
+          {result.skill && result.mastery_before !== null ? (
+            <div className="masteryChange">
+              <span className="small">
+                {result.skill.name} mastery {percent(result.mastery_before)} →{" "}
+                {percent(result.skill.mastery)}
+              </span>
+              <MasteryBar
+                value={result.skill.mastery}
+                label={`${result.skill.name} mastery`}
+                status={result.skill.status}
+              />
+            </div>
+          ) : (
+            <p className="muted small">
+              Written by the local model, so this doesn&apos;t change your mastery.
+            </p>
+          )}
           <button ref={nextRef} className="button primary" onClick={next}>
             {phase.index + 1 < phase.questions.length ? "Next question" : "See results"}
           </button>

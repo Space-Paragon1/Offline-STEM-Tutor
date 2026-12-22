@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from stem_tutor.config import Settings
 from stem_tutor.core.prompts import STOP_SEQUENCES, ContextBlock, build_prompt
 from stem_tutor.core.tool_calling import ToolCaller, describe_choice, looks_computable
+from stem_tutor.core.tutoring import TutoringState, advance, replay
 from stem_tutor.core.types import (
     Citation,
     DoneEvent,
@@ -28,6 +29,8 @@ from stem_tutor.rag.hybrid import HybridRetriever
 from stem_tutor.tools.base import StructuredTool, ToolRegistry
 
 log = logging.getLogger(__name__)
+
+MAX_REFERENCE_CHARS = 1200  # of a tool's worked solution, in Hints and Socratic prompts
 
 
 @dataclass(frozen=True)
@@ -70,8 +73,12 @@ class Tutor:
         subject: Subject = Subject.CS,
         mode: Mode = Mode.EXPLAIN,
         history: Sequence[Message] = (),
+        tutoring: TutoringState | None = None,
     ) -> Generator[TutorEvent, None, None]:
         """Yield ``StartEvent``, then ``TokenEvent``s, then ``DoneEvent``.
+
+        ``tutoring`` is the state from the previous ``StartEvent`` in Hints and
+        Socratic mode. Without it, the step is worked out from ``history``.
 
         Closing the iterator early (e.g. the user pressed Stop) stops generation
         and releases the model.
@@ -81,19 +88,23 @@ class Tutor:
         def elapsed() -> float:
             return round((time.perf_counter() - start) * 1000, 1)
 
-        plan = self._plan(question.strip(), subject, mode, history)
+        question = question.strip()
+        state = advance(mode, question, tutoring or replay(mode, history), history)
+        plan = self._plan(question, subject, mode, history, state)
 
         if isinstance(plan, TutorAnswer):  # answered without the LLM
-            yield StartEvent(plan.route, plan.citations)
+            if plan.route == "error" and state and tutoring and tutoring.topic == state.topic:
+                state = tutoring  # no hint was given, so don't use one up
+            yield StartEvent(plan.route, plan.citations, state)
             yield TokenEvent(plan.answer)
             done = DoneEvent(plan.answer, plan.route, elapsed())
             self._log(subject, mode, done)
             yield done
             return
 
-        yield StartEvent("llm", plan.citations)
+        route = state.route if state else "llm"
+        yield StartEvent(route, plan.citations, state)
         parts: list[str] = []
-        route = "llm"
         try:
             with closing(self.llm.stream(plan.prompt, self._params())) as pieces:
                 for piece in pieces:
@@ -119,29 +130,48 @@ class Tutor:
         subject: Subject = Subject.CS,
         mode: Mode = Mode.EXPLAIN,
         history: Sequence[Message] = (),
+        tutoring: TutoringState | None = None,
     ) -> TutorAnswer:
         """Answer in one go (the non-streaming form of :meth:`stream`)."""
-        citations: list[Citation] = []
-        for event in self.stream(question, subject, mode, history):
+        start = StartEvent("", [])
+        for event in self.stream(question, subject, mode, history, tutoring):
             if isinstance(event, StartEvent):
-                citations = event.citations
+                start = event
             elif isinstance(event, DoneEvent):
-                return TutorAnswer(event.answer, event.route, citations, event.latency_ms)
+                return TutorAnswer(
+                    event.answer, event.route, start.citations, event.latency_ms, start.tutoring
+                )
         raise RuntimeError("Tutor.stream ended without a DoneEvent")  # pragma: no cover
 
     # -- internals -----------------------------------------------------------
     def _plan(
-        self, question: str, subject: Subject, mode: Mode, history: Sequence[Message]
+        self,
+        question: str,
+        subject: Subject,
+        mode: Mode,
+        history: Sequence[Message],
+        state: TutoringState | None,
     ) -> TutorAnswer | _Generation:
         if not question:
             return TutorAnswer("Please type a question.", route="error")
 
-        answer = self._tool_answer(question, subject, mode, history)
-        if answer is not None:
-            return answer
+        reference: TutorAnswer | None = None
+        if state is None:
+            answer = self._tool_answer(question, subject, mode, history)
+            if answer is not None:
+                return answer
+        else:
+            # A tool's exact answer would give the game away, so it only guides the
+            # model until the student reaches the last step.
+            reference = self._reference(state.topic, subject)
+            if reference is not None and state.is_final and not state.replying:
+                return reference
 
         s = self.settings
-        hits = self.retriever.retrieve(question, s.retrieval_top_k, s.retrieval_candidates)
+        search = question
+        if state is not None and state.topic != question:
+            search = f"{state.topic} {question}"
+        hits = self.retriever.retrieve(search, s.retrieval_top_k, s.retrieval_candidates, subject)
         citations = [
             Citation(
                 source=h.chunk.source,
@@ -155,6 +185,13 @@ class Tutor:
 
         self.llm.load()  # waits if the background loader is still reading the model
         if not self.llm.is_ready:
+            if reference is not None:
+                return TutorAnswer(
+                    "Hints and guiding questions need the language model, which isn't "
+                    "available right now. I do have the exact worked answer: ask for "
+                    'the "full solution" when you want to see it.',
+                    route="error",
+                )
             return TutorAnswer(
                 "The language model isn't available, so I can only use my built-in tools "
                 f"right now.\n\nReason: `{self.llm.error}`\n\nCheck `/v1/health` for details.",
@@ -166,8 +203,30 @@ class Tutor:
             ContextBlock(h.chunk.text[: s.max_context_chars], h.chunk.source, h.chunk.page)
             for h in hits
         ]
-        prompt = build_prompt(subject, question, mode, context, history, s.history_turns)
+        prompt = build_prompt(
+            subject,
+            question,
+            mode,
+            context,
+            history,
+            s.history_turns,
+            tutoring=state,
+            reference=reference.answer[:MAX_REFERENCE_CHARS] if reference else None,
+        )
         return _Generation(prompt, citations)
+
+    def _reference(self, topic: str, subject: Subject) -> TutorAnswer | None:
+        """A tool's complete answer to the problem being worked on, if one fits."""
+        tool = self.tools.find(topic, subject)
+        if tool is None:
+            return None
+        try:
+            result = tool.run(topic)
+        except ValueError:
+            return None
+        if not result.data and isinstance(tool, StructuredTool):
+            return None  # it asked for more information
+        return TutorAnswer(result.answer, route=f"tool:{tool.name}")
 
     def _tool_answer(
         self, question: str, subject: Subject, mode: Mode, history: Sequence[Message]
