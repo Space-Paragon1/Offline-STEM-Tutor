@@ -11,7 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from stem_tutor.runner.sandbox import RunLimits
@@ -73,6 +73,12 @@ class Settings(BaseSettings):
         description="Who picks a tool: keyword rules, keywords then the model, or the model first.",
     )
 
+    # --- Prompts and tracing ------------------------------------------------
+    prompt_version: str = Field("v1", description="Prompt wording; see core/prompts.py.")
+    enable_tracing: bool = Field(
+        True, description="Keep recent traces in memory for the app's debug panel."
+    )
+
     # --- Retrieval ----------------------------------------------------------
     data_dir: Path = HOME_DIR / "data"
     embedding_model: str = "all-MiniLM-L6-v2"
@@ -97,6 +103,15 @@ class Settings(BaseSettings):
     enable_code_runner: bool = Field(True, description="Allow running Python from the UI and MCP.")
     run_timeout: float = Field(5.0, gt=0, le=60, description="Seconds before a program is stopped.")
     run_memory_mb: int = Field(512, ge=64, description="Memory limit (enforced on Linux).")
+
+    @field_validator("prompt_version")
+    @classmethod
+    def _known_prompt_version(cls, value: str) -> str:
+        from stem_tutor.core.prompts import PROMPT_VERSIONS
+
+        if value not in PROMPT_VERSIONS:
+            raise ValueError(f"unknown prompt version; choose from {', '.join(PROMPT_VERSIONS)}")
+        return value
 
     @property
     def run_limits(self) -> RunLimits:

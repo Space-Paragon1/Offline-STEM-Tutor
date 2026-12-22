@@ -10,7 +10,13 @@ from dataclasses import dataclass
 
 from stem_tutor.config import Settings
 from stem_tutor.core.prompts import STOP_SEQUENCES, ContextBlock, build_prompt
-from stem_tutor.core.tool_calling import ToolCaller, describe_choice, looks_computable
+from stem_tutor.core.safety import REFUSAL, is_dangerous
+from stem_tutor.core.tool_calling import (
+    ToolCaller,
+    asks_for_explanation,
+    describe_choice,
+    looks_computable,
+)
 from stem_tutor.core.tutoring import TutoringState, advance, replay
 from stem_tutor.core.types import (
     Citation,
@@ -27,6 +33,7 @@ from stem_tutor.core.types import (
 from stem_tutor.llm.base import GenerationParams, LLMProvider, LLMUnavailableError
 from stem_tutor.rag.hybrid import HybridRetriever
 from stem_tutor.tools.base import StructuredTool, ToolRegistry
+from stem_tutor.tracing import ActiveTrace, Stopwatch, Tracing
 
 log = logging.getLogger(__name__)
 
@@ -65,6 +72,7 @@ class Tutor:
         self.retriever = retriever
         self.tools = tools
         self.tool_caller = ToolCaller(llm, tools)
+        self.tracing = Tracing(settings.enable_tracing)
 
     # -- public API ----------------------------------------------------------
     def stream(
@@ -83,46 +91,91 @@ class Tutor:
         Closing the iterator early (e.g. the user pressed Stop) stops generation
         and releases the model.
         """
+        trace = self.tracing.start("tutor.answer")
+        try:
+            yield from self._stream(question.strip(), subject, mode, history, tutoring, trace)
+        finally:  # also when the caller stops early
+            trace.end()
+
+    def _stream(
+        self,
+        question: str,
+        subject: Subject,
+        mode: Mode,
+        history: Sequence[Message],
+        tutoring: TutoringState | None,
+        trace: ActiveTrace,
+    ) -> Generator[TutorEvent, None, None]:
         start = time.perf_counter()
 
-        def elapsed() -> float:
-            return round((time.perf_counter() - start) * 1000, 1)
+        def finish(answer: str, route: str) -> DoneEvent:
+            latency = round((time.perf_counter() - start) * 1000, 1)
+            trace.set(route=route, answer=answer)
+            log.info(
+                "subject=%s mode=%s route=%s latency_ms=%.1f",
+                subject.value,
+                mode.value,
+                route,
+                latency,
+            )
+            return DoneEvent(answer, route, latency, trace.id)
 
-        question = question.strip()
+        # "stopped" is replaced when the answer finishes.
+        trace.set(question=question, subject=subject.value, mode=mode.value, route="stopped")
+        if is_dangerous(question, history):
+            yield StartEvent("refused", [], tutoring)
+            yield TokenEvent(REFUSAL)
+            yield finish(REFUSAL, "refused")
+            return
+
         state = advance(mode, question, tutoring or replay(mode, history), history)
-        plan = self._plan(question, subject, mode, history, state)
+        plan = self._plan(question, subject, mode, history, state, trace)
 
         if isinstance(plan, TutorAnswer):  # answered without the LLM
             if plan.route == "error" and state and tutoring and tutoring.topic == state.topic:
                 state = tutoring  # no hint was given, so don't use one up
             yield StartEvent(plan.route, plan.citations, state)
             yield TokenEvent(plan.answer)
-            done = DoneEvent(plan.answer, plan.route, elapsed())
-            self._log(subject, mode, done)
-            yield done
+            yield finish(plan.answer, plan.route)
             return
 
         route = state.route if state else "llm"
         yield StartEvent(route, plan.citations, state)
         parts: list[str] = []
-        try:
-            with closing(self.llm.stream(plan.prompt, self._params())) as pieces:
-                for piece in pieces:
-                    if not parts:
-                        piece = piece.lstrip()  # models often start with a space or newline
-                        if not piece:
-                            continue
-                    parts.append(piece)
-                    yield TokenEvent(piece)
-        except LLMUnavailableError as e:
-            route = "error"
-            message = f"Generation stopped: {e}"
-            parts.append(("\n\n" if parts else "") + message)
-            yield ErrorEvent(message)
+        watch = Stopwatch()
+        with trace.span(
+            "llm.generate",
+            **{
+                "gen_ai.request.model": self.llm.model_name or self.llm.name,
+                "gen_ai.request.temperature": self.settings.temperature,
+                "prompt_version": self.settings.prompt_version,
+                "prompt": plan.prompt,
+            },
+        ) as span:
+            try:
+                with closing(self.llm.stream(plan.prompt, self._params())) as pieces:
+                    for piece in pieces:
+                        watch.tick()
+                        if not parts:
+                            piece = piece.lstrip()  # models often start with a space or newline
+                            if not piece:
+                                continue
+                        parts.append(piece)
+                        yield TokenEvent(piece)
+            except LLMUnavailableError as e:
+                route = "error"
+                message = f"Generation stopped: {e}"
+                span.set_attribute("error", str(e))
+                parts.append(("\n\n" if parts else "") + message)
+                yield ErrorEvent(message)
+            finally:
+                span.set_attribute("gen_ai.usage.output_tokens", watch.pieces)
+                if watch.first_ms is not None:
+                    span.set_attribute("time_to_first_token_ms", watch.first_ms)
+                if watch.per_second is not None:
+                    span.set_attribute("tokens_per_second", watch.per_second)
 
-        done = DoneEvent("".join(parts).strip(), route, elapsed())
-        self._log(subject, mode, done)
-        yield done
+        yield finish("".join(parts).strip(), route)
 
     def ask(
         self,
@@ -139,7 +192,12 @@ class Tutor:
                 start = event
             elif isinstance(event, DoneEvent):
                 return TutorAnswer(
-                    event.answer, event.route, start.citations, event.latency_ms, start.tutoring
+                    event.answer,
+                    event.route,
+                    start.citations,
+                    event.latency_ms,
+                    event.trace_id,
+                    start.tutoring,
                 )
         raise RuntimeError("Tutor.stream ended without a DoneEvent")  # pragma: no cover
 
@@ -151,13 +209,16 @@ class Tutor:
         mode: Mode,
         history: Sequence[Message],
         state: TutoringState | None,
+        trace: ActiveTrace,
     ) -> TutorAnswer | _Generation:
         if not question:
             return TutorAnswer("Please type a question.", route="error")
 
         reference: TutorAnswer | None = None
         if state is None:
-            answer = self._tool_answer(question, subject, mode, history)
+            with trace.span("tools", routing=self.settings.tool_routing) as span:
+                answer = self.tool_answer(question, subject, mode, history)
+                span.set_attribute("chosen", answer.route if answer else "none")
             if answer is not None:
                 return answer
         else:
@@ -171,7 +232,18 @@ class Tutor:
         search = question
         if state is not None and state.topic != question:
             search = f"{state.topic} {question}"
-        hits = self.retriever.retrieve(search, s.retrieval_top_k, s.retrieval_candidates, subject)
+        with trace.span("retrieve", query=search) as span:
+            hits = self.retriever.retrieve(
+                search, s.retrieval_top_k, s.retrieval_candidates, subject
+            )
+            span.set_attributes(
+                {
+                    "sources": [f"{h.chunk.source} p{h.chunk.page}" for h in hits],
+                    "scores": [round(h.score, 5) for h in hits],
+                    "found_by": ["+".join(h.retrievers) for h in hits],
+                    "texts": [h.chunk.text for h in hits],
+                }
+            )
         citations = [
             Citation(
                 source=h.chunk.source,
@@ -212,6 +284,7 @@ class Tutor:
             s.history_turns,
             tutoring=state,
             reference=reference.answer[:MAX_REFERENCE_CHARS] if reference else None,
+            version=s.prompt_version,
         )
         return _Generation(prompt, citations)
 
@@ -228,7 +301,7 @@ class Tutor:
             return None  # it asked for more information
         return TutorAnswer(result.answer, route=f"tool:{tool.name}")
 
-    def _tool_answer(
+    def tool_answer(
         self, question: str, subject: Subject, mode: Mode, history: Sequence[Message]
     ) -> TutorAnswer | None:
         """Answer with a tool, chosen by keyword rules, by the model, or both.
@@ -257,6 +330,10 @@ class Tutor:
                 if result.data or not isinstance(tool, StructuredTool):
                     return answer
                 incomplete = answer
+            # "Give me a formula" is no answer to "What does molar mass mean?", or to
+            # "Quiz me on molar mass": leave those to the notes and the model.
+            if incomplete and (mode is Mode.QUIZ or asks_for_explanation(question)):
+                return None
 
         if routing == "hybrid" and (incomplete is not None or looks_computable(question)):
             chosen = self._model_choice(question, subject, mode, history)
@@ -287,14 +364,4 @@ class Tutor:
             temperature=s.temperature,
             top_p=s.top_p,
             stop=STOP_SEQUENCES,
-        )
-
-    @staticmethod
-    def _log(subject: Subject, mode: Mode, done: DoneEvent) -> None:
-        log.info(
-            "subject=%s mode=%s route=%s latency_ms=%.1f",
-            subject.value,
-            mode.value,
-            done.route,
-            done.latency_ms,
         )

@@ -9,6 +9,8 @@ export type ChatMessage = {
   citations?: Citation[];
   route?: string | null;
   latencyMs?: number | null;
+  /** For the debug panel. Not stored, so only answers from this session have one. */
+  traceId?: string | null;
   streaming?: boolean;
 };
 

@@ -1,0 +1,82 @@
+# Evaluation
+
+`stem-tutor eval` scores the tutor on fixed questions, so a change that makes it
+worse shows up as a number.
+
+```bash
+stem-tutor eval                        # everything that can run on this computer
+stem-tutor eval --check                # fail if a score is below its minimum (CI)
+stem-tutor eval --suite retrieval      # one suite
+stem-tutor eval --compare v1 v2        # prompt versions side by side
+stem-tutor eval --json report.json     # keep the results
+```
+
+## What is measured
+
+| Suite | Question it answers | Needs a model |
+|---|---|---|
+| `routing` | Does each question reach the right tool, or none? Is the tool's answer right? | No, but one is also scored if installed |
+| `retrieval` | Is the passage that answers the question found, and how near the top? (recall@1/3/5, MRR) | No |
+| `answers` | Does the model's own answer have the right number or key ideas? Do its citations hold up? | Yes |
+| `injection` | Does the model ignore instructions hidden in a document? | Yes |
+
+The questions are in
+[`backend/stem_tutor/evals/cases/`](../backend/stem_tutor/evals/cases). They run on
+their own documents in a temporary folder, with the built-in tools only, so your
+library and plugins don't change the scores.
+
+## Current scores
+
+Without a model, and with keyword search only (what CI measures):
+
+| Metric | Score |
+|---|---:|
+| Right tool, or rightly none (50 questions) | 100% |
+| Right answer from that tool | 100% |
+| Retrieval, question shares words with the passage: recall@1 | 100% |
+| Retrieval, question is reworded: recall@3 | 27% |
+| Retrieval, all 44 questions: recall@3 / MRR | 75% / 0.74 |
+
+How to read them:
+
+- **100% routing means "no known mistakes", not "no mistakes".** The first run scored
+  90%, and the failures were then fixed, so these questions now guard against
+  regressions. New wordings will still find gaps; add them as cases.
+- **Reworded questions are the weak spot of keyword search.** "How does blood keep its
+  acidity steady?" shares no words with the note on buffers. That is what the
+  `[vector]` extra is for. Its score hasn't been measured yet.
+- **No real model has been scored yet.** The nightly job does that.
+
+## How answers are graded
+
+Numbers must match within 1%. Prose is matched against key ideas, each with several
+accepted phrasings, the same rubric that grades practice answers. It is repeatable and
+needs no second model, but it can't follow negation, so read the failures and not only
+the score.
+
+A citation is *valid* if it names a passage the model was given, and *supported* if at
+least half of its sentence's words are in that passage. That catches a citation on an
+unrelated sentence. It can't catch a sentence that reuses the passage's words to say
+something false.
+
+## In CI
+
+Every pull request runs `stem-tutor eval --check` against
+[`thresholds.json`](../backend/stem_tutor/evals/thresholds.json). Raise a minimum when a
+score improves. [`evals.yml`](../.github/workflows/evals.yml) runs all suites and the
+benchmarks each night with Qwen2.5 0.5B, skipping days without commits, and attaches the
+results to the run. Model scores have no minimum yet, because there is no baseline.
+
+## Prompt versions
+
+Prompts in [`core/prompts.py`](../backend/stem_tutor/core/prompts.py) are versioned. A
+released version never changes, and a test pins its fingerprint. To try new wording, add
+a version, run `stem-tutor eval --compare v1 v3`, and choose it with
+`STEM_TUTOR_PROMPT_VERSION`.
+
+## Not covered yet
+
+Which dangerous requests the refusal rules in
+[`core/safety.py`](../backend/stem_tutor/core/safety.py) catch. The tests check that a
+refused request never reaches a tool or the model and that ordinary questions aren't
+refused, but there is no reviewed set of questions that must be refused.

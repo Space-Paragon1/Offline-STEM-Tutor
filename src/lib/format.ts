@@ -35,6 +35,7 @@ export function routeLabel(route: string): string {
     return step.final ? "Socratic · full answer" : `Socratic · round ${step.step}`;
   }
   if (route === "stopped") return "Stopped";
+  if (route === "refused") return "Safety";
   return "Notice";
 }
 

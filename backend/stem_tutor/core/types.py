@@ -48,15 +48,17 @@ class TutorAnswer:
     """The result of answering one question.
 
     ``route`` says what produced the answer: ``"tool:<name>"``, ``"llm"``,
-    ``"hint:2/5"`` or ``"socratic:1/4"`` (the model, on that step), or ``"error"``.
-    It is returned to the client so the UI (and evals) can tell deterministic
-    answers apart from generated ones.
+    ``"hint:2/5"`` or ``"socratic:1/4"`` (the model, on that step),
+    ``"refused"`` (a dangerous request) or ``"error"``. It is returned to
+    the client so the UI (and evals) can tell deterministic answers apart from
+    generated ones.
     """
 
     answer: str
     route: str
     citations: list[Citation] = field(default_factory=list)
     latency_ms: float = 0.0
+    trace_id: str | None = None
     tutoring: TutoringState | None = None
 
 
@@ -88,6 +90,7 @@ class DoneEvent:
     answer: str
     route: str
     latency_ms: float
+    trace_id: str | None = None  # see stem_tutor.tracing
 
 
 TutorEvent = StartEvent | TokenEvent | ErrorEvent | DoneEvent

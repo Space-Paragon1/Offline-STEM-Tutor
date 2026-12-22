@@ -20,6 +20,10 @@ _VOLUME_RE = re.compile(
     _NUM + r"\s*(ml|millilit(?:er|re)s?|cm3|l|lit(?:er|re)s?|dm3)\b", re.IGNORECASE
 )
 
+_ONE_MOLE_RE = re.compile(
+    r"\b(?:mass|weight|grams?)\b(?: \w+){0,2} (?:in|of) (?:a|one|1) (?:mole|mol)\b"
+)
+
 _TO_MOL = {"mmol": 1e-3, "mol": 1.0, "mole": 1.0, "moles": 1.0}
 _TO_GRAMS = {"mg": 1e-3, "g": 1.0, "gram": 1.0, "grams": 1.0, "kg": 1e3}
 
@@ -60,7 +64,9 @@ class MolarMassTool:
 
     def matches(self, question: str) -> bool:
         q = question.lower()
-        return "molar mass" in q or "molecular weight" in q or "formula mass" in q
+        if "molar mass" in q or "molecular weight" in q or "formula mass" in q:
+            return True
+        return bool(_ONE_MOLE_RE.search(q)) and extract_formula(question) is not None
 
     def run(self, question: str) -> ToolResult:
         formula = extract_formula(question)
@@ -120,7 +126,17 @@ class MolarityTool:
 
     def matches(self, question: str) -> bool:
         q = question.lower()
-        return "molarity" in q or "molar concentration" in q
+        if "molarity" in q or "molar concentration" in q:
+            return True
+        # "The concentration when 5 g of NaCl is made up to 1 L". A dilution or a
+        # concentration that is already known (mol/L) is a different problem.
+        return (
+            "concentration" in q
+            and "dilut" not in q
+            and "mol/" not in q
+            and _VOLUME_RE.search(q) is not None
+            and (_MASS_RE.search(q) or _MOLES_RE.search(q)) is not None
+        )
 
     def run(self, question: str) -> ToolResult:
         volume = find_quantity(_VOLUME_RE, question)

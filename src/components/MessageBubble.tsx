@@ -3,6 +3,7 @@ import { documentUrl } from "../api";
 import type { ChatMessage } from "../types";
 import { formatLatency, routeLabel } from "../lib/format";
 import { Markdown } from "./Markdown";
+import { TracePanel } from "./TracePanel";
 
 // Memoised: while an answer streams, only the message being written re-renders.
 export const MessageBubble = memo(function MessageBubble({ message }: { message: ChatMessage }) {
@@ -68,6 +69,7 @@ export const MessageBubble = memo(function MessageBubble({ message }: { message:
           </ol>
         </details>
       ) : null}
+      {!isUser && message.traceId ? <TracePanel traceId={message.traceId} /> : null}
     </article>
   );
 });

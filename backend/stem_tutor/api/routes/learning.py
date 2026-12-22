@@ -18,6 +18,7 @@ from stem_tutor.api.schemas import (
     SuggestionOut,
     WriteQuizRequest,
 )
+from stem_tutor.core.safety import REFUSAL, is_dangerous
 from stem_tutor.core.types import Subject
 from stem_tutor.learning import UnknownQuestionError, UnknownSkillError
 from stem_tutor.learning.models import MultipleChoice, Numeric, Question
@@ -104,6 +105,8 @@ def start_quiz(body: QuizRequest, services: ServicesDep) -> QuizOut:
 )
 def write_quiz(body: WriteQuizRequest, services: ServicesDep) -> QuizOut:
     """Have the local model write checked questions on any topic. This can take a while."""
+    if is_dangerous(body.topic):
+        raise HTTPException(422, REFUSAL)
     services.tutor.llm.load()
     if not services.tutor.llm.is_ready:
         raise HTTPException(503, "Writing questions needs the language model, which isn't ready.")

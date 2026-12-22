@@ -84,6 +84,7 @@ def ask(req: AskRequest, services: ServicesDep) -> AskResponse:
         route=result.route,
         citations=[CitationOut(**asdict(c)) for c in result.citations],
         latency_ms=result.latency_ms,
+        trace_id=result.trace_id,
         conversation_id=req.conversation_id,
     )
 
@@ -112,6 +113,7 @@ def _encode(event: TutorEvent, conversation_id: str | None) -> str:
             "answer": event.answer,
             "route": event.route,
             "latency_ms": event.latency_ms,
+            "trace_id": event.trace_id,
             "conversation_id": conversation_id,
         },
     )

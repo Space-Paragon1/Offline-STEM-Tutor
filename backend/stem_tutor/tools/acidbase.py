@@ -83,7 +83,10 @@ _BY_NAME = {e.name: f for f, e in ELECTROLYTES.items()} | {
 _CONC_RE = re.compile(NUMBER + r"\s*(mM|M|mol\s*/\s*L|mol\s*L-1|mol\s*dm-3|mol/dm3)(?![A-Za-z])")
 _K_RE = re.compile(r"\bK([ab])\s*(?:=|of|is)\s*" + NUMBER)
 _ION_RE = re.compile(r"\[\s*(H\+|H3O\+|OH-|OH−)\s*\]\s*(?:=|of|is)\s*" + NUMBER, re.IGNORECASE)
-_GIVEN_P_RE = re.compile(r"\bp(OH|H)\s*(?:=|is)\s*" + NUMBER, re.IGNORECASE)
+# "pH = 3", "pH is 3" or "pH 3", but not "pH 0.1 M HCl", where the number is a concentration.
+_GIVEN_P_RE = re.compile(
+    r"\bp(OH|H)\s*(?:=|is)?\s*" + NUMBER + r"(?!\d|\.\d|\s*(?:mM|M|mol)\b)", re.IGNORECASE
+)
 _STRONG_RE = re.compile(r"\bstrong\s+(acid|base)\b", re.IGNORECASE)
 _WEAK_RE = re.compile(r"\bweak\s+(acid|base)\b", re.IGNORECASE)
 

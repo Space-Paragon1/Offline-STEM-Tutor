@@ -26,10 +26,12 @@ student's laptop. No cloud APIs, no internet, no data leaving the device.
 - **Auto-graded practice** from versioned curriculum packs: multiple choice, numeric answers with units and tolerance, and short answers marked against a rubric. Chemistry and complexity questions are generated, so practice never runs out
 - **Questions on any topic**, written by the local model as validated JSON and cross-checked before you see them
 - **Knows what you know**: Bayesian Knowledge Tracing estimates mastery per skill, and FSRS spaced repetition schedules each skill's next review
+- **Measured, not assumed**: golden questions score tool routing and retrieval on every pull request ([how](docs/EVALUATION.md)), and `stem-tutor bench` times your computer
+- **See how each answer was made**: the steps, passages, exact prompt and speed, from OpenTelemetry traces that never leave the computer
 - **Progress dashboard** with mastery per skill, streaks, reviews due and a suggested next step
 
-> **Status:** Phases 1–4 of the [roadmap](docs/ROADMAP.md) are built.
-> Next up: evaluation and reliability (Phase 5).
+> **Status:** Phases 1–4 of the [roadmap](docs/ROADMAP.md) are built, and most of
+> Phase 5 (evaluation and reliability). Next: scores and benchmarks with real models.
 
 ## How it works
 
@@ -101,6 +103,8 @@ stem-tutor tools --call ph --args '{"concentration": 0.1, "species": "acetic aci
 stem-tutor mcp                             # serve the tools to MCP clients over stdio
 stem-tutor ingest                          # re-index documents
 stem-tutor models                          # list, download and choose language models
+stem-tutor eval                            # score the tutor on golden questions
+stem-tutor bench                           # measure speed and memory on this computer
 ```
 
 ### Use it from Claude Desktop or another MCP client
@@ -204,6 +208,7 @@ POST /v1/ask
 | `GET` `DELETE` | `/v1/progress` | Mastery, streak and suggestion; or reset |
 | `GET` | `/v1/tools` | Tools with the JSON Schema of their arguments |
 | `POST` | `/v1/tools/{name}/call` | Run one tool with typed arguments |
+| `GET` | `/v1/traces`, `/v1/traces/{id}` | How recent answers were made (kept in memory) |
 | `POST` | `/v1/run` | Run Python in the sandbox; returns output and an explanation |
 
 Pass `conversation_id` to `/v1/ask` or `/v1/ask/stream` and the backend loads
@@ -225,6 +230,7 @@ backend/
 ├── stem_tutor/
 │   ├── api/        FastAPI app, /v1 routes, schemas
 │   ├── core/       Tutor pipeline, prompts, domain types
+│   ├── evals/      Golden questions, metrics and benchmarks
 │   ├── learning/   Curriculum packs, grading, BKT, FSRS, practice sessions
 │   ├── llm/        Provider interface: llama.cpp, Ollama, fake
 │   ├── mcp/        Model Context Protocol server (stdio)
@@ -242,7 +248,7 @@ examples/           Example tool plugin (a template for your own)
 src/                React UI (components/, hooks/, lib/), Vitest tests
 e2e/                Playwright browser and accessibility tests
 src-tauri/          Desktop shell
-docs/               Roadmap, architecture, plugin and release guides
+docs/               Roadmap, architecture, evaluation, plugin and release guides
 ```
 
 ## Development

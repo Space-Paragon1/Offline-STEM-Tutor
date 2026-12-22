@@ -1,0 +1,256 @@
+{
+  "documents": {
+    "stacks.md": "A stack is last in, first out. push adds an item to the top and pop removes the item that was added most recently. Function calls, undo buttons and matching brackets all use one.",
+    "queues.md": "A queue is first in, first out. Items join at the back and leave from the front, so the item that has waited longest is served next. Printers and breadth-first search use queues.",
+    "linked-lists.md": "A linked list stores each item in a node that points to the next node. Inserting at the head takes constant time, but reaching the item at position k means following k pointers.",
+    "hash-tables.md": "A hash table turns a key into an array index with a hash function, so looking up a key takes constant time on average. Two keys that land on the same index collide; chaining keeps both in a small list.",
+    "binary-search.md": "Binary search finds a value in a sorted array. Compare the target with the middle element and throw away the half that cannot contain it. Each step halves what is left, so it takes O(log n) steps.",
+    "binary-trees.md": "In a binary search tree every key in the left subtree is smaller than the node and every key in the right subtree is larger. Searching a balanced tree takes O(log n) steps; an unbalanced one can degrade to O(n).",
+    "graph-search.md": "Breadth-first search visits a graph level by level and finds the path with the fewest edges. Depth-first search follows one branch as far as it goes before backtracking.",
+    "merge-sort.md": "Merge sort splits the array in half, sorts each half and merges the two sorted halves. It always takes O(n log n) time and needs O(n) extra memory for merging.",
+    "recursion-notes.md": "A recursive function calls itself on a smaller input. The base case answers the smallest input directly and stops the calls. Without it the call stack overflows.",
+    "dynamic-programming.md": "Dynamic programming solves overlapping subproblems once and stores the results in a table. Memoised Fibonacci runs in linear time instead of exponential time.",
+    "bonding.md": "An ionic bond forms when a metal transfers electrons to a non-metal and the opposite charges attract. In a covalent bond two atoms share a pair of electrons.",
+    "acid-strength.md": "A strong acid ionises completely in water, while a weak acid ionises only partly. The acid dissociation constant Ka measures how far: a larger Ka means a stronger acid.",
+    "buffers.md": "A buffer is a mixture of a weak acid and its conjugate base. It resists changes in pH because the acid neutralises added base and the conjugate base neutralises added acid.",
+    "phenol-acidity.md": "Phenol is more acidic than ethanol because the phenoxide ion is stabilised by resonance: its negative charge is delocalised over the benzene ring.",
+    "equilibrium.md": "Le Chatelier's principle: when a system at equilibrium is disturbed, it shifts to oppose the change. Raising the pressure favours the side with fewer gas molecules.",
+    "reaction-rates.md": "Reactions speed up at higher temperature because more collisions have at least the activation energy. A catalyst provides a route with a lower activation energy and is not used up.",
+    "redox.md": "Oxidation is loss of electrons and reduction is gain of electrons. The oxidising agent is the species that is itself reduced.",
+    "gas-laws.md": "The ideal gas law PV = nRT links pressure, volume, amount and temperature in kelvin. Real gases deviate at high pressure and low temperature, where molecules attract each other and take up space.",
+    "periodic-trends.md": "Across a period atomic radius decreases because nuclear charge grows while shielding stays about the same. Down a group the radius increases as new shells are added.",
+    "enthalpy.md": "An exothermic reaction releases heat, so its enthalpy change is negative. An endothermic reaction absorbs heat and has a positive enthalpy change.",
+    "discriminant.md": "The discriminant b^2 - 4ac tells how many real solutions a quadratic has: two if it is positive, one repeated if it is zero, none if it is negative.",
+    "chain-rule.md": "The chain rule differentiates a function inside another function: the derivative of f(g(x)) is f'(g(x)) times g'(x).",
+    "product-rule.md": "The product rule differentiates two functions multiplied together: (fg)' = f'g + fg'.",
+    "integration-by-parts.md": "Integration by parts reverses the product rule: the integral of u dv equals uv minus the integral of v du. Choose u so that it gets simpler when differentiated.",
+    "constant-of-integration.md": "An indefinite integral ends in + C because the derivative of any constant is zero, so infinitely many functions share the same derivative.",
+    "limits.md": "The limit of f(x) as x approaches a is the value that f(x) gets close to, even if f(a) itself is undefined. L'Hopital's rule handles the form 0/0.",
+    "matrices.md": "Two matrices can be multiplied only if the first has as many columns as the second has rows. Matrix multiplication is not commutative.",
+    "probability.md": "Two events are independent if one happening does not change the probability of the other; then the probability of both is the product of their probabilities.",
+    "logarithms.md": "A logarithm answers: to what power must the base be raised to give this number? The log of a product is the sum of the logs.",
+    "induction.md": "A proof by induction shows a statement for the first case, then shows that if it holds for n it also holds for n + 1."
+  },
+  "cases": [
+    {
+      "question": "What does pop do on a stack?",
+      "source": "stacks.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "Which structure would I use to build an undo feature?",
+      "source": "stacks.md",
+      "kind": "paraphrase"
+    },
+    {
+      "question": "Is a queue first in first out?",
+      "source": "queues.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "How are people waiting in line modelled in a program?",
+      "source": "queues.md",
+      "kind": "paraphrase"
+    },
+    {
+      "question": "How does inserting at the head of a linked list work?",
+      "source": "linked-lists.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "Why is it slow to get the tenth element when elements are chained by pointers?",
+      "source": "linked-lists.md",
+      "kind": "paraphrase"
+    },
+    {
+      "question": "What happens when two keys collide in a hash table?",
+      "source": "hash-tables.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "How can a dictionary find an entry almost instantly?",
+      "source": "hash-tables.md",
+      "kind": "paraphrase"
+    },
+    {
+      "question": "How does binary search work on a sorted array?",
+      "source": "binary-search.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "Why is guessing the middle number each time so efficient?",
+      "source": "binary-search.md",
+      "kind": "paraphrase"
+    },
+    {
+      "question": "What is the left subtree in a binary search tree?",
+      "source": "binary-trees.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "Difference between breadth-first and depth-first search",
+      "source": "graph-search.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "How do I find the shortest route through a maze?",
+      "source": "graph-search.md",
+      "kind": "paraphrase"
+    },
+    {
+      "question": "How much extra memory does merge sort need?",
+      "source": "merge-sort.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "What is the base case of a recursive function?",
+      "source": "recursion-notes.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "My function keeps invoking itself forever. What is missing?",
+      "source": "recursion-notes.md",
+      "kind": "paraphrase"
+    },
+    {
+      "question": "What is dynamic programming?",
+      "source": "dynamic-programming.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "How do I avoid computing the same thing again and again?",
+      "source": "dynamic-programming.md",
+      "kind": "paraphrase"
+    },
+    {
+      "question": "How is a covalent bond different from an ionic bond?",
+      "source": "bonding.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "What holds sodium and chlorine together in salt?",
+      "source": "bonding.md",
+      "kind": "paraphrase"
+    },
+    {
+      "question": "What does Ka say about a weak acid?",
+      "source": "acid-strength.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "How does a buffer resist changes in pH?",
+      "source": "buffers.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "How does blood keep its acidity steady?",
+      "source": "buffers.md",
+      "kind": "paraphrase"
+    },
+    {
+      "question": "Why is phenol more acidic than ethanol?",
+      "source": "phenol-acidity.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "What does Le Chatelier's principle say about pressure?",
+      "source": "equilibrium.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "How does a catalyst change the activation energy?",
+      "source": "reaction-rates.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "Why does food spoil faster when it is warm?",
+      "source": "reaction-rates.md",
+      "kind": "paraphrase"
+    },
+    {
+      "question": "What is an oxidising agent?",
+      "source": "redox.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "What happens to iron atoms when they rust?",
+      "source": "redox.md",
+      "kind": "paraphrase"
+    },
+    {
+      "question": "When do real gases deviate from the ideal gas law?",
+      "source": "gas-laws.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "Why does atomic radius decrease across a period?",
+      "source": "periodic-trends.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "Is the enthalpy change of an exothermic reaction negative?",
+      "source": "enthalpy.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "Why does a cold pack feel cold?",
+      "source": "enthalpy.md",
+      "kind": "paraphrase"
+    },
+    {
+      "question": "What does the discriminant tell us about a quadratic?",
+      "source": "discriminant.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "How do I use the chain rule?",
+      "source": "chain-rule.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "How do I differentiate nested functions?",
+      "source": "chain-rule.md",
+      "kind": "paraphrase"
+    },
+    {
+      "question": "How do I choose u in integration by parts?",
+      "source": "integration-by-parts.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "Why do we add + C to an indefinite integral?",
+      "source": "constant-of-integration.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "When can I use L'Hopital's rule?",
+      "source": "limits.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "When can two matrices be multiplied?",
+      "source": "matrices.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "What are independent events in probability?",
+      "source": "probability.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "If I flip heads twice, is tails more likely next?",
+      "source": "probability.md",
+      "kind": "paraphrase"
+    },
+    {
+      "question": "What is the log of a product?",
+      "source": "logarithms.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "How does proof by induction work?",
+      "source": "induction.md",
+      "kind": "keyword"
+    }
+  ]
+}

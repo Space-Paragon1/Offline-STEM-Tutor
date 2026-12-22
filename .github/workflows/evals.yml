@@ -1,0 +1,84 @@
+name: Nightly evaluation
+
+# Scores the tutor with a small real model. Routing and retrieval are also checked on
+# every pull request (see ci.yml); this adds what needs a model: answers, citations,
+# tool choice and resistance to instructions hidden in documents.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Model to evaluate
+        type: choice
+        options: [qwen2.5-0.5b, qwen2.5-1.5b]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evals
+
+defaults:
+  run:
+    shell: bash # with pipefail, so a failed evaluation isn't hidden by tee
+
+env:
+  MODEL: ${{ inputs.model || 'qwen2.5-0.5b' }}
+
+jobs:
+  changed:
+    name: Anything new?
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+      # A day without commits would only repeat yesterday's scores.
+      - id: check
+        run: |
+          age=$(( $(date +%s) - $(git log -1 --format=%ct) ))
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "$age" -lt 90000 ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  evaluate:
+    name: Evaluate
+    needs: changed
+    if: needs.changed.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+      # The extra index has ready-made CPU builds, so nothing is compiled.
+      - run: >-
+          pip install -e "backend[llm]"
+          --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+      - uses: actions/cache@v4
+        with:
+          path: backend/models
+          key: model-${{ env.MODEL }}-${{ hashFiles('backend/stem_tutor/models/catalog.py') }}
+      # The cache holds only this model. Downloads are checked against the pinned SHA-256.
+      - name: Get the model
+        run: |
+          ls backend/models/*.gguf || stem-tutor models --download "$MODEL"
+          echo "STEM_TUTOR_MODEL_PATH=$(ls "$PWD"/backend/models/*.gguf)" >> "$GITHUB_ENV"
+      - name: Evaluate
+        run: |
+          stem-tutor eval --check --json eval.json | tee eval.txt
+          { echo '```text'; cat eval.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Benchmark
+        if: always()
+        run: stem-tutor bench --json bench.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evaluation
+          path: |
+            eval.json
+            bench.json

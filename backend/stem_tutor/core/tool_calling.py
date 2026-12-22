@@ -271,6 +271,23 @@ _AMOUNT_WORDS_RE = re.compile(
 )
 
 
+_CONCEPT_RE = re.compile(
+    r"^\W*(?:why|when|explain|define|describe|how (?:does|do|is|are))\b"
+    r"|\b(?:means?|meaning|definition|measures?|difference|used for)\b"
+    r"|^\W*what(?:'s| is| are)(?: (?!of\b|for\b)[\w-]+){1,4}\W*$",
+    re.IGNORECASE,
+)
+
+
+def asks_for_explanation(question: str) -> bool:
+    """ "What does molar mass mean?" rather than "What is the molar mass of salt?".
+
+    Both mention a tool's subject, but only the second is missing a value the student
+    could give. Anything with a number in it is treated as a calculation.
+    """
+    return _CONCEPT_RE.search(question) is not None and not re.search(r"\d", question)
+
+
 def looks_computable(question: str) -> bool:
     """Is it worth asking the model for a tool?
 
