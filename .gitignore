@@ -60,12 +60,16 @@ backend/*.pickle
 # Built by `stem-tutor ingest`; regenerate instead of committing
 backend/data/index/
 
+# The built web app, copied in by `make ui` so the server can serve it
+backend/stem_tutor/ui/
+
 # =========================
 # Node / Frontend
 # =========================
 node_modules/
 dist/
 dist-ssr/
+/site/
 test-results/
 playwright-report/
 .vite/

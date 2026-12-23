@@ -131,15 +131,15 @@ tool-routing accuracy and answer faithfulness, gating every PR in CI.*
 
 ---
 
-## Phase 6 — Distribution and v1.0
+## Phase 6 — Distribution and v1.0 (in progress)
 
 **Goal:** a non-technical student can install it in two minutes.
 
 - [ ] Bundle the Python backend as a **Tauri sidecar** (PyInstaller), started and stopped by the desktop app
 - [ ] Signed installers for Windows, macOS and Linux built by a GitHub Actions release workflow, with auto-update
-- [ ] **Docker image** and `docker compose` for "classroom server" mode on a school LAN
-- [ ] Documentation site (MkDocs Material): quick start, user guide, plugin guide, API reference generated from OpenAPI
-- [ ] Semantic versioning, release notes, issue and PR templates, code of conduct, security policy
+- [x] **Docker image** and `docker compose` for [classroom mode](CLASSROOM.md): the backend serves the web app, each student has their own chats and progress, and shared settings are locked
+- [x] Documentation site (MkDocs Material): quick start, user guide, plugin guide, API reference generated from OpenAPI
+- [ ] Semantic versioning, release notes, issue and PR templates, code of conduct, security policy *(still to do: a release workflow that publishes the notes)*
 - [ ] Launch: demo GIF and video, landing page, write-up post, Show HN / Reddit
 
 **Resume line:** *Shipped v1.0 as signed cross-platform installers with an

@@ -22,11 +22,14 @@ def _serve(args: argparse.Namespace) -> int:
     import uvicorn
 
     s = get_settings()
+    host, port = args.host or s.host, args.port or s.port
+    if s.ui_dir is not None and (s.ui_dir / "index.html").is_file():
+        print(f"Offline STEM Tutor: http://{'localhost' if host == '0.0.0.0' else host}:{port}")
     uvicorn.run(
         "stem_tutor.api.app:create_app",
         factory=True,
-        host=args.host or s.host,
-        port=args.port or s.port,
+        host=host,
+        port=port,
         reload=args.reload,
         log_level=s.log_level.lower(),
     )

@@ -32,7 +32,8 @@ type Props = {
   onDelete: (id: string) => void;
   onRename: (id: string, title: string) => void;
   onOpenLibrary: () => void;
-  onOpenModels: () => void;
+  /** Missing in classroom mode, where the teacher chooses the model. */
+  onOpenModels?: () => void;
   documentCount: number;
 };
 
@@ -173,9 +174,11 @@ export function Sidebar(props: Props) {
         <button className="button block" onClick={props.onOpenLibrary}>
           Library <span className="countBadge">{props.documentCount}</span>
         </button>
-        <button className="button block" onClick={props.onOpenModels}>
-          Models
-        </button>
+        {props.onOpenModels ? (
+          <button className="button block" onClick={props.onOpenModels}>
+            Models
+          </button>
+        ) : null}
       </div>
     </aside>
   );

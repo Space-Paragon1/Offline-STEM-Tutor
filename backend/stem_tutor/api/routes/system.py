@@ -40,10 +40,11 @@ def health(services: ServicesDep) -> HealthResponse:
             chunks=len(t.retriever.chunks),
             documents=len({c.source for c in t.retriever.chunks}),
             vectors=t.retriever.has_vectors,
-            docs_dir=str(t.settings.docs_dir),
+            docs_dir="" if t.settings.classroom else str(t.settings.docs_dir),
         ),
         tools=len(t.tools),
         code_runner=t.settings.enable_code_runner,
+        classroom=t.settings.classroom,
     )
 
 

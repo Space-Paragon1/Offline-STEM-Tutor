@@ -366,7 +366,9 @@ variables with the `STEM_TUTOR_` prefix or a `.env` file. The most useful ones:
 | `STEM_TUTOR_N_CTX` | `2048` | Context window |
 | `STEM_TUTOR_ENABLE_VECTOR_SEARCH` | `true` | Turn off to use BM25 only |
 | `STEM_TUTOR_EMBEDDING_MODEL` | `all-MiniLM-L6-v2` | sentence-transformers model |
-| `STEM_TUTOR_PROMPT_VERSION` | `v1` | Prompt wording: `v1`, or the shorter `v2` |
+| `STEM_TUTOR_PROMPT_VERSION` | `v2` | Prompt wording: `v2`, or the longer original `v1` |
+| `STEM_TUTOR_CLASSROOM` | `false` | Many students on one server; see [CLASSROOM.md](CLASSROOM.md) |
+| `STEM_TUTOR_UI_DIR` | in the package | The built web app, served at `/` when it exists |
 | `STEM_TUTOR_ENABLE_TRACING` | `true` | Keep recent traces in memory |
 | `STEM_TUTOR_RETRIEVAL_TOP_K` | `3` | Chunks put in the prompt |
 | `STEM_TUTOR_DATA_DIR` | `backend/data` | Holds `docs/`, `index/`, `packs/` and `tutor.db`. `~/.stem-tutor/data` when installed with pip |

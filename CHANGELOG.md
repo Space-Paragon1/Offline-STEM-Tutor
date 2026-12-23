@@ -4,6 +4,23 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- The backend serves the web app, so `stem-tutor serve` is all it takes. `make ui` builds
+  it into the package.
+- Classroom mode (`STEM_TUTOR_CLASSROOM`) for many students on one server: separate chats
+  and progress for each browser, and no access to documents, models, traces or the
+  code runner. See `docs/CLASSROOM.md`.
+- A Docker image, and `docker compose up` for a classroom.
+- A documentation site with an API reference generated from the code.
+- A security policy, a code of conduct, and issue and pull request templates.
+
+### Changed
+- Prompt `v2` is the default. It scored at least as well as `v1` on both models measured,
+  and small models no longer repeat its format back. Set `STEM_TUTOR_PROMPT_VERSION=v1`
+  for the old wording.
+
 ## [0.8.0] — Phase 5: evaluation and reliability
 
 ### Added

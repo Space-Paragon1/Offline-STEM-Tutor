@@ -39,7 +39,7 @@ def test_generated_answer_is_traced(tutor: Tutor, fake_llm: FakeProvider) -> Non
     assert retrieve.attributes["sources"][0].startswith("phenol.txt")
     assert "resonance" in " ".join(retrieve.attributes["texts"])
     assert generate.attributes["prompt"] == fake_llm.prompts[-1]
-    assert generate.attributes["prompt_version"] == "v1"
+    assert generate.attributes["prompt_version"] == "v2"
     assert generate.attributes["gen_ai.usage.output_tokens"] > 0
     for span in record.spans:
         assert span.start_ms >= 0

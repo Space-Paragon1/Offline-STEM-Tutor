@@ -31,6 +31,11 @@ class Services:
 
 def get_services(request: Request) -> Services:
     services: Services = request.app.state.services
+    student: str | None = getattr(request.state, "student", None)
+    if student is not None:  # set by ClassroomMiddleware
+        from stem_tutor.api.classroom import services_for
+
+        return services_for(services, student)
     return services
 
 

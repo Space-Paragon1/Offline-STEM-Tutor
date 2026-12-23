@@ -1,0 +1,27 @@
+name: Wrong answer
+description: The tutor answered a question incorrectly
+labels: [wrong answer]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: The question, exactly as you typed it
+    validations:
+      required: true
+  - type: textarea
+    id: answer
+    attributes:
+      label: What the tutor answered, and what is right
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: The label on the answer
+      description: For example `tool:molar_mass` or `llm`. Wrong tool answers are always bugs.
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Language model, if the label is `llm`

@@ -19,10 +19,15 @@ function describe(p: IndexProgress): string {
   return `Reading ${p.current} (${p.done + 1} of ${p.total})`;
 }
 
-type Props = { onClose: () => void; onChanged: () => void };
+type Props = {
+  onClose: () => void;
+  onChanged: () => void;
+  /** Classroom mode: students can open documents, and the teacher manages them. */
+  readOnly?: boolean;
+};
 
 /** Manage the documents the tutor searches: upload, open, remove. */
-export function LibraryPanel({ onClose, onChanged }: Props) {
+export function LibraryPanel({ onClose, onChanged, readOnly = false }: Props) {
   const [docs, setDocs] = useState<DocumentInfo[] | null>(null);
   const [busy, setBusy] = useState<string>("");
   const [error, setError] = useState("");
@@ -106,36 +111,40 @@ export function LibraryPanel({ onClose, onChanged }: Props) {
           </button>
         </header>
         <p className="muted small">
-          The tutor searches these files and cites them in its answers. PDF, Markdown and text.
-          Untick a file to leave it out without deleting it.
+          The tutor searches these files and cites them in its answers. PDF, Markdown and text.{" "}
+          {readOnly
+            ? "Your teacher chooses the files."
+            : "Untick a file to leave it out without deleting it."}
         </p>
 
-        <div
-          className={`dropzone ${dragging ? "dragging" : ""}`}
-          onDragOver={(e) => {
-            e.preventDefault();
-            setDragging(true);
-          }}
-          onDragLeave={() => setDragging(false)}
-          onDrop={onDrop}
-        >
-          <p>Drop files here or</p>
-          <button className="button" onClick={() => input.current?.click()} disabled={!!busy}>
-            Choose files
-          </button>
-          <input
-            ref={input}
-            type="file"
-            accept={ACCEPT}
-            multiple
-            hidden
-            data-testid="library-file-input"
-            onChange={(e) => {
-              upload(e.target.files);
-              e.target.value = "";
+        {readOnly ? null : (
+          <div
+            className={`dropzone ${dragging ? "dragging" : ""}`}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragging(true);
             }}
-          />
-        </div>
+            onDragLeave={() => setDragging(false)}
+            onDrop={onDrop}
+          >
+            <p>Drop files here or</p>
+            <button className="button" onClick={() => input.current?.click()} disabled={!!busy}>
+              Choose files
+            </button>
+            <input
+              ref={input}
+              type="file"
+              accept={ACCEPT}
+              multiple
+              hidden
+              data-testid="library-file-input"
+              onChange={(e) => {
+                upload(e.target.files);
+                e.target.value = "";
+              }}
+            />
+          </div>
+        )}
 
         <div role="status" className="small">
           {busy ? <p>{progress ? describe(progress) : busy}</p> : null}
@@ -163,6 +172,7 @@ export function LibraryPanel({ onClose, onChanged }: Props) {
                 <input
                   type="checkbox"
                   checked={d.enabled}
+                  disabled={readOnly}
                   onChange={() => void toggle(d)}
                   aria-label={`Search ${d.name}`}
                 />
@@ -175,7 +185,7 @@ export function LibraryPanel({ onClose, onChanged }: Props) {
                 </span>
                 {d.origin === "pack" ? (
                   <span className="muted small">from pack</span>
-                ) : (
+                ) : readOnly ? null : (
                   <button
                     className="iconButton danger"
                     aria-label={`Remove ${d.name}`}

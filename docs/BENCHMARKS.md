@@ -44,6 +44,10 @@ A later run landed on a 4-core runner with the same processor type and 15.6 GB R
 the cores by default, so that run had twice the threads. The model was also given its
 prompt in chat format by then, so the two runs aren't a pure hardware comparison.
 
+Qwen2.5 1.5B (Q4_K_M), on a runner with 4 cores of a faster processor (AMD EPYC 9V45) and
+15.6 GB RAM: first token 1.9 s, whole answer 4.8 s, 35 tokens per second (all p50), with a
+peak of 1.9 GB of memory.
+
 ## Reading the numbers
 
 Times vary with what else the computer is doing: repeated runs on this one differed by

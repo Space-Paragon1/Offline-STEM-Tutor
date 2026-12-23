@@ -28,7 +28,8 @@ def home_dir(package_parent: Path) -> Path:
     return Path.home() / ".stem-tutor"
 
 
-HOME_DIR = home_dir(Path(__file__).resolve().parent.parent)
+PACKAGE_DIR = Path(__file__).resolve().parent
+HOME_DIR = home_dir(PACKAGE_DIR.parent)
 
 
 class Settings(BaseSettings):
@@ -50,6 +51,14 @@ class Settings(BaseSettings):
             "http://127.0.0.1:5173",
             "tauri://localhost",
         ]
+    )
+
+    ui_dir: Path | None = Field(
+        PACKAGE_DIR / "ui", description="The built web app, served at / when the folder exists."
+    )
+    classroom: bool = Field(
+        False,
+        description="Many students on one server: separate chats, and no shared settings.",
     )
 
     # --- LLM ----------------------------------------------------------------
@@ -74,7 +83,7 @@ class Settings(BaseSettings):
     )
 
     # --- Prompts and tracing ------------------------------------------------
-    prompt_version: str = Field("v1", description="Prompt wording; see core/prompts.py.")
+    prompt_version: str = Field("v2", description="Prompt wording; see core/prompts.py.")
     enable_tracing: bool = Field(
         True, description="Keep recent traces in memory for the app's debug panel."
     )

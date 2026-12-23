@@ -79,6 +79,7 @@ class HealthResponse(BaseModel):
     index: IndexStatus
     tools: int
     code_runner: bool = Field(description="Whether POST /v1/run is enabled.")
+    classroom: bool = Field(description="Whether students share this server.")
 
 
 class ToolInfo(BaseModel):

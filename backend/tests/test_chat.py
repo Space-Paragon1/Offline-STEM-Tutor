@@ -20,7 +20,7 @@ def test_the_prompt_becomes_one_user_message() -> None:
     prompt = build_prompt(Subject.CS, "What is a stack?", Mode.EXPLAIN)
     (message,) = to_messages(prompt)
     assert message["role"] == "user"
-    assert "offline Computer Science tutor" in message["content"]
+    assert "a computer science tutor" in message["content"]
     assert message["content"].endswith("What is a stack?\n</USER_QUESTION>")
 
 
