@@ -5,7 +5,7 @@
 
 use std::time::Duration;
 
-use tauri::{ipc::Channel, AppHandle, Config, Manager};
+use tauri::{ipc::Channel, AppHandle, Config};
 use tauri_plugin_updater::{Error, Update, UpdaterExt};
 
 pub fn enabled(config: &Config) -> bool {

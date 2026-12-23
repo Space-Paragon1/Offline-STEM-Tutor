@@ -150,8 +150,10 @@ jobs:
           name: installer-${{ runner.os }}
           path: out/
           if-no-files-found: error
-      # Last, so that a missing change doesn't hide other problems. It prints the change.
+      # Last, so that a missing change doesn't hide other problems. It prints the change,
+      # even if something else failed.
       - name: Cargo.lock is up to date
+        if: ${{ !cancelled() }}
         run: git diff --exit-code src-tauri/Cargo.lock
 
   release:
