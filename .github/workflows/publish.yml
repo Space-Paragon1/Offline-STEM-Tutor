@@ -40,13 +40,14 @@ jobs:
       - name: Build the web app
         if: inputs.package == 'stem-tutor'
         run: npm ci && make ui
+      # Not into dist/, where the web app's own build is.
       - name: Build
-        run: python -m build --outdir dist "$FOLDER"
-      - run: twine check --strict dist/*
+        run: python -m build --outdir packages "$FOLDER"
+      - run: twine check --strict packages/*
       - uses: actions/upload-artifact@v4
         with:
           name: dist
-          path: dist/
+          path: packages/
 
   publish:
     needs: build
