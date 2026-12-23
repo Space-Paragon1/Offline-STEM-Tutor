@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stem-tutor"
-version = "0.8.0"
+version = "0.9.0"
 description = "Offline-first AI tutor for Computer Science, Chemistry and Math: local LLM, hybrid RAG, and deterministic tools."
 readme = "README.md"
 license = "MIT"

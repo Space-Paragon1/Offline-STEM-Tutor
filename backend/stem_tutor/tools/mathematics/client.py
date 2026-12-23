@@ -35,7 +35,8 @@ class MathWorker:
 
     def _start(self) -> subprocess.Popen[str]:
         return subprocess.Popen(
-            [sys.executable, "-I", "-X", "utf8", "-m", "stem_tutor.tools.mathematics.worker"],
+            # -B: the desktop app's signature breaks if Python writes files next to its modules.
+            [sys.executable, "-I", "-B", "-X", "utf8", "-m", "stem_tutor.tools.mathematics.worker"],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,

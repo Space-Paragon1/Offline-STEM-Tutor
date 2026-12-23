@@ -57,7 +57,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await check(page, "question");
       const text = page.getByLabel("Your answer");
       if (await text.count()) await text.fill("1");
-      else await page.getByRole("radio", { name: /^A/ }).or(page.locator(".option")).last().click();
+      else await page.locator(".option").last().click();
       await page.getByRole("button", { name: "Check answer" }).click();
       await expect(page.locator(".feedback")).toBeVisible();
       await check(page, "feedback");

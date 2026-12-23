@@ -32,7 +32,7 @@ student's laptop. No cloud APIs, no internet, no data leaving the device.
 - **Progress dashboard** with mastery per skill, streaks, reviews due and a suggested next step
 
 > **Status:** Phases 1–4 of the [roadmap](docs/ROADMAP.md) are built, most of Phase 5
-> (evaluation), and the first half of Phase 6 (distribution). Next: installers for the desktop app.
+> (evaluation), and most of Phase 6 (distribution). Next: signed installers, automatic updates and the launch.
 
 ## How it works
 
@@ -88,7 +88,11 @@ STEM_TUTOR_LLM_PROVIDER=ollama make serve
 
 Pre-built `llama-cpp-python` wheels are listed on its
 [releases page](https://github.com/abetlen/llama-cpp-python/releases) if a build
-from source fails. Run the desktop app with `npm run tauri dev` (needs Rust).
+from source fails.
+
+**Desktop app** (needs [Rust](https://www.rust-lang.org/tools/install)): `npm run tauri dev` uses the
+backend from `make serve`. `npm run desktop:build` makes an installer with its own Python
+and backend inside.
 
 ### Command line
 

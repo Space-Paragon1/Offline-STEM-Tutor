@@ -25,6 +25,8 @@ def _serve(args: argparse.Namespace) -> int:
     host, port = args.host or s.host, args.port or s.port
     if s.ui_dir is not None and (s.ui_dir / "index.html").is_file():
         print(f"Offline STEM Tutor: http://{'localhost' if host == '0.0.0.0' else host}:{port}")
+    if args.exit_with_parent:
+        return _serve_for_app(host, port, s.log_level.lower())
     uvicorn.run(
         "stem_tutor.api.app:create_app",
         factory=True,
@@ -34,6 +36,57 @@ def _serve(args: argparse.Namespace) -> int:
         log_level=s.log_level.lower(),
     )
     return 0
+
+
+def _wait_until_stdin_closes() -> None:
+    if sys.platform != "win32":
+        sys.stdin.buffer.read()
+        return
+    # On Windows a waiting read locks the pipe, and loading a library (NumPy, llama.cpp)
+    # looks at standard input too. Both would hang, so check without reading.
+    import ctypes
+    import msvcrt
+    import time
+
+    peek = ctypes.WinDLL("kernel32").PeekNamedPipe
+    peek.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_ulong, *[ctypes.c_void_p] * 3]
+    handle = msvcrt.get_osfhandle(sys.stdin.fileno())
+    while peek(handle, None, 0, None, None, None):  # fails once the other end is closed
+        time.sleep(0.25)
+
+
+def _serve_for_app(host: str, port: int, log_level: str) -> int:
+    """Serve until standard input closes.
+
+    The desktop app holds the other end, and the system closes it however the app ends,
+    even in a crash, so the server never stays behind on its own.
+    """
+    import os
+    import threading
+
+    import uvicorn
+
+    server = uvicorn.Server(
+        uvicorn.Config(
+            "stem_tutor.api.app:create_app",
+            factory=True,
+            host=host,
+            port=port,
+            log_level=log_level,
+            timeout_graceful_shutdown=2,  # an answer may be streaming to a closed window
+        )
+    )
+
+    def wait_for_parent() -> None:
+        _wait_until_stdin_closes()
+        server.should_exit = True
+
+    threading.Thread(target=wait_for_parent, name="parent-watcher", daemon=True).start()
+    server.run()
+    sys.stdout.flush()
+    sys.stderr.flush()
+    # A thread may still be inside the model, and a normal exit would wait for it.
+    os._exit(0 if server.started else 1)
 
 
 def _ingest(_: argparse.Namespace) -> int:
@@ -294,6 +347,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--host")
     p.add_argument("--port", type=int)
     p.add_argument("--reload", action="store_true", help="Restart on code changes (dev)")
+    p.add_argument(
+        "--exit-with-parent",
+        action="store_true",
+        help="Stop when standard input closes (used by the desktop app)",
+    )
     p.set_defaults(func=_serve)
 
     p = sub.add_parser("ingest", help="Index the documents in the docs folder")
