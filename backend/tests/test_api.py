@@ -6,7 +6,8 @@ from fastapi.testclient import TestClient
 
 from stem_tutor.config import Settings
 from stem_tutor.core.tutor import Tutor
-from stem_tutor.core.types import Subject
+from stem_tutor.core.types import Mode, Subject
+from stem_tutor.evals.cases import load_cases
 from stem_tutor.llm.fake import FakeProvider
 from stem_tutor.llm.llama_cpp import LlamaCppProvider
 from stem_tutor.rag.hybrid import HybridRetriever
@@ -117,8 +118,66 @@ def test_missing_model_degrades_gracefully(settings: Settings, tmp_path: Path) -
     # ...and LLM questions explain what's wrong instead of crashing.
     answer = tutor.ask("explain recursion")
     assert answer.route == "error"
-    assert "Model file not found" in answer.answer
+    assert "download a model under **Models**" in answer.answer
+    assert str(tmp_path) not in answer.answer  # a file path helps no student
     assert llm.error is not None
+
+    # A question for another subject's tool is sent there.
+    answer = tutor.ask("Balance C3H8 + O2 -> CO2 + H2O", subject=Subject.CS)
+    assert answer.suggested_subject is Subject.CHEM
+    assert "Switch to **Chemistry**" in answer.answer
+
+    # Students can't download a model in a classroom.
+    shared = settings.model_copy(update={"classroom": True})
+    tutor = Tutor(shared, llm, retriever, default_registry(load_plugins=False))
+    answer = tutor.ask("explain recursion")
+    assert "tell your teacher" in answer.answer
+    assert "**Models**" not in answer.answer
+
+
+def test_a_model_that_fails_to_load_says_why(settings: Settings) -> None:
+    class Broken(FakeProvider):
+        is_ready = False
+        error = "Failed to load model: not enough memory"
+
+    tutor = Tutor(settings, Broken(), HybridRetriever(settings.index_dir), default_registry())
+    assert "not enough memory" in tutor.ask("explain recursion").answer
+
+
+def test_suggests_the_subject_whose_tool_can_answer(settings: Settings) -> None:
+    tutor = Tutor(
+        settings,
+        FakeProvider(),
+        HybridRetriever(settings.index_dir),
+        default_registry(load_plugins=False),
+    )
+    answer = tutor.ask("Solve x^2 - 5x + 6 = 0", subject=Subject.CS)
+    assert answer.route == "llm"  # the model still answers
+    assert answer.suggested_subject is Subject.MATH
+
+    for question, subject, mode in [
+        ("Solve x^2 - 5x + 6 = 0", Subject.MATH, Mode.EXPLAIN),  # already there
+        ("Solve x^2 - 5x + 6 = 0", Subject.CS, Mode.QUIZ),
+        ("Balance a binary search tree", Subject.CS, Mode.EXPLAIN),
+        ("Why do we balance equations?", Subject.CS, Mode.EXPLAIN),
+    ]:
+        assert tutor.ask(question, subject, mode).suggested_subject is None
+
+
+def test_the_right_subject_for_every_golden_question(settings: Settings) -> None:
+    tutor = Tutor(
+        settings,
+        FakeProvider(),
+        HybridRetriever(settings.index_dir),
+        default_registry(load_plugins=False),
+    )
+    for case in load_cases().routing:
+        for subject in set(Subject) - {case.subject}:
+            found = tutor.other_subject(case.question, subject)
+            if case.tool is None:
+                assert found is None, case.question
+            elif not case.needs_model and not tutor.tools.find(case.question, subject):
+                assert found is case.subject, case.question
 
 
 def test_empty_question_after_strip(settings: Settings) -> None:

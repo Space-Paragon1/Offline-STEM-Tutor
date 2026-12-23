@@ -184,7 +184,7 @@ export default function App() {
     }
   }
 
-  async function send(text = question) {
+  async function send(text = question, about = subject) {
     const q = text.trim();
     if (!q || streaming) return;
     setQuestion("");
@@ -193,7 +193,7 @@ export default function App() {
     const botKey = newKey();
     setMessages((prev) => [
       ...prev,
-      { key: newKey(), role: "user", content: q, subject },
+      { key: newKey(), role: "user", content: q, subject: about },
       { key: botKey, role: "assistant", content: "", streaming: true },
     ]);
     const update = (patch: (m: ChatMessage) => Partial<ChatMessage>) =>
@@ -205,13 +205,18 @@ export default function App() {
     try {
       let conversationId = activeId;
       if (!conversationId) {
-        conversationId = (await createConversation(subject, mode)).id;
+        conversationId = (await createConversation(about, mode)).id;
         setActiveId(conversationId);
       }
       await streamAsk(
-        { question: q, subject, mode, conversation_id: conversationId },
+        { question: q, subject: about, mode, conversation_id: conversationId },
         {
-          onStart: (e) => update(() => ({ citations: e.citations, route: e.route })),
+          onStart: (e) =>
+            update(() => ({
+              citations: e.citations,
+              route: e.route,
+              suggestedSubject: e.suggested_subject,
+            })),
           onToken: (t) => update((m) => ({ content: m.content + t })),
           onDone: (e) =>
             update(() => ({
@@ -267,6 +272,8 @@ export default function App() {
   // In Hints and Socratic mode, offer the next step under the latest answer.
   const latest = messages[messages.length - 1];
   const step = streaming ? null : parseStep(latest?.route);
+  const suggested = streaming ? null : latest?.suggestedSubject;
+  const asked = messages[messages.length - 2]?.content;
   const dot = offline ? "bad" : health?.llm.ready ? "good" : "warn";
 
   return (
@@ -384,6 +391,25 @@ export default function App() {
                         onClick={() => void send("Show me the full solution")}
                       >
                         Show the solution
+                      </button>
+                    </div>
+                  ) : null}
+                  {suggested && suggested !== subject && asked ? (
+                    <div className="nextSteps">
+                      <button
+                        className="button"
+                        onClick={() => {
+                          setSubject(suggested);
+                          void send(asked, suggested);
+                        }}
+                      >
+                        Get the exact answer in {SUBJECT_NAMES[suggested]}
+                      </button>
+                    </div>
+                  ) : needsModel && !streaming && latest?.route === "error" ? (
+                    <div className="nextSteps">
+                      <button className="button" onClick={() => setModelsOpen(true)}>
+                        Choose a model
                       </button>
                     </div>
                   ) : null}

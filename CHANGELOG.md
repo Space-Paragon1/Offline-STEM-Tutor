@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- When a question belongs to another subject, such as an equation to balance while Computer
+  Science is selected, a button asks it again there and gets the exact answer. API clients
+  get it as `suggested_subject`.
+
+### Changed
+- Without a model, the tutor says so in plain words, with a button to choose one, in place
+  of a file path.
+- Phi-3 Mini is recommended for computers with 16 GB of memory. With 8 GB the app
+  recommends Qwen2.5 1.5B, which leaves room for other apps.
+
 ## [0.9.0] — Phase 6: distribution
 
 ### Added

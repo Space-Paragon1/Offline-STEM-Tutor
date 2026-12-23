@@ -86,6 +86,7 @@ def ask(req: AskRequest, services: ServicesDep) -> AskResponse:
         latency_ms=result.latency_ms,
         trace_id=result.trace_id,
         conversation_id=req.conversation_id,
+        suggested_subject=result.suggested_subject,
     )
 
 
@@ -103,6 +104,7 @@ def _encode(event: TutorEvent, conversation_id: str | None) -> str:
                 "route": event.route,
                 "citations": [asdict(c) for c in event.citations],
                 "conversation_id": conversation_id,
+                "suggested_subject": event.suggested_subject,
             },
         )
     if isinstance(event, ErrorEvent):

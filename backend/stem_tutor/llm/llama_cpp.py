@@ -51,6 +51,11 @@ class LlamaCppProvider:
         return None if self._switching else self._error
 
     @property
+    def needs_download(self) -> bool:
+        """Whether the only thing missing is a model file."""
+        return self.error is not None and not self.model_path.exists()
+
+    @property
     def model_name(self) -> str | None:
         return self.model_path.name
 

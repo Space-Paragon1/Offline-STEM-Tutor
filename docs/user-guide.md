@@ -4,7 +4,8 @@
 
 Choose a subject, type a question and press Enter. The label on each answer says where it
 came from: `tool:…` means it was calculated, and `llm` means the language model wrote it.
-Open **How this was answered** to see each step and the passages it read.
+If you ask in the wrong subject, a button offers the exact answer in the right one. Open
+**How this was answered** to see each step and the passages it read.
 
 | Mode | What the tutor does |
 |---|---|

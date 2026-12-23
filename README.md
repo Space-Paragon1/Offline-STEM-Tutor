@@ -162,7 +162,7 @@ curl -N -X POST http://127.0.0.1:8123/v1/ask/stream \
 
 ```text
 event: start
-data: {"route": "llm", "citations": [{"source": "Phenol.pdf", "page": 12, ...}], "conversation_id": null}
+data: {"route": "llm", "citations": [{"source": "Phenol.pdf", "page": 12, ...}], "conversation_id": null, "suggested_subject": null}
 
 event: token
 data: {"text": "Phenol"}

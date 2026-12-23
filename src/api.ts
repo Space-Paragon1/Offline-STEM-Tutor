@@ -277,7 +277,13 @@ export const deleteModel = (filename: string) =>
 
 // --- Asking -------------------------------------------------------------------
 export type StreamHandlers = {
-  onStart?: (e: { route: string; citations: Citation[]; conversation_id: string | null }) => void;
+  onStart?: (e: {
+    route: string;
+    citations: Citation[];
+    conversation_id: string | null;
+    /** Another subject whose tools can answer this question exactly. */
+    suggested_subject?: Subject | null;
+  }) => void;
   onToken?: (text: string) => void;
   onError?: (message: string) => void;
   onDone?: (e: {
