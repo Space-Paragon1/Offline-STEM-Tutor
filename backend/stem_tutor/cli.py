@@ -38,6 +38,23 @@ def _serve(args: argparse.Namespace) -> int:
     return 0
 
 
+def _wait_until_stdin_closes() -> None:
+    if sys.platform != "win32":
+        sys.stdin.buffer.read()
+        return
+    # On Windows a waiting read locks the pipe, and loading a library (NumPy, llama.cpp)
+    # looks at standard input too. Both would hang, so check without reading.
+    import ctypes
+    import msvcrt
+    import time
+
+    peek = ctypes.WinDLL("kernel32").PeekNamedPipe
+    peek.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_ulong, *[ctypes.c_void_p] * 3]
+    handle = msvcrt.get_osfhandle(sys.stdin.fileno())
+    while peek(handle, None, 0, None, None, None):  # fails once the other end is closed
+        time.sleep(0.25)
+
+
 def _serve_for_app(host: str, port: int, log_level: str) -> int:
     """Serve until standard input closes.
 
@@ -61,7 +78,7 @@ def _serve_for_app(host: str, port: int, log_level: str) -> int:
     )
 
     def wait_for_parent() -> None:
-        sys.stdin.buffer.read()
+        _wait_until_stdin_closes()
         server.should_exit = True
 
     threading.Thread(target=wait_for_parent, name="parent-watcher", daemon=True).start()

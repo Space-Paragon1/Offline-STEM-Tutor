@@ -34,7 +34,8 @@ def wait(what: str, seconds: float, done: Any) -> None:
         if time.monotonic() > deadline:
             raise SystemExit(f"FAILED: {what} after {seconds:.0f} s")
         time.sleep(0.25)
-    print(f"ok: {what}", flush=True)
+    took = seconds - (deadline - time.monotonic())
+    print(f"ok: {what} ({took:.1f} s)", flush=True)
 
 
 def main(command: list[str]) -> int:
