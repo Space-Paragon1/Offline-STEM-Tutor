@@ -54,6 +54,13 @@ def serve(package: Path) -> ThreadingHTTPServer:
     return server
 
 
+def running(program: str) -> bool:
+    """Whether Windows runs a program with this file name."""
+    name = Path(program).name
+    command = ["tasklist", "/NH", "/FI", f"IMAGENAME eq {name}"]
+    return name in subprocess.run(command, capture_output=True, text=True, check=True).stdout
+
+
 def main(program: str, backend: Path, package: Path) -> int:
     windows = sys.platform == "win32"
     installed = backend / ("Lib" if windows else "lib/python3.12") / "this.py"
@@ -93,8 +100,9 @@ def main(program: str, backend: Path, package: Path) -> int:
         try:
             wait("the app installs the update", 240, replaced)
             wait("the old app closes", 60, lambda: app.poll() is not None)
-            if not windows:  # where the installer starts the app without these settings
-                wait("the new app starts its backend", 90, up)
+            if windows:  # where the installer starts it, after replacing the last file
+                wait("the installer starts the new app", 120, lambda: running(program))
+            wait("the new app starts its backend", 90, up)
         finally:
             if windows:
                 subprocess.run(["taskkill", "/F", "/IM", Path(program).name], check=False)

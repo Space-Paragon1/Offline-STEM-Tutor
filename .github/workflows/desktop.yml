@@ -137,7 +137,7 @@ jobs:
         if: failure()
         run: |
           find ~/Library/Logs ~/.local/share "${LOCALAPPDATA:-/nonexistent}" \
-            -path '*com.stem.ai.tutor*' -name backend.log -exec tail -50 {} + 2>/dev/null || true
+            -path '*com.stem.ai.tutor*' -name backend.log -exec grep -hv /v1/health {} + 2>/dev/null | tail -50 || true
       - name: Collect the files
         run: |
           mkdir out && cd src-tauri/target/release/bundle && cp ${{ matrix.files }} ../../../../out/
