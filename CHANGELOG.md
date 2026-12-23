@@ -4,18 +4,6 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
-
-### Added
-- Answers from the language model say which source a sentence matches, as a small numbered
-  link that opens it. The app works this out itself, because small models rarely cite.
-  Turn it off with `STEM_TUTOR_CITE_SOURCES=false`.
-- `stem-tutor eval --suite attribution` measures how often those citations are right.
-
-### Changed
-- In `/v1/ask/stream`, the `answer` in `done` can contain citations that the `token` events
-  didn't. Show it in place of the tokens once it arrives.
-
 ## [0.9.0] — Phase 6: distribution
 
 ### Added
@@ -30,11 +18,17 @@ All notable changes to this project are documented here. The format follows
 - A Docker image, and `docker compose up` for a classroom.
 - A documentation site with an API reference generated from the code.
 - A security policy, a code of conduct, and issue and pull request templates.
+- Answers from the language model say which source a sentence matches, as a small numbered
+  link that opens it. The app works this out itself, because small models rarely cite.
+  Turn it off with `STEM_TUTOR_CITE_SOURCES=false`.
+- `stem-tutor eval --suite attribution` measures how often those citations are right.
 
 ### Changed
 - Prompt `v2` is the default. It scored at least as well as `v1` on both models measured,
   and small models no longer repeat its format back. Set `STEM_TUTOR_PROMPT_VERSION=v1`
   for the old wording.
+- In `/v1/ask/stream`, the `answer` in `done` can contain citations that the `token` events
+  didn't. Show it in place of the tokens once it arrives.
 
 ## [0.8.0] — Phase 5: evaluation and reliability
 
