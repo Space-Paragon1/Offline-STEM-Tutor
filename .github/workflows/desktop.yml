@@ -75,8 +75,11 @@ jobs:
         run: |
           hdiutil attach -nobrowse -mountpoint /tmp/dmg src-tauri/target/release/bundle/dmg/*.dmg
           cp -R "/tmp/dmg/Offline STEM Tutor.app" /Applications/
-          python scripts/smoke_desktop.py "/Applications/Offline STEM Tutor.app/Contents/MacOS/ai-stem-tutor"
-          codesign --verify --deep "/Applications/Offline STEM Tutor.app"
+          app="/Applications/Offline STEM Tutor.app"
+          codesign --verify --deep --verbose=4 "$app"
+          python scripts/smoke_desktop.py "$app/Contents/MacOS/ai-stem-tutor"
+          # Again, because macOS calls an app damaged if running it changed any of its files.
+          codesign --verify --deep --verbose=4 "$app"
       - name: Install and test (Linux)
         if: runner.os == 'Linux'
         run: |

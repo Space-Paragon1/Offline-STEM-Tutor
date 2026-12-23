@@ -115,9 +115,11 @@ def main() -> int:
         install(home, work)
         trim(home)
         # The app's folder may be read-only, so compile now. "unchecked-hash" because
-        # installers change the modification times that Python would otherwise compare.
+        # installers change the modification times that Python would otherwise compare. -f
+        # because the standard library comes with files that do compare them: Python would
+        # rewrite those inside the app, which breaks its signature on macOS.
         run(
-            python_path(home), "-I", "-m", "compileall", "-q", "-j", "0",
+            python_path(home), "-I", "-m", "compileall", "-q", "-f", "-j", "0",
             "--invalidation-mode", "unchecked-hash", library(home),
         )  # fmt: skip
         if OUT.exists():
