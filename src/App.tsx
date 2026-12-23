@@ -12,6 +12,7 @@ import {
   streamAsk,
   Subject,
 } from "./api";
+import { AssignmentList } from "./components/AssignmentList";
 import { Composer } from "./components/Composer";
 import { LibraryPanel } from "./components/LibraryPanel";
 import { MessageBubble } from "./components/MessageBubble";
@@ -20,6 +21,7 @@ import { PracticeView } from "./components/PracticeView";
 import { ProgressView } from "./components/ProgressView";
 import { Sidebar } from "./components/Sidebar";
 import { SubjectPicker } from "./components/SubjectPicker";
+import { TeacherView } from "./components/TeacherView";
 import { UpdatesPanel } from "./components/UpdatesPanel";
 import { statusText, useHealth } from "./hooks/useHealth";
 import { useTheme } from "./hooks/useTheme";
@@ -272,7 +274,17 @@ export default function App() {
       ? "Practice"
       : view === "progress"
         ? "Progress"
-        : (conversations.find((c) => c.id === activeId)?.title ?? "New chat");
+        : view === "teacher"
+          ? "Your class"
+          : (conversations.find((c) => c.id === activeId)?.title ?? "New chat");
+  const assignments = classroom ? (
+    <AssignmentList
+      onPractice={(s) => {
+        setSubject(s.subject);
+        openPractice(s.skill_id, true);
+      }}
+    />
+  ) : null;
   // In Hints and Socratic mode, offer the next step under the latest answer.
   const latest = messages[messages.length - 1];
   const step = streaming ? null : parseStep(latest?.route);
@@ -310,6 +322,7 @@ export default function App() {
                 }
           }
           documentCount={health?.index.documents ?? 0}
+          classroom={classroom}
           onOpenUpdates={
             updates.supported
               ? () => {
@@ -467,13 +480,19 @@ export default function App() {
                     initialSkill={practice.skill}
                     autoStart={practice.auto}
                     onShowProgress={() => setView("progress")}
+                    intro={assignments}
                   />
+                ) : view === "teacher" ? (
+                  <TeacherView subject={subject} />
                 ) : (
-                  <ProgressView
-                    key={subject}
-                    subject={subject}
-                    onPractice={(s) => openPractice(s, true)}
-                  />
+                  <>
+                    {assignments}
+                    <ProgressView
+                      key={subject}
+                      subject={subject}
+                      onPractice={(s) => openPractice(s, true)}
+                    />
+                  </>
                 )}
               </div>
             </section>

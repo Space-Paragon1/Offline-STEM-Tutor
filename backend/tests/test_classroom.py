@@ -3,17 +3,31 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Any
 
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from stem_tutor.api.app import create_app
-from stem_tutor.api.classroom import _OWN, _SHARED, COOKIE
+from stem_tutor.api.classroom import (
+    _OWN,
+    _SHARED,
+    _TEACHER,
+    COOKIE,
+    TEACHER_COOKIE,
+    teacher_code,
+)
 from stem_tutor.config import Settings
+from stem_tutor.learning import BUILTIN_PACKS_DIR, Learning, QuestionBank
+from stem_tutor.learning.classroom import Classroom
+from stem_tutor.learning.models import MultipleChoice, Numeric
 from stem_tutor.llm.fake import FakeProvider
 from stem_tutor.rag.hybrid import HybridRetriever
+from stem_tutor.storage.assignments import AssignmentStore
+from stem_tutor.storage.learning import LearningStore
 from stem_tutor.tools.base import default_registry
 
 MakeApp = Callable[..., FastAPI]
@@ -137,6 +151,151 @@ def test_a_missing_or_forged_id_is_refused(
     assert not (data_dir / "students").exists()
 
 
+# --- The teacher ------------------------------------------------------------------
+SKILL = "molar-mass"
+NEW = {"title": "Week 1", "skill_ids": [SKILL], "goal": 2}
+
+
+@pytest.fixture
+def teacher(students: Callable[[], TestClient], settings: Settings) -> TestClient:
+    c = join(students)
+    code = teacher_code(settings).upper()  # as someone might type it
+    assert c.post("/v1/teacher/login", json={"code": f" {code} "}).status_code == 204
+    return c
+
+
+def practise(c: TestClient, settings: Settings, right: int) -> None:
+    """Answers this many different questions correctly, and one wrongly."""
+    bank = QuestionBank.load(BUILTIN_PACKS_DIR, settings.packs_dir)
+    body = {"skill_id": SKILL, "count": right + 1}
+    questions = c.post("/v1/quiz", json=body).json()["questions"]
+    for i, question in enumerate(questions):
+        q = bank.get(question["id"])
+        if isinstance(q, MultipleChoice):
+            answer = q.options[q.answer] if i < right else q.options[q.answer - 1]
+        else:
+            assert isinstance(q, Numeric)
+            answer = str(q.answer) if i < right else "-1"
+        result = c.post("/v1/quiz/answer", json={"question_id": q.id, "answer": answer})
+        assert result.json()["correct"] is (i < right)
+
+
+def test_the_teachers_page_needs_the_code(
+    students: Callable[[], TestClient], settings: Settings
+) -> None:
+    c = join(students)
+    assert c.get("/v1/teacher/class").status_code == 401
+    assert c.post("/v1/teacher/assignments", json=NEW).status_code == 401
+    assert c.delete("/v1/teacher/assignments/x").status_code == 401
+    assert c.post("/v1/teacher/login", json={"code": "aaaa-aaaa-aaaa"}).status_code == 403
+    c.cookies.set(TEACHER_COOKIE, teacher_code(settings))  # the code itself isn't the cookie
+    assert c.get("/v1/teacher/class").status_code == 401
+
+
+def test_the_teacher_can_log_out_and_a_new_code_does_it_for_them(
+    teacher: TestClient, settings: Settings
+) -> None:
+    assert teacher.get("/v1/teacher/class").status_code == 200
+    old = teacher_code(settings)
+    assert teacher_code(settings, new=True) != old
+    assert teacher.get("/v1/teacher/class").status_code == 401
+    teacher.post("/v1/teacher/login", json={"code": teacher_code(settings)})
+    assert teacher.get("/v1/teacher/class").status_code == 200
+    teacher.post("/v1/teacher/logout")
+    assert teacher.get("/v1/teacher/class").status_code == 401
+
+
+def test_students_see_their_own_progress_on_an_assignment(
+    students: Callable[[], TestClient], teacher: TestClient, settings: Settings
+) -> None:
+    ana, ben = join(students), join(students)
+    practise(ana, settings, 2)  # before it was assigned, so it doesn't count
+    made = teacher.post("/v1/teacher/assignments", json={**NEW, "due": "2030-01-31"})
+    assert made.status_code == 201
+    (mine,) = ana.get("/v1/assignments").json()
+    assert (mine["title"], mine["due"], mine["done"]) == ("Week 1", "2030-01-31", False)
+    assert mine["skills"][0]["correct"] == 0
+
+    practise(ana, settings, 3)
+    (mine,) = ana.get("/v1/assignments").json()
+    assert mine["done"] is True
+    assert (mine["skills"][0]["correct"], mine["skills"][0]["goal"]) == (2, 2)
+    assert ben.get("/v1/assignments").json()[0]["done"] is False
+
+    path = f"/v1/teacher/assignments/{mine['id']}"
+    assert teacher.delete(path).json()["assignments"] == []
+    assert teacher.delete(path).status_code == 404
+    assert ana.get("/v1/assignments").json() == []
+
+
+def test_the_class_report_has_totals_but_not_for_a_few_students(
+    students: Callable[[], TestClient], teacher: TestClient, settings: Settings
+) -> None:
+    def report() -> tuple[dict[str, Any], dict[str, Any]]:
+        body = teacher.get("/v1/teacher/class").json()
+        return body, next(s for s in body["skills"] if s["skill_id"] == SKILL)
+
+    teacher.post("/v1/teacher/assignments", json=NEW)
+    body, skill = report()
+    assert (body["students"], skill["students"]) == (0, 0)
+
+    for right in (1, 2):
+        practise(join(students), settings, right)
+    body, skill = report()
+    assert body["students"] == 2
+    assert body["answers"] is None
+    assert body["assignments"][0]["finished"] is None
+    assert {skill[k] for k in ("students", "mastered", "mastery", "accuracy")} == {None}
+
+    practise(join(students), settings, 3)
+    body, skill = report()
+    assert (body["students"], body["answers"], skill["students"]) == (3, 9, 3)
+    assert skill["accuracy"] == pytest.approx(6 / 9)
+    assert body["assignments"][0]["finished"] == 2
+    assert COOKIE not in str(body)
+
+
+def test_students_who_stopped_coming_drop_out_of_the_report(tmp_path: Path) -> None:
+    bank = QuestionBank.load(BUILTIN_PACKS_DIR)
+    now = datetime(2030, 6, 1, tzinfo=timezone.utc)
+    stores = []
+    for days in (0, 5, 29, 31):
+        store = LearningStore(tmp_path / f"{days}.db")
+        learning = Learning(bank, store, clock=lambda d=days: now - timedelta(days=d))
+        learning.answer(learning.quiz(skill_id=SKILL, count=1)[0].id, "0")
+        stores.append(store)
+    room = Classroom(
+        bank, AssignmentStore(tmp_path / "class.db"), lambda: stores, clock=lambda: now
+    )
+    assert room.report().students == 3
+
+
+@pytest.mark.parametrize(
+    "change", [{"skill_ids": ["nope"]}, {"skill_ids": []}, {"goal": 0}, {"title": ""}]
+)
+def test_an_impossible_assignment_is_refused(
+    teacher: TestClient, change: dict[str, object]
+) -> None:
+    assert teacher.post("/v1/teacher/assignments", json={**NEW, **change}).status_code == 422
+
+
+def test_a_goal_never_asks_for_more_questions_than_there_are(tmp_path: Path) -> None:
+    bank = QuestionBank.load(BUILTIN_PACKS_DIR)
+    written = next(
+        s for s in bank.skills if 0 < bank.question_count(s) < 20 and not bank.is_generated(s)
+    )
+    room = Classroom(bank, AssignmentStore(tmp_path / "class.db"), list)
+    room.assign("All of it", [written, written], 20, None)
+    (mine,) = room.assignments_for(LearningStore(tmp_path / "student.db"))
+    assert [s.goal for s in mine.skills] == [bank.question_count(written)]
+
+
+def test_outside_classroom_mode_there_is_no_teacher(make_app: MakeApp) -> None:
+    with TestClient(make_app()) as c:
+        for path in ("/v1/assignments", "/v1/teacher/class"):
+            assert c.get(path).status_code == 404
+
+
 def test_every_route_is_either_shared_own_or_refused_on_purpose(make_app: MakeApp) -> None:
     """A new route must be classified here, not discovered to be missing by a class."""
     teacher_only = {
@@ -156,5 +315,6 @@ def test_every_route_is_either_shared_own_or_refused_on_purpose(make_app: MakeAp
     paths = make_app().openapi()["paths"]
     calls = {f"{method.upper()} {path}" for path, methods in paths.items() for method in methods}
     assert len(calls) > 25
-    refused = {c for c in calls if not _SHARED.fullmatch(c) and not _OWN.fullmatch(c)}
+    allowed = (_SHARED, _OWN, _TEACHER)
+    refused = {c for c in calls if not any(rule.fullmatch(c) for rule in allowed)}
     assert refused == teacher_only

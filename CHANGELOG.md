@@ -10,6 +10,9 @@ All notable changes to this project are documented here. The format follows
 - When a question belongs to another subject, such as an equation to balance while Computer
   Science is selected, a button asks it again there and gets the exact answer. API clients
   get it as `suggested_subject`.
+- A teacher's page in classroom mode. It assigns skills from curriculum packs, with a goal
+  and a due date, and shows how the class is doing. It gives totals only, and none about
+  fewer than three students. `stem-tutor teacher-code` shows the code that opens it.
 - The desktop app updates itself. It looks for a new version when it starts, which can be
   switched off, and installs one only when asked and only if its signature is right.
   Version 0.9.0 can't do this, so install the next version by hand.

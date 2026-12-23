@@ -324,6 +324,74 @@ export async function streamAsk(
   }
 }
 
+// --- Classroom ------------------------------------------------------------------
+export type AssignedSkill = {
+  skill_id: string;
+  name: string;
+  subject: Subject;
+  correct: number;
+  goal: number;
+};
+
+export type Assignment = {
+  id: string;
+  title: string;
+  due: string | null;
+  done: boolean;
+  skills: AssignedSkill[];
+};
+
+/** Null numbers are about too few students to show. */
+export type ClassSkill = {
+  skill_id: string;
+  name: string;
+  subject: Subject;
+  pack: string;
+  has_questions: boolean;
+  students: number | null;
+  mastered: number | null;
+  mastery: number | null;
+  accuracy: number | null;
+};
+
+export type ClassAssignment = {
+  id: string;
+  title: string;
+  goal: number;
+  due: string | null;
+  skills: string[];
+  finished: number | null;
+};
+
+export type ClassReport = {
+  students: number;
+  answers: number | null;
+  min_group: number;
+  active_days: number;
+  skills: ClassSkill[];
+  assignments: ClassAssignment[];
+};
+
+export type NewAssignment = {
+  title: string;
+  skill_ids: string[];
+  goal: number;
+  due: string | null;
+};
+
+export type Pack = { id: string; name: string };
+
+export const listPacks = () => request<Pack[]>("/v1/packs");
+export const listAssignments = () => request<Assignment[]>("/v1/assignments");
+export const teacherLogin = (code: string) =>
+  request<void>("/v1/teacher/login", json("POST", { code }));
+export const teacherLogout = () => request<void>("/v1/teacher/logout", { method: "POST" });
+export const getClassReport = () => request<ClassReport>("/v1/teacher/class");
+export const createAssignment = (body: NewAssignment) =>
+  request<ClassReport>("/v1/teacher/assignments", json("POST", body));
+export const deleteAssignment = (id: string) =>
+  request<ClassReport>(`/v1/teacher/assignments/${encodeURIComponent(id)}`, { method: "DELETE" });
+
 // --- Traces -------------------------------------------------------------------
 export type TraceSpan = {
   name: string;

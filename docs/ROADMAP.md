@@ -147,13 +147,13 @@ auto-updating Tauri shell and bundled Python backend.*
 
 ---
 
-## Phase 7 — Stretch goals
+## Phase 7 — Stretch goals (in progress)
 
-- Classroom mode: teacher dashboard, assign curriculum packs, see anonymised class progress over the LAN
-- More subjects: physics (units-aware solver), biology
-- Multilingual tutoring with multilingual embeddings and UI translation
-- Voice input and output with local Whisper and Piper
-- Mobile companion app
+- [x] **Teacher dashboard** for [classroom mode](CLASSROOM.md): assign skills from curriculum packs, and see how the class is doing as totals that never show one student
+- [ ] More subjects: physics (units-aware solver), biology
+- [ ] Multilingual tutoring with multilingual embeddings and UI translation
+- [ ] Voice input and output with local Whisper and Piper
+- [ ] Mobile companion app
 
 ---
 

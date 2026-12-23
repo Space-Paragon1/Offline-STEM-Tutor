@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDue, formatSize, parseStep, percent, routeLabel } from "./format";
+import { formatDue, formatDueDate, formatSize, parseStep, percent, routeLabel } from "./format";
 
 const NOW = Date.parse("2026-12-10T12:00:00Z");
 
@@ -46,4 +46,11 @@ it.each([
   [2_393_231_072, "2.4 GB"],
 ])("formatSize(%s) = %s", (bytes, text) => {
   expect(formatSize(bytes)).toBe(text);
+});
+
+describe("formatDueDate", () => {
+  it("is not late until the day is over", () => {
+    expect(formatDueDate("2030-01-31", new Date(2030, 0, 31, 23, 59))).toMatch(/^Due /);
+    expect(formatDueDate("2030-01-31", new Date(2030, 1, 1))).toMatch(/^Was due /);
+  });
 });

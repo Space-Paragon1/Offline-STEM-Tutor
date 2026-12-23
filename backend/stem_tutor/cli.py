@@ -259,6 +259,13 @@ def _bench(args: argparse.Namespace) -> int:
     return 0
 
 
+def _teacher_code(args: argparse.Namespace) -> int:
+    from stem_tutor.api.classroom import teacher_code
+
+    print(teacher_code(get_settings(), new=args.new))
+    return 0
+
+
 def _learning() -> Learning:
     from stem_tutor.learning import BUILTIN_PACKS_DIR, Learning, QuestionBank
     from stem_tutor.storage.learning import LearningStore
@@ -417,6 +424,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--model-runs", type=int, default=5, help="Answers to time with the model")
     p.add_argument("--json", metavar="FILE", help="Also write the results to a file")
     p.set_defaults(func=_bench)
+
+    p = sub.add_parser("teacher-code", help="Show the code for the teacher's page (classroom)")
+    p.add_argument("--new", action="store_true", help="Replace it, which logs everyone out")
+    p.set_defaults(func=_teacher_code)
 
     p = sub.add_parser("mcp", help="Serve the tools to MCP clients over stdio")
     p.set_defaults(func=_mcp)

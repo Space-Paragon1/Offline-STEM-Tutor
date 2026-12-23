@@ -35,6 +35,7 @@ type Props = {
   /** Missing in classroom mode, where the teacher chooses the model. */
   onOpenModels?: () => void;
   documentCount: number;
+  classroom?: boolean;
   /** Only in the desktop app, which can update itself. */
   onOpenUpdates?: () => void;
   newVersion?: string;
@@ -183,6 +184,16 @@ export function Sidebar(props: Props) {
         {props.onOpenModels ? (
           <button className="button block" onClick={props.onOpenModels}>
             Models
+          </button>
+        ) : null}
+        {props.classroom ? (
+          <button
+            className="button block"
+            aria-current={view === "teacher" ? "page" : undefined}
+            onClick={() => props.onView("teacher")}
+            disabled={disabled}
+          >
+            Teacher
           </button>
         ) : null}
         {props.onOpenUpdates ? (

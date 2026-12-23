@@ -9,6 +9,7 @@ from fastapi import Depends, HTTPException, Request
 
 from stem_tutor.core.tutor import Tutor
 from stem_tutor.learning import Learning, QuizWriter
+from stem_tutor.learning.classroom import Classroom
 from stem_tutor.models import ModelManager
 from stem_tutor.storage.conversations import Conversation, ConversationStore
 from stem_tutor.storage.documents import DocumentLibrary
@@ -22,6 +23,7 @@ class Services:
     learning: Learning
     writer: QuizWriter
     models: ModelManager
+    classroom: Classroom | None = None
 
     def reindex(self) -> int:
         """Rebuild the search index from everything in the library."""

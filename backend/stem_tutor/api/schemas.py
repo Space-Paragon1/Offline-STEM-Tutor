@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
@@ -266,6 +267,64 @@ class ProgressOut(BaseModel):
     due_count: int
     mastered_count: int
     suggestion: SuggestionOut
+
+
+# --- Classroom --------------------------------------------------------------
+class AssignedSkillOut(BaseModel):
+    skill_id: str
+    name: str
+    subject: Subject
+    correct: int = Field(description="Different questions right so far, up to the goal.")
+    goal: int
+
+
+class AssignmentOut(BaseModel):
+    id: str
+    title: str
+    due: date | None
+    done: bool
+    skills: list[AssignedSkillOut]
+
+
+class TeacherLogin(BaseModel):
+    code: str = Field(max_length=100)
+
+
+class AssignmentCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=100)
+    skill_ids: list[str] = Field(min_length=1, max_length=50)
+    goal: int = Field(3, ge=1, le=20, description="Different questions to get right per skill.")
+    due: date | None = None
+
+
+class ClassSkillOut(BaseModel):
+    skill_id: str
+    name: str
+    subject: Subject
+    pack: str
+    has_questions: bool
+    students: int | None = Field(description="Who tried it. Null: too few to say.")
+    mastered: int | None
+    mastery: float | None = Field(description="Average over those who tried it.")
+    accuracy: float | None
+
+
+class ClassAssignmentOut(BaseModel):
+    id: str
+    title: str
+    goal: int
+    due: date | None
+    skills: list[str]
+    finished: int | None
+
+
+class ClassOut(BaseModel):
+    students: int = Field(description="Who practised in the last `active_days` days.")
+    answers: int | None
+    min_group: int = Field(description="Below this many students, numbers are null.")
+    active_days: int
+    skills: list[ClassSkillOut]
+    assignments: list[ClassAssignmentOut]
 
 
 # --- Models -----------------------------------------------------------------

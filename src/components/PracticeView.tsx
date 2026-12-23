@@ -1,4 +1,4 @@
-import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import { FormEvent, ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import {
   answerQuestion,
   AnswerResult,
@@ -20,6 +20,8 @@ type Props = {
   /** Start straight away instead of showing the setup screen. */
   autoStart?: boolean;
   onShowProgress: () => void;
+  /** Shown above the setup screen. */
+  intro?: ReactNode;
 };
 
 type Attempt = { question: QuizQuestion; answer: string; result: AnswerResult };
@@ -36,7 +38,13 @@ const LETTERS = "ABCDEF";
 // Already said by the ✓/✗ heading, so not repeated underneath.
 const GENERIC_FEEDBACK = new Set(["Correct.", "Not quite."]);
 
-export function PracticeView({ subject, initialSkill, autoStart = false, onShowProgress }: Props) {
+export function PracticeView({
+  subject,
+  initialSkill,
+  autoStart = false,
+  onShowProgress,
+  intro,
+}: Props) {
   const [skills, setSkills] = useState<Skill[]>([]);
   const [skillId, setSkillId] = useState<string>(initialSkill ?? "");
   const [topic, setTopic] = useState("");
@@ -131,80 +139,83 @@ export function PracticeView({ subject, initialSkill, autoStart = false, onShowP
   // --- Setup -----------------------------------------------------------------
   if (phase.name === "setup" || phase.name === "loading") {
     return (
-      <div className="panel practiceSetup">
-        <h2>Practice</h2>
-        <p className="muted">
-          Auto-graded questions. Each answer updates your mastery and schedules your next review.
-        </p>
-        <label className="field">
-          <span>What to practise</span>
-          <select
-            className="select"
-            value={skillId}
-            onChange={(e) => {
-              setSkillId(e.target.value);
-              if (e.target.value === WRITE) setCount((n) => Math.min(n, 5));
-            }}
-          >
-            <option value="">Smart mix: due and weakest skills first</option>
-            {skills.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-            <option value={WRITE}>Any topic: questions written by the model</option>
-          </select>
-        </label>
-        {writing ? (
-          <>
-            <label className="field">
-              <span>Topic</span>
-              <input
-                className="input"
-                value={topic}
-                maxLength={200}
-                placeholder="e.g. hash collisions"
-                aria-describedby="write-note"
-                onChange={(e) => setTopic(e.target.value)}
-              />
-            </label>
-            <p id="write-note" className="muted small">
-              The model checks its own questions, but it can still be wrong, so these don&apos;t
-              change your mastery. Writing them can take a few minutes on a slow computer.
-            </p>
-          </>
-        ) : null}
-        <label className="field">
-          <span>Questions</span>
-          <select
-            className="select"
-            value={count}
-            onChange={(e) => setCount(Number(e.target.value))}
-          >
-            {(writing ? [1, 3, 5] : [3, 5, 10]).map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
-        </label>
-        {error ? (
-          <p className="error" role="alert">
-            {error}
+      <>
+        {intro}
+        <div className="panel practiceSetup">
+          <h2>Practice</h2>
+          <p className="muted">
+            Auto-graded questions. Each answer updates your mastery and schedules your next review.
           </p>
-        ) : null}
-        <button
-          className="button primary"
-          onClick={() => void start()}
-          disabled={phase.name === "loading" || (writing && topic.trim().length < 2)}
-        >
-          {phase.name === "loading"
-            ? writing
-              ? "Writing questions…"
-              : "Preparing…"
-            : "Start practice"}
-        </button>
-      </div>
+          <label className="field">
+            <span>What to practise</span>
+            <select
+              className="select"
+              value={skillId}
+              onChange={(e) => {
+                setSkillId(e.target.value);
+                if (e.target.value === WRITE) setCount((n) => Math.min(n, 5));
+              }}
+            >
+              <option value="">Smart mix: due and weakest skills first</option>
+              {skills.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+              <option value={WRITE}>Any topic: questions written by the model</option>
+            </select>
+          </label>
+          {writing ? (
+            <>
+              <label className="field">
+                <span>Topic</span>
+                <input
+                  className="input"
+                  value={topic}
+                  maxLength={200}
+                  placeholder="e.g. hash collisions"
+                  aria-describedby="write-note"
+                  onChange={(e) => setTopic(e.target.value)}
+                />
+              </label>
+              <p id="write-note" className="muted small">
+                The model checks its own questions, but it can still be wrong, so these don&apos;t
+                change your mastery. Writing them can take a few minutes on a slow computer.
+              </p>
+            </>
+          ) : null}
+          <label className="field">
+            <span>Questions</span>
+            <select
+              className="select"
+              value={count}
+              onChange={(e) => setCount(Number(e.target.value))}
+            >
+              {(writing ? [1, 3, 5] : [3, 5, 10]).map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </label>
+          {error ? (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          ) : null}
+          <button
+            className="button primary"
+            onClick={() => void start()}
+            disabled={phase.name === "loading" || (writing && topic.trim().length < 2)}
+          >
+            {phase.name === "loading"
+              ? writing
+                ? "Writing questions…"
+                : "Preparing…"
+              : "Start practice"}
+          </button>
+        </div>
+      </>
     );
   }
 
