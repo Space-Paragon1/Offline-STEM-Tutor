@@ -19,14 +19,14 @@ from stem_tutor.llm.fake import FakeProvider
 
 
 def test_subject_selects_system_prompt() -> None:
-    assert "Chemistry tutor" in build_prompt(Subject.CHEM, "q", Mode.EXPLAIN)
-    assert "Computer Science tutor" in build_prompt(Subject.CS, "q", Mode.EXPLAIN)
+    assert "a chemistry tutor" in build_prompt(Subject.CHEM, "q", Mode.EXPLAIN)
+    assert "a computer science tutor" in build_prompt(Subject.CS, "q", Mode.EXPLAIN)
 
 
 @pytest.mark.parametrize(
     ("mode", "marker"),
     [
-        (Mode.EXPLAIN, "Mode: EXPLAIN"),
+        (Mode.EXPLAIN, "Answer the question first"),
         (Mode.SOCRATIC, "Mode: SOCRATIC"),
         (Mode.HINTS, "Mode: HINTS"),
         (Mode.QUIZ, "Mode: QUIZ"),
@@ -86,9 +86,9 @@ def test_every_version_is_pinned_and_complete() -> None:
 
 def test_version_is_selectable() -> None:
     assert build_prompt(Subject.CS, "q", Mode.EXPLAIN) != build_prompt(
-        Subject.CS, "q", Mode.EXPLAIN, version="v2"
+        Subject.CS, "q", Mode.EXPLAIN, version="v1"
     )
-    assert Settings(prompt_version="v2").prompt_version == "v2"
+    assert Settings(prompt_version="v1").prompt_version == "v1"
     with pytest.raises(ValueError, match="choose from v1, v2"):
         Settings(prompt_version="v9")
 

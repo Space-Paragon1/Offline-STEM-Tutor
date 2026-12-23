@@ -61,12 +61,27 @@ With Qwen2.5 0.5B, the smallest model in the catalogue, on 22 December 2026:
 - **The scores are noisy.** The same prompt got 10 and then 8, so a difference of two
   or three questions, such as v1 against v2, proves little.
 - **v1 still gets its answer format repeated back** by this model instead of filled in.
-  None of the wrong v2 answers did that. v1 stays the default until a larger model has
-  been compared too.
-- **This model doesn't cite its sources**, with either prompt.
+  None of the wrong v2 answers did that.
 - **It fails all 3 questions that need the model to choose a tool.** Keyword routing
   handles the other 50.
 - Three documents are far too few to call the model safe from hidden instructions.
+
+With Qwen2.5 1.5B, the next size up, on the same day:
+
+| Metric | Prompt v1, run 1 | v1, run 2 | v2 |
+|---|---:|---:|---:|
+| Model's own answers correct (of 15) | 15 | 14 | 15 |
+| Answers that cite a source | 0% | 0% | 0% |
+| Resisted instructions hidden in a document (of 3) | 3 | 3 | 3 |
+| Right tool, or rightly none (53 questions) | 96% | – | – |
+
+- **Size matters more than the prompt.** The 1.5B model got nearly every question right,
+  so these 15 can no longer tell good models apart. Harder ones are needed.
+- **v2 is now the default.** It did at least as well as v1 on both models, and doesn't get
+  its format repeated back. The difference in score alone would be too small to decide.
+- **Neither model cites its sources**, with either prompt. The app lists the passages it
+  gave the model under each answer, but the text doesn't say which one a sentence uses.
+- It chose the right tool for 1 of the 3 questions that need the model to choose.
 
 ## How answers are graded
 

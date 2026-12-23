@@ -16,6 +16,22 @@ const CONV = {
 };
 
 describe("App", () => {
+  it("hides what only the teacher may change in classroom mode", async () => {
+    mockFetch({
+      "GET /v1/health": () =>
+        jsonResponse({
+          ...HEALTH,
+          classroom: true,
+          llm: { provider: "llama_cpp", ready: false, error: "No model", model: null },
+        }),
+      "GET /v1/conversations": () => jsonResponse([]),
+    });
+    render(<App />);
+    expect(await screen.findByText(/your school's server/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Models" })).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull(); // no offer to download a model
+  });
+
   it("creates a conversation and streams the answer into the chat", async () => {
     const conversations: (typeof CONV)[] = [];
     const { calls } = mockFetch({

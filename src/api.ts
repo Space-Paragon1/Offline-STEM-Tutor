@@ -2,7 +2,11 @@
 
 import { SSEParser } from "./lib/sse";
 
-export const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8123";
+// The desktop app and the development server run apart from the backend. Otherwise the
+// backend served this page, so its API is at the same address.
+const separate = import.meta.env.DEV || "__TAURI_INTERNALS__" in window;
+export const API_BASE_URL: string =
+  import.meta.env.VITE_API_BASE_URL ?? (separate ? "http://127.0.0.1:8123" : "");
 
 export type Subject = "cs" | "chem" | "math";
 export type Mode = "explain" | "socratic" | "hints" | "quiz";
@@ -33,6 +37,8 @@ export type HealthResponse = {
   index: { chunks: number; documents: number; vectors: boolean; docs_dir: string };
   tools: number;
   code_runner?: boolean;
+  /** Students share this server, so only the teacher manages documents and models. */
+  classroom?: boolean;
 };
 
 export type Conversation = {

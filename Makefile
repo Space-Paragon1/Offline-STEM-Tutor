@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 PY ?= python3
 
-.PHONY: help install install-full serve serve-fake ingest test lint format typecheck check e2e frontend
+.PHONY: help install install-full serve serve-fake ingest test lint format typecheck check e2e frontend ui docs
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -25,6 +25,15 @@ ingest: ## Index documents in backend/data/docs
 
 frontend: ## Run the web UI on :1420
 	npm run dev
+
+ui: ## Build the web app into the backend, so `stem-tutor serve` serves it too
+	npm run build
+	rm -rf backend/stem_tutor/ui
+	cp -R dist backend/stem_tutor/ui
+
+docs: ## Preview the documentation site on :8000
+	$(PY) -m pip install -r docs/requirements.txt
+	$(PY) -m mkdocs serve
 
 test: ## Run backend and frontend tests
 	cd backend && pytest --cov

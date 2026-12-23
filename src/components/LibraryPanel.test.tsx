@@ -8,6 +8,15 @@ const renderPanel = () =>
   render(<LibraryPanel onClose={() => undefined} onChanged={() => undefined} />);
 
 describe("LibraryPanel", () => {
+  it("only lists and opens documents in classroom mode", async () => {
+    mockFetch({ "GET /v1/documents": () => jsonResponse(DOCS) });
+    render(<LibraryPanel onClose={() => undefined} onChanged={() => undefined} readOnly />);
+    expect(await screen.findByRole("link", { name: "phenol.pdf" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Choose files" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Remove phenol.pdf" })).toBeNull();
+    expect(screen.getByRole("checkbox", { name: "Search phenol.pdf" })).toBeDisabled();
+  });
+
   it("switches a document off without deleting it", async () => {
     const { calls } = mockFetch({
       "GET /v1/documents": () => jsonResponse(DOCS),

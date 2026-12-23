@@ -10,8 +10,10 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.staticfiles import StaticFiles
 
 from stem_tutor import __version__
+from stem_tutor.api.classroom import ClassroomMiddleware, classroom_settings
 from stem_tutor.api.deps import Services
 from stem_tutor.api.routes import router
 from stem_tutor.config import Settings, get_settings
@@ -79,6 +81,8 @@ def create_app(
     preload_model: bool = True,
 ) -> FastAPI:
     settings = settings or get_settings()
+    if settings.classroom:
+        settings = classroom_settings(settings)
     configure_logging(settings.log_level)
 
     @asynccontextmanager
@@ -119,5 +123,10 @@ def create_app(
         allow_methods=["GET", "POST", "PATCH", "DELETE"],
         allow_headers=["Content-Type"],
     )
+    if settings.classroom:
+        app.add_middleware(ClassroomMiddleware)
     app.include_router(router)
+    # Last, because it answers every path the API doesn't.
+    if settings.ui_dir is not None and (settings.ui_dir / "index.html").is_file():
+        app.mount("/", StaticFiles(directory=settings.ui_dir, html=True), name="ui")
     return app

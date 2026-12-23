@@ -32,6 +32,14 @@ jobs:
           pip install -e "backend[dev]"
           if [ "$FOLDER" != backend ]; then pip install -e "$FOLDER"; fi
           cd "$FOLDER" && pytest -q
+      # The package includes the web app, so `stem-tutor serve` needs nothing else.
+      - uses: actions/setup-node@v4
+        if: inputs.package == 'stem-tutor'
+        with:
+          node-version: 22
+      - name: Build the web app
+        if: inputs.package == 'stem-tutor'
+        run: npm ci && make ui
       - name: Build
         run: python -m build --outdir dist "$FOLDER"
       - run: twine check --strict dist/*

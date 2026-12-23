@@ -127,7 +127,7 @@ PROMPT_VERSIONS: dict[str, PromptVersion] = {
         ),
     )
 }
-DEFAULT_PROMPT_VERSION = "v1"
+DEFAULT_PROMPT_VERSION = "v2"
 
 # Stop sequences that end generation before the model starts writing the next turn.
 STOP_SEQUENCES: tuple[str, ...] = (

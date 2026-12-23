@@ -1,0 +1,23 @@
+# Only what the Dockerfile copies: no local models, documents, chats or secrets.
+*
+!package.json
+!package-lock.json
+!index.html
+!tsconfig.json
+!tsconfig.node.json
+!vite.config.ts
+!public
+!src
+!backend
+backend/data
+backend/models
+backend/tests
+backend/build
+backend/stem_tutor/ui
+**/.env*
+**/.venv
+**/venv
+**/__pycache__
+**/*.egg-info
+**/*.db
+**/*.gguf

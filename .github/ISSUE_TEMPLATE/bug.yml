@@ -1,0 +1,28 @@
+name: Bug
+description: Something doesn't work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Include the steps to make it happen again, and any error message.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Shown by `stem-tutor --version`, or at the top of the changelog you have.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Operating system and Python version
+      placeholder: Windows 11, Python 3.12
+  - type: input
+    id: model
+    attributes:
+      label: Language model
+      placeholder: Qwen2.5 1.5B, Ollama with phi3:mini, or none

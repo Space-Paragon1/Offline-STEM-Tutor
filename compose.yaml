@@ -1,0 +1,19 @@
+# A tutor for a classroom: students open http://<this computer>:8123 in a browser.
+# Setup, and what classroom mode does and doesn't protect: docs/CLASSROOM.md
+services:
+  tutor:
+    build: .
+    image: stem-tutor
+    ports:
+      - "8123:8123"
+    environment:
+      STEM_TUTOR_CLASSROOM: "true"
+    volumes:
+      - tutor-data:/home/tutor/.stem-tutor # the model, students' chats and progress
+      - ./classroom-documents:/home/tutor/.stem-tutor/data/docs # put textbooks and notes here
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  tutor-data:

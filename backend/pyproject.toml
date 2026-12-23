@@ -64,7 +64,7 @@ complexity = "stem_tutor.tools.cs:ComplexityTool"
 include = ["stem_tutor*"]
 
 [tool.setuptools.package-data]
-stem_tutor = ["learning/packs/*.json", "evals/*.json", "evals/cases/*.json", "py.typed"]
+stem_tutor = ["learning/packs/*.json", "evals/*.json", "evals/cases/*.json", "py.typed", "ui/**/*"]
 
 # ---------------------------------------------------------------------------
 # Tooling

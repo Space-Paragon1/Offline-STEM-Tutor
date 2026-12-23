@@ -101,9 +101,14 @@ export default function App() {
     endRef.current?.scrollIntoView?.({ block: "end" });
   }, [messages]);
 
+  const classroom = health?.classroom === true;
   // First run: no model yet, so offer to set one up (once).
   const needsModel =
-    !offline && health?.llm.provider === "llama_cpp" && !health.llm.ready && !!health.llm.error;
+    !offline &&
+    !classroom &&
+    health?.llm.provider === "llama_cpp" &&
+    !health.llm.ready &&
+    !!health.llm.error;
   // Stays in setup mode until closed, even after the download made the model ready.
   const [settingUp, setSettingUp] = useState(false);
   if (needsModel && !setupDismissed && !settingUp) setSettingUp(true);
@@ -285,10 +290,14 @@ export default function App() {
             setMenuOpen(false);
             setLibraryOpen(true);
           }}
-          onOpenModels={() => {
-            setMenuOpen(false);
-            setModelsOpen(true);
-          }}
+          onOpenModels={
+            classroom
+              ? undefined
+              : () => {
+                  setMenuOpen(false);
+                  setModelsOpen(true);
+                }
+          }
           documentCount={health?.index.documents ?? 0}
         />
 
@@ -349,7 +358,8 @@ export default function App() {
                       <h2>What are we learning today?</h2>
                       <p className="muted">
                         Exact answers for math, formulas and complexity, cited answers from your own
-                        documents, all running on this computer.
+                        documents, all running on{" "}
+                        {classroom ? "your school's server" : "this computer"}.
                       </p>
                       <div className="examples">
                         {EXAMPLES[subject].map((ex) => (
@@ -436,6 +446,7 @@ export default function App() {
         ) : null}
         {libraryOpen ? (
           <LibraryPanel
+            readOnly={classroom}
             onClose={() => setLibraryOpen(false)}
             onChanged={() => void refreshHealth()}
           />

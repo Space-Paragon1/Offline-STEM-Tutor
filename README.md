@@ -28,10 +28,11 @@ student's laptop. No cloud APIs, no internet, no data leaving the device.
 - **Knows what you know**: Bayesian Knowledge Tracing estimates mastery per skill, and FSRS spaced repetition schedules each skill's next review
 - **Measured, not assumed**: golden questions score tool routing and retrieval on every pull request ([how](docs/EVALUATION.md)), and `stem-tutor bench` times your computer
 - **See how each answer was made**: the steps, passages, exact prompt and speed, from OpenTelemetry traces that never leave the computer
+- **Classroom server**: `docker compose up` on one computer, and students use it from any browser on the network, each with their own chats and progress ([guide](docs/CLASSROOM.md))
 - **Progress dashboard** with mastery per skill, streaks, reviews due and a suggested next step
 
-> **Status:** Phases 1–4 of the [roadmap](docs/ROADMAP.md) are built, and most of
-> Phase 5 (evaluation and reliability). Next: scores and benchmarks with real models.
+> **Status:** Phases 1–4 of the [roadmap](docs/ROADMAP.md) are built, most of Phase 5
+> (evaluation), and the first half of Phase 6 (distribution). Next: installers for the desktop app.
 
 ## How it works
 
