@@ -67,7 +67,7 @@ test("uploads a document, cites it, and stops citing it when it is switched off"
   await box.click();
   await expect(box).not.toBeChecked();
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: /^New chat/ }).click();
+  await page.getByRole("button", { name: /^New chat (Ctrl|⌘)/ }).click();
   await ask(page, "How do axolotls regrow limbs?");
   await expect(page.getByRole("link", { name: "axolotl.md" })).toHaveCount(0);
 });
