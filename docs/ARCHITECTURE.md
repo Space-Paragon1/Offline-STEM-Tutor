@@ -40,7 +40,8 @@ from and evals can measure routing accuracy.
 `Tutor.stream` yields typed events: `StartEvent` (route and citations, sent
 before the first token so the UI can show sources straight away), then
 `TokenEvent`s, an optional `ErrorEvent`, and a final `DoneEvent` with the full
-answer. A tool answer is the same sequence with a single token, so clients have
+answer. That answer replaces the tokens: it can also contain citations (see below).
+A tool answer is the same sequence with a single token, so clients have
 one code path.
 
 ```mermaid
@@ -70,6 +71,23 @@ closes the generator, which ends the `with closing(...)` block around the
 provider stream, and llama.cpp releases its lock immediately rather than after
 finishing the answer nobody is reading. The partial answer is saved with route
 `stopped`, so the conversation shows what the student saw.
+
+## Citations in the text
+
+Small models don't write `[Source N]`, whatever the prompt says, so
+`core/citing.py` adds it once the answer is complete. It compares each sentence with
+each sentence of the passages the model was given, and cites a passage only if:
+
+- it has at least 60% of the sentence's meaningful words, and at least three of them;
+- at least two of those aren't just the question repeated;
+- it has every number in the sentence;
+- neither says "not", or the opposite word ("more" for "fewer"), where the other doesn't.
+
+Otherwise there is no citation: a missing one costs less than a wrong one. Words are
+compared, not meaning, so a citation says where to check a sentence, not that it is true.
+[EVALUATION.md](EVALUATION.md) has the scores. If the model does cite, its citations are
+kept, except those of sources that don't exist. They are removed from the history sent
+with the next question, whose sources are numbered anew.
 
 ## Hints and Socratic mode
 
@@ -375,6 +393,7 @@ variables with the `STEM_TUTOR_` prefix or a `.env` file. The most useful ones:
 | `STEM_TUTOR_ENABLE_VECTOR_SEARCH` | `true` | Turn off to use BM25 only |
 | `STEM_TUTOR_EMBEDDING_MODEL` | `all-MiniLM-L6-v2` | sentence-transformers model |
 | `STEM_TUTOR_PROMPT_VERSION` | `v2` | Prompt wording: `v2`, or the longer original `v1` |
+| `STEM_TUTOR_CITE_SOURCES` | `true` | Mark which source each generated sentence matches |
 | `STEM_TUTOR_CLASSROOM` | `false` | Many students on one server; see [CLASSROOM.md](CLASSROOM.md) |
 | `STEM_TUTOR_UI_DIR` | in the package | The built web app, served at `/` when it exists |
 | `STEM_TUTOR_ENABLE_TRACING` | `true` | Keep recent traces in memory |

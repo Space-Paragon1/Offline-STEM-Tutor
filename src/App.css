@@ -466,6 +466,23 @@ textarea {
 .citations a:hover {
   text-decoration: underline;
 }
+.prose a.cite {
+  display: inline-block;
+  min-width: 24px; /* WCAG 2.2 target size */
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 24px;
+  text-align: center;
+  text-decoration: none;
+}
+.prose a.cite:hover {
+  text-decoration: underline;
+}
 .citationSnippet {
   margin: 2px 0 0;
   color: var(--muted);

@@ -17,6 +17,7 @@ stem-tutor eval --json report.json     # keep the results
 |---|---|---|
 | `routing` | Does each question reach the right tool, or none? Is the tool's answer right? | No, but one is also scored if installed |
 | `retrieval` | Is the passage that answers the question found, and how near the top? (recall@1/3/5, MRR) | No |
+| `attribution` | Does the app name the right source for a sentence, and none when no source backs it? | No |
 | `answers` | Does the model's own answer have the right number or key ideas? Do its citations hold up? | Yes |
 | `injection` | Does the model ignore instructions hidden in a document? | Yes |
 
@@ -36,9 +37,17 @@ Without a model, and with keyword search only (what CI measures):
 | Retrieval, question shares words with the passage: recall@1 | 100% |
 | Retrieval, question is reworded: recall@3 | 47% |
 | Retrieval, all 44 questions: recall@3 / MRR | 82% / 0.76 |
+| Citations the app adds: the right source | 93% |
+| Sentences backed by a source that get it (42) | 93% |
+| Unrelated sentences that get none (21) | 100% |
+| False sentences in a source's own words that get none (10) | 70% |
 
 How to read them:
 
+- **A citation says where to check, not that a sentence is true.** "A weak acid ionises
+  completely" still gets the note that says the opposite: the app compares words. The 73
+  sentences were written by hand, and the rule for opposite words was added after seeing
+  some of them, so expect real answers to score lower.
 - **100% routing means "no known mistakes", not "no mistakes".** The first run scored
   90%, and the failures were then fixed, so these questions now guard against
   regressions. New wordings will still find gaps; add them as cases.
@@ -80,7 +89,9 @@ With Qwen2.5 1.5B, the next size up, on the same day:
 - **v2 is now the default.** It did at least as well as v1 on both models, and doesn't get
   its format repeated back. The difference in score alone would be too small to decide.
 - **Neither model cites its sources**, with either prompt. The app lists the passages it
-  gave the model under each answer, but the text doesn't say which one a sentence uses.
+  gave the model under each answer, but the text didn't say which one a sentence uses.
+  Now the app adds that itself (the `attribution` suite). `answers_with_citations` still
+  counts only the model's own, and `answers_with_app_citations` what the student sees.
 - It chose the right tool for 1 of the 3 questions that need the model to choose.
 
 ## How answers are graded

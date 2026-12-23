@@ -13,7 +13,7 @@ student's laptop. No cloud APIs, no internet, no data leaving the device.
 - **Saved conversations** in SQLite: search back through past chats, export any of them to Markdown
 - **Your own library**: drag PDFs into the app, click a citation to open the exact page, and switch off files you don't want searched
 - **Renders the notation STEM needs**: LaTeX math, `\ce{}` chemical equations and highlighted code
-- **Hybrid retrieval** over your own PDFs and notes: BM25 + embeddings, fused with Reciprocal Rank Fusion, with citations
+- **Hybrid retrieval** over your own PDFs and notes: BM25 + embeddings, fused with Reciprocal Rank Fusion, with a link to the source after each sentence it backs
 - **Exact tools before the model**: answers are computed, not guessed, and show their working
   - *Math* (SymPy): equations and systems, derivatives, integrals, limits, simplifying and factoring, each checked independently
   - *Chemistry*: equation balancing, limiting reagent and yield, pH, the ideal gas law, molar mass, molarity, drawing molecules and naming their functional groups

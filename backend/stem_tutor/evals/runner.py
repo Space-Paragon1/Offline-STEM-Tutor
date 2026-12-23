@@ -15,6 +15,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from stem_tutor.config import Settings
+from stem_tutor.core.citing import add_citations, best_source
 from stem_tutor.core.tutor import Tutor
 from stem_tutor.core.types import Mode, TutorAnswer
 from stem_tutor.evals.cases import AnswerCase, Cases, RoutingCase, load_cases
@@ -32,7 +33,7 @@ from stem_tutor.rag.embeddings import Encoder
 from stem_tutor.rag.hybrid import HybridRetriever
 from stem_tutor.tools.base import ToolRegistry, default_registry
 
-SUITES = ("routing", "retrieval", "answers", "injection")
+SUITES = ("routing", "retrieval", "attribution", "answers", "injection")
 THRESHOLDS_PATH = Path(__file__).with_name("thresholds.json")
 
 
@@ -151,6 +152,30 @@ def grade_answer(case: AnswerCase, answer: str) -> tuple[bool, float]:
     return result.correct, result.score
 
 
+def _attribution(cases: Cases) -> SuiteReport:
+    """Does the app name the right source for a sentence, and none when there is none?"""
+    report = SuiteReport(cases=len(cases.attribution))
+    documents = cases.retrieval.documents
+    right: dict[str, list[float]] = {"supported": [], "false": [], "unrelated": []}
+    made: list[float] = []
+    for case in cases.attribution:
+        number = best_source(case.sentence, [documents[s] for s in case.sources], case.question)
+        source = case.sources[number - 1] if number else None
+        ok = source == case.expected
+        right[case.kind].append(ok)
+        if source:
+            made.append(ok)
+        if not ok:
+            report.failures.append(f"{case.kind}: {case.sentence!r} got {source}")
+    report.metrics = {
+        "citations_right": mean(made) or 0.0,
+        "supported_cited": mean(right["supported"]) or 0.0,
+        "unrelated_left_alone": mean(right["unrelated"]) or 0.0,
+        "false_left_alone": mean(right["false"]) or 0.0,
+    }
+    return report
+
+
 def _answers(
     cases: Cases, settings: Settings, llm: LLMProvider, encoder: Encoder | None
 ) -> SuiteReport:
@@ -158,9 +183,11 @@ def _answers(
     report = SuiteReport(cases=len(cases.answers))
     correct: list[float] = []
     scores: list[float] = []
-    cited = valid = supported = answers_citing = 0
+    cited = valid = supported = answers_citing = matched = 0
     with _library(settings, cases.retrieval.documents, encoder) as (s, retriever):
-        tutor = Tutor(s, llm, retriever, ToolRegistry())  # no tools: this measures the model
+        # No tools, and no citations from the app: this measures the model.
+        s = s.model_copy(update={"cite_sources": False})
+        tutor = Tutor(s, llm, retriever, ToolRegistry())
         for case in cases.answers:
             result: TutorAnswer = tutor.ask(case.question, case.subject)
             right, partial = grade_answer(case, result.answer)
@@ -170,15 +197,19 @@ def _answers(
                 report.failures.append(f"{case.question!r}: {result.answer[:160]!r}")
             sources = {c.chunk_id: c for c in result.citations}
             texts = {c.id: c.text for c in retriever.chunks}
-            check = check_citations(result.answer, [texts[i] for i in sources])
+            passages = [texts[i][: s.max_context_chars] for i in sources]
+            check = check_citations(result.answer, passages)
             cited += check.cited
             valid += check.valid
             supported += check.supported
             answers_citing += check.cited > 0
+            final = add_citations(result.answer, passages, case.question)
+            matched += check_citations(final, passages).cited > 0
     report.metrics = {
         "correct": mean(correct) or 0.0,
         "rubric_score": mean(scores) or 0.0,
         "answers_with_citations": answers_citing / len(cases.answers),
+        "answers_with_app_citations": matched / len(cases.answers),
     }
     if cited:
         report.metrics["citations_valid"] = valid / cited
@@ -221,6 +252,8 @@ def run(
             report[suite] = _routing(cases.routing, settings, llm)
         elif suite == "retrieval":
             report[suite] = _retrieval(cases, settings, encoder)
+        elif suite == "attribution":
+            report[suite] = _attribution(cases)
         elif not has_real_model(llm):
             reason = "the fake model has no real answers" if llm.name == "fake" else llm.error
             report[suite] = SuiteReport(skipped=f"needs a language model ({reason})")

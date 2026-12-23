@@ -85,6 +85,9 @@ class Settings(BaseSettings):
 
     # --- Prompts and tracing ------------------------------------------------
     prompt_version: str = Field("v2", description="Prompt wording; see core/prompts.py.")
+    cite_sources: bool = Field(
+        True, description="Mark which source a generated sentence matches; see core/citing.py."
+    )
     enable_tracing: bool = Field(
         True, description="Keep recent traces in memory for the app's debug panel."
     )
