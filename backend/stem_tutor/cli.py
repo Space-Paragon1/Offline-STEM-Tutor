@@ -117,9 +117,9 @@ def _ask(args: argparse.Namespace) -> int:
     print(result.answer)
     if result.citations:
         print("\nSources:")
-        for c in result.citations:
+        for number, c in enumerate(result.citations, 1):
             page = f" p.{c.page}" if c.page else ""
-            print(f"  - {c.source}{page}")
+            print(f"  {number}. {c.source}{page}")
     print(f"\n[{result.route} · {result.latency_ms:.0f} ms]", file=sys.stderr)
     return 0
 
@@ -397,7 +397,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--suite",
         action="append",
-        choices=["routing", "retrieval", "answers", "injection"],
+        choices=["routing", "retrieval", "attribution", "answers", "injection"],
         help="Run only this suite (repeatable)",
     )
     group = p.add_mutually_exclusive_group()

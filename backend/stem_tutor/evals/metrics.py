@@ -7,11 +7,11 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from stem_tutor.core.citing import CITATION_RE
 from stem_tutor.rag.chunking import tokenize
 
 SUPPORT_THRESHOLD = 0.5
 
-_CITATION_RE = re.compile(r"\[Sources?\s+(\d+(?:\s*(?:,|and|&)\s*(?:Source\s+)?\d+)*)\]", re.I)
 _SENTENCE_RE = re.compile(r"(?<=[.!?])\s+(?!\[Source)|\n+")
 _NUMBER_RE = re.compile(r"[-+]?(?:\d[\d,]*\.?\d*|\.\d+)(?:e[-+]?\d+)?", re.IGNORECASE)
 
@@ -66,10 +66,10 @@ def check_citations(answer: str, sources: Sequence[str]) -> CitationCheck:
     """
     cited = valid = supported = 0
     for sentence in _SENTENCE_RE.split(answer):
-        groups = _CITATION_RE.findall(sentence)
+        groups = CITATION_RE.findall(sentence)
         if not groups:
             continue
-        words = set(tokenize(_CITATION_RE.sub(" ", sentence)))
+        words = set(tokenize(CITATION_RE.sub(" ", sentence)))
         for number in (int(n) for group in groups for n in re.findall(r"\d+", group)):
             cited += 1
             if not 1 <= number <= len(sources):

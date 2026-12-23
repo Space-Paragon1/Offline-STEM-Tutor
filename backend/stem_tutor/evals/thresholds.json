@@ -3,5 +3,8 @@
   "routing.keywords_correct_answers": 1.0,
   "retrieval.keyword_recall@1": 0.96,
   "retrieval.recall@3": 0.81,
-  "retrieval.mrr": 0.75
+  "retrieval.mrr": 0.75,
+  "attribution.citations_right": 0.9,
+  "attribution.supported_cited": 0.88,
+  "attribution.unrelated_left_alone": 0.95
 }

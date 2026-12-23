@@ -6,9 +6,10 @@ import logging
 import time
 from collections.abc import Generator, Sequence
 from contextlib import closing
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from stem_tutor.config import Settings
+from stem_tutor.core.citing import add_citations, strip_citations
 from stem_tutor.core.prompts import STOP_SEQUENCES, ContextBlock, build_prompt
 from stem_tutor.core.safety import REFUSAL, is_dangerous
 from stem_tutor.core.tool_calling import (
@@ -46,6 +47,7 @@ class _Generation:
 
     prompt: str
     citations: list[Citation]
+    passages: list[str]  # the text behind each citation, as the model saw it
 
 
 class Tutor:
@@ -84,6 +86,9 @@ class Tutor:
         tutoring: TutoringState | None = None,
     ) -> Generator[TutorEvent, None, None]:
         """Yield ``StartEvent``, then ``TokenEvent``s, then ``DoneEvent``.
+
+        ``DoneEvent.answer`` is the final text. It can differ from the tokens put
+        together, because sources are matched to sentences once the answer is complete.
 
         ``tutoring`` is the state from the previous ``StartEvent`` in Hints and
         Socratic mode. Without it, the step is worked out from ``history``.
@@ -175,7 +180,10 @@ class Tutor:
                 if watch.per_second is not None:
                     span.set_attribute("tokens_per_second", watch.per_second)
 
-        yield finish("".join(parts).strip(), route)
+        answer = "".join(parts).strip()
+        if self.settings.cite_sources and route != "error" and mode is not Mode.QUIZ:
+            answer = add_citations(answer, plan.passages, question)
+        yield finish(answer, route)
 
     def ask(
         self,
@@ -280,13 +288,13 @@ class Tutor:
             question,
             mode,
             context,
-            history,
+            [replace(m, content=strip_citations(m.content)) for m in history],
             s.history_turns,
             tutoring=state,
             reference=reference.answer[:MAX_REFERENCE_CHARS] if reference else None,
             version=s.prompt_version,
         )
-        return _Generation(prompt, citations)
+        return _Generation(prompt, citations, [block.text for block in context])
 
     def _reference(self, topic: str, subject: Subject) -> TutorAnswer | None:
         """A tool's complete answer to the problem being worked on, if one fits."""

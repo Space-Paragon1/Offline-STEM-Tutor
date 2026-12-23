@@ -28,6 +28,9 @@ Open **Library** and drop in PDF, Markdown or text files. The tutor searches the
 question that a tool can't answer, and lists the passages it used under the answer. Click
 one to open the page. Untick a file to leave it out of searches without deleting it.
 
+A small number after a sentence links to the passage that says the same. It compares words,
+not meaning, so open the source to check anything that matters.
+
 Scanned PDFs without a text layer can't be searched.
 
 ## Practise

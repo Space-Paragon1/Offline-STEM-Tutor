@@ -1,6 +1,7 @@
 import { memo, useState } from "react";
 import { documentUrl } from "../api";
 import type { ChatMessage } from "../types";
+import { sourceName } from "../lib/citations";
 import { formatLatency, routeLabel } from "../lib/format";
 import { Markdown } from "./Markdown";
 import { TracePanel } from "./TracePanel";
@@ -44,7 +45,7 @@ export const MessageBubble = memo(function MessageBubble({ message }: { message:
         {isUser ? (
           <p className="userText">{message.content}</p>
         ) : message.content ? (
-          <Markdown>{message.content}</Markdown>
+          <Markdown citations={message.citations}>{message.content}</Markdown>
         ) : message.streaming ? (
           <p className="thinking">Thinking…</p>
         ) : null}
@@ -60,8 +61,7 @@ export const MessageBubble = memo(function MessageBubble({ message }: { message:
             {message.citations.map((c) => (
               <li key={c.chunk_id}>
                 <a href={documentUrl(c.source, c.page)} target="_blank" rel="noreferrer">
-                  {c.source}
-                  {c.page > 0 ? `, p. ${c.page}` : ""}
+                  {sourceName(c)}
                 </a>
                 <p className="citationSnippet">{c.snippet}</p>
               </li>

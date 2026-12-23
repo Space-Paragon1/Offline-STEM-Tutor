@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, Page, test } from "@playwright/test";
-import { ask, open, pretendNoModel } from "./helpers";
+import { API, ask, open, pretendNoModel } from "./helpers";
 
 /** WCAG 2.0, 2.1 and 2.2, levels A and AA, as far as they can be checked automatically. */
 async function check(page: Page, where: string) {
@@ -46,6 +46,27 @@ for (const colorScheme of ["light", "dark"] as const) {
         .first()
         .hover();
       await check(page, "chat actions");
+    });
+
+    test("cited answer", async ({ page }) => {
+      const answer = "The base case stops the calls. [Source 1]";
+      const citation = { source: "notes.md", page: 0, chunk_id: "n", snippet: "", score: 1 };
+      const events = {
+        start: { route: "llm", citations: [citation], conversation_id: null },
+        token: { text: "The base case stops the calls." },
+        done: { answer, route: "llm", latency_ms: 5, trace_id: null, conversation_id: null },
+      };
+      const body = Object.entries(events)
+        .map(([event, data]) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)
+        .join("");
+      await page.route(`${API}/v1/ask/stream`, (route) =>
+        route.fulfill({ contentType: "text/event-stream", body }),
+      );
+      await open(page);
+      await ask(page, "What stops a recursive function?");
+      const link = page.getByRole("link", { name: "Source 1: notes.md" });
+      await expect(link).toHaveAttribute("href", /notes\.md\/file$/);
+      await check(page, "cited answer");
     });
 
     test("practice and progress", async ({ page }) => {

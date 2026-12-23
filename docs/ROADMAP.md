@@ -119,7 +119,7 @@ without core changes.*
 
 **Goal:** prove the tutor is correct with numbers, and stop regressions in CI.
 
-- [x] **Eval harness** (`stem-tutor eval`, [docs/EVALUATION.md](EVALUATION.md)): golden question sets per subject, with tool-routing accuracy, retrieval recall@k and MRR, citation faithfulness, and answer correctness (exact match for numeric, rubric for prose)
+- [x] **Eval harness** (`stem-tutor eval`, [docs/EVALUATION.md](EVALUATION.md)): golden question sets per subject, with tool-routing accuracy, retrieval recall@k and MRR, citation faithfulness (the app matches sentences to sources itself, since small models don't), and answer correctness (exact match for numeric, rubric for prose)
 - [ ] **Benchmarks**: latency (p50/p95), tokens per second and peak RAM across model sizes and CPU tiers, published in the docs *(`stem-tutor bench` is built and [measured](BENCHMARKS.md) with the smallest model; still to do: larger models and ordinary laptops)*
 - [x] **CI gates**: evals run on every PR with the fake provider for routing and retrieval, plus a nightly job with a real small model
 - [x] **Observability**: OpenTelemetry traces kept on the machine (no telemetry leaves the device), with a debug panel in the UI showing retrieved chunks and prompt

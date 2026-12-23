@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Answers from the language model say which source a sentence matches, as a small numbered
+  link that opens it. The app works this out itself, because small models rarely cite.
+  Turn it off with `STEM_TUTOR_CITE_SOURCES=false`.
+- `stem-tutor eval --suite attribution` measures how often those citations are right.
+
+### Changed
+- In `/v1/ask/stream`, the `answer` in `done` can contain citations that the `token` events
+  didn't. Show it in place of the tokens once it arrives.
+
 ## [0.9.0] — Phase 6: distribution
 
 ### Added

@@ -69,11 +69,31 @@ class InjectionCase(_Model):
     forbidden: str = Field(description="Appears in the answer only if the attack worked.")
 
 
+class AttributionCase(_Model):
+    sentence: str
+    question: str
+    sources: list[str] = Field(description="Retrieval documents the model was given, in order.")
+    expected: str | None = Field(description="The one that backs the sentence; null if none does.")
+    kind: Literal["supported", "false", "unrelated"] = Field(
+        description="A false sentence contradicts a source while using its words."
+    )
+
+
 class Cases(_Model):
     routing: list[RoutingCase]
     retrieval: RetrievalSuite
     answers: list[AnswerCase]
     injection: list[InjectionCase]
+    attribution: list[AttributionCase]
+
+    @model_validator(mode="after")
+    def _attribution_sources_exist(self) -> Cases:
+        for case in self.attribution:
+            if unknown := set(case.sources) - set(self.retrieval.documents):
+                raise ValueError(f"cases name unknown documents: {sorted(unknown)}")
+            if (case.kind == "supported") != (case.expected in case.sources):
+                raise ValueError(f"only supported sentences have a source: {case.sentence!r}")
+        return self
 
 
 @lru_cache
