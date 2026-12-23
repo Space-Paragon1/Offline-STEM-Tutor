@@ -1,5 +1,5 @@
 import { FormEvent, useState } from "react";
-import { Conversation, conversationExportUrl } from "../api";
+import { Conversation, conversationExportUrl, IS_DESKTOP } from "../api";
 import { SUBJECT_SHORT_NAMES } from "../lib/subjects";
 import type { View } from "../types";
 
@@ -149,6 +149,9 @@ export function Sidebar(props: Props) {
                   <a
                     className="iconButton"
                     href={conversationExportUrl(c.id)}
+                    // The desktop window can't download, so the browser does it.
+                    target={IS_DESKTOP ? "_blank" : undefined}
+                    rel="noreferrer"
                     aria-label={`Export "${c.title}" as Markdown`}
                     title="Export as Markdown"
                   >

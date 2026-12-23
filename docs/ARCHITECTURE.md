@@ -339,6 +339,14 @@ checks that the resolved path is inside the documents folder before reading,
 writing or deleting. Files are written to a temporary name and renamed, so a
 failed upload never leaves half a PDF in the index.
 
+**The desktop app carries a whole Python.** `scripts/bundle_backend.py` puts a
+self-contained build with the backend into the app. PyInstaller would be the usual
+choice, but the math tools and the code runner start `sys.executable` with their own
+flags, and students' programs may import any of the standard library. The shell
+(`src-tauri/src/lib.rs`) picks a free port and tells the page its address. It holds the
+backend's standard input open, and the backend stops when that closes, so nothing is left
+running even if the app crashes.
+
 **Ollama without a client library.** `OllamaProvider` talks to Ollama's HTTP API
 with `urllib` and parses its newline-delimited JSON stream, so it adds no
 dependency.

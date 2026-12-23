@@ -4,9 +4,12 @@ import { SSEParser } from "./lib/sse";
 
 // The desktop app and the development server run apart from the backend. Otherwise the
 // backend served this page, so its API is at the same address.
-const separate = import.meta.env.DEV || "__TAURI_INTERNALS__" in window;
+// The desktop app starts its own backend on a free port, and says which.
+export const IS_DESKTOP = "__TAURI_INTERNALS__" in window;
 export const API_BASE_URL: string =
-  import.meta.env.VITE_API_BASE_URL ?? (separate ? "http://127.0.0.1:8123" : "");
+  window.__STEM_TUTOR_API__ ??
+  import.meta.env.VITE_API_BASE_URL ??
+  (IS_DESKTOP || import.meta.env.DEV ? "http://127.0.0.1:8123" : "");
 
 export type Subject = "cs" | "chem" | "math";
 export type Mode = "explain" | "socratic" | "hints" | "quiz";

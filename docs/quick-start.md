@@ -1,10 +1,32 @@
 # Quick start
 
-You need [Python](https://www.python.org/downloads/) 3.10 or newer. For answers beyond the
-exact tools, plan for a 0.5 to 2.4 GB model download, and 2 to 8 GB of memory depending on
-the model.
+For answers beyond the exact tools, plan for a 0.5 to 2.4 GB model download, and 2 to 8 GB
+of memory depending on the model.
 
-## Install
+## Desktop app
+
+Download the installer for your computer from the
+[releases page](https://github.com/Space-Paragon1/Offline-STEM-Tutor/releases). It needs
+nothing else. Installers start with version 0.9.0.
+
+| Computer | File |
+|---|---|
+| Windows 10 or 11 | `…-setup.exe` |
+| Mac with Apple Silicon (M1 or later) | `….dmg` |
+| Debian 12, Ubuntu 22.04 or later | `….deb` |
+
+The installers aren't signed yet, so your computer warns you the first time:
+
+- **Windows:** choose **More info**, then **Run anyway**.
+- **Mac:** open the app once and close the warning. Then go to **System Settings → Privacy &
+  Security** and choose **Open Anyway**.
+
+To be sure that a download is the published one, compare its SHA-256 checksum with
+`SHA256SUMS.txt` on the releases page. On an Intel Mac, install with Python and use Ollama.
+
+## Install with Python
+
+You need [Python](https://www.python.org/downloads/) 3.10 or newer.
 
 !!! note
     The packaged app described here starts with version 0.9.0. For older versions, or to

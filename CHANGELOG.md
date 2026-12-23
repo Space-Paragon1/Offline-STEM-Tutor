@@ -4,9 +4,12 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.9.0] — Phase 6: distribution
 
 ### Added
+- A desktop app that needs nothing else installed: it carries its own Python and backend,
+  picks a free port, and stops the backend when it closes. Installers for Windows, macOS
+  (Apple Silicon) and Debian or Ubuntu are built and tested by a workflow.
 - The backend serves the web app, so `stem-tutor serve` is all it takes. `make ui` builds
   it into the package.
 - Classroom mode (`STEM_TUTOR_CLASSROOM`) for many students on one server: separate chats
