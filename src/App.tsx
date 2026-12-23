@@ -20,8 +20,10 @@ import { PracticeView } from "./components/PracticeView";
 import { ProgressView } from "./components/ProgressView";
 import { Sidebar } from "./components/Sidebar";
 import { SubjectPicker } from "./components/SubjectPicker";
+import { UpdatesPanel } from "./components/UpdatesPanel";
 import { statusText, useHealth } from "./hooks/useHealth";
 import { useTheme } from "./hooks/useTheme";
+import { useUpdates } from "./hooks/useUpdates";
 import { CodeRunnerContext } from "./lib/code";
 import { parseStep } from "./lib/format";
 import { SUBJECT_NAMES } from "./lib/subjects";
@@ -53,6 +55,7 @@ const SETUP_DISMISSED = "stem-tutor-setup-dismissed";
 export default function App() {
   const { theme, toggle: toggleTheme } = useTheme();
   const { health, offline, refresh: refreshHealth } = useHealth();
+  const updates = useUpdates();
 
   const [subject, setSubject] = useState<Subject>("cs");
   const [mode, setMode] = useState<Mode>("explain");
@@ -65,6 +68,7 @@ export default function App() {
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false); // the sidebar, on narrow screens
   const [modelsOpen, setModelsOpen] = useState(false);
+  const [updatesOpen, setUpdatesOpen] = useState(false);
   const [setupDismissed, setSetupDismissed] = useState(
     () => localStorage.getItem(SETUP_DISMISSED) === "yes",
   );
@@ -112,7 +116,7 @@ export default function App() {
   // Stays in setup mode until closed, even after the download made the model ready.
   const [settingUp, setSettingUp] = useState(false);
   if (needsModel && !setupDismissed && !settingUp) setSettingUp(true);
-  const dialogOpen = libraryOpen || modelsOpen || settingUp;
+  const dialogOpen = libraryOpen || modelsOpen || settingUp || updatesOpen;
 
   const closeModels = useCallback(() => {
     setModelsOpen(false);
@@ -306,6 +310,15 @@ export default function App() {
                 }
           }
           documentCount={health?.index.documents ?? 0}
+          onOpenUpdates={
+            updates.supported
+              ? () => {
+                  setMenuOpen(false);
+                  setUpdatesOpen(true);
+                }
+              : undefined
+          }
+          newVersion={updates.status.name === "available" ? updates.status.version : undefined}
         />
 
         {menuOpen ? <div className="sidebarScrim" onClick={() => setMenuOpen(false)} /> : null}
@@ -469,6 +482,13 @@ export default function App() {
 
         {modelsOpen || settingUp ? (
           <ModelsPanel setup={settingUp} onClose={closeModels} onChanged={refreshHealth} />
+        ) : null}
+        {updatesOpen ? (
+          <UpdatesPanel
+            updates={updates}
+            version={health?.version}
+            onClose={() => setUpdatesOpen(false)}
+          />
         ) : null}
         {libraryOpen ? (
           <LibraryPanel

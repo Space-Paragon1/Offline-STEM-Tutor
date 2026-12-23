@@ -10,12 +10,18 @@ All notable changes to this project are documented here. The format follows
 - When a question belongs to another subject, such as an equation to balance while Computer
   Science is selected, a button asks it again there and gets the exact answer. API clients
   get it as `suggested_subject`.
+- The desktop app updates itself. It looks for a new version when it starts, which can be
+  switched off, and installs one only when asked and only if its signature is right.
+  Version 0.9.0 can't do this, so install the next version by hand.
 
 ### Changed
 - Without a model, the tutor says so in plain words, with a button to choose one, in place
   of a file path.
 - Phi-3 Mini is recommended for computers with 16 GB of memory. With 8 GB the app
   recommends Qwen2.5 1.5B, which leaves room for other apps.
+
+### Fixed
+- File names in a release's `SHA256SUMS.txt` match the files on the releases page.
 
 ## [0.9.0] — Phase 6: distribution
 

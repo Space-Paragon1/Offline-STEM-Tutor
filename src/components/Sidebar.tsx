@@ -35,6 +35,9 @@ type Props = {
   /** Missing in classroom mode, where the teacher chooses the model. */
   onOpenModels?: () => void;
   documentCount: number;
+  /** Only in the desktop app, which can update itself. */
+  onOpenUpdates?: () => void;
+  newVersion?: string;
 };
 
 const TITLE_MAX = 200;
@@ -180,6 +183,14 @@ export function Sidebar(props: Props) {
         {props.onOpenModels ? (
           <button className="button block" onClick={props.onOpenModels}>
             Models
+          </button>
+        ) : null}
+        {props.onOpenUpdates ? (
+          <button
+            className={`button block wide ${props.newVersion ? "primary" : ""}`}
+            onClick={props.onOpenUpdates}
+          >
+            {props.newVersion ? `Update to ${props.newVersion}` : "Updates"}
           </button>
         ) : null}
       </div>

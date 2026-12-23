@@ -131,16 +131,16 @@ tool-routing accuracy and answer faithfulness, gating every PR in CI.*
 
 ---
 
-## Phase 6 — Distribution and v1.0 (in progress)
+## Phase 6 — Distribution and v1.0 ✅
 
 **Goal:** a non-technical student can install it in two minutes.
 
 - [x] Bundle the Python backend into the desktop app, which starts and stops it *(a self-contained Python instead of PyInstaller, so the math tools and code runner can start their own processes)*
-- [ ] Signed installers for Windows, macOS and Linux built by a GitHub Actions release workflow, with auto-update *(the workflow builds, installs and tests them; still to do: signing certificates and auto-update)*
+- [x] Installers for Windows, macOS and Linux, built, installed and tested by a GitHub Actions release workflow *(paid signing certificates are in the final wrap-up phase)*
+- [x] **Automatic updates**: the app looks for a new version, asks, checks the signature, installs it and restarts *(needs the one-time signing key in [RELEASING.md](RELEASING.md))*
 - [x] **Docker image** and `docker compose` for [classroom mode](CLASSROOM.md): the backend serves the web app, each student has their own chats and progress, and shared settings are locked
 - [x] Documentation site (MkDocs Material): quick start, user guide, plugin guide, API reference generated from OpenAPI
 - [x] Semantic versioning, release notes, issue and PR templates, code of conduct, security policy
-- [ ] Launch: demo GIF and video, landing page, write-up post, Show HN / Reddit
 
 **Resume line:** *Shipped v1.0 as signed cross-platform installers with an
 auto-updating Tauri shell and bundled Python backend.*
@@ -154,6 +154,20 @@ auto-updating Tauri shell and bundled Python backend.*
 - Multilingual tutoring with multilingual embeddings and UI translation
 - Voice input and output with local Whisper and Piper
 - Mobile companion app
+
+---
+
+## Final wrap-up phase
+
+**Goal:** show the finished project to the world. Do this last, when everything else we
+want is built.
+
+- [ ] **Answer quality**: check the source links with a real model, using the nightly evaluation, and improve the matching
+- [ ] **Signing certificates**: pay for an [Apple Developer](https://developer.apple.com/programs/) membership and a Windows code signing certificate, so nobody sees a warning when installing *(Alex; then follow [RELEASING.md](RELEASING.md#signing-the-installers))*
+- [ ] **README showcase**: screenshots and a short demo GIF
+- [ ] **Landing page**: turn the documentation home page into one with download links for each system
+- [ ] **Launch video**
+- [ ] **Launch post**: a write-up, then Show HN and Reddit
 
 ---
 

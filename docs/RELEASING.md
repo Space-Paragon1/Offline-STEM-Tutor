@@ -39,12 +39,49 @@ The workflow appears in the Actions tab once it is on the default branch.
 
 3. *Desktop app* builds the installers, installs and tests each one, and puts them in a
    **draft** release with the notes from the changelog. Try one yourself, then publish the
-   draft on the releases page.
+   draft on the releases page. Installed apps offer the update from then on.
 4. Run *Publish to PyPI* with `testpypi`, and check the page it creates. Run it again with
    `pypi`.
 
 Publish `stem-tutor` before `stem-tutor-half-life`, which depends on it. A version number can
 be used only once on PyPI, even if the release is deleted.
+
+## Updates for installed apps
+
+The desktop app looks for a newer version when it starts, by reading `latest.json` from the
+newest published release. It downloads one only when the student agrees, and installs it only
+if it was signed with our key. This key is free and has nothing to do with the paid
+certificates below.
+
+### Once
+
+1. On your own computer, make the key. Choose a password when it asks, because Tauri can't
+   use a key without one:
+
+    ```bash
+    npx tauri signer generate -w ~/.tauri/stem-tutor.key
+    ```
+
+2. In the repository, open *Settings → Secrets and variables → Actions*. On the **Secrets**
+   tab, add:
+
+    | Name | Value |
+    |---|---|
+    | `TAURI_SIGNING_PRIVATE_KEY` | everything in `~/.tauri/stem-tutor.key` |
+    | `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | the password |
+
+3. On the **Variables** tab, add `UPDATER_PUBLIC_KEY` with everything in
+   `~/.tauri/stem-tutor.key.pub`. This half isn't secret.
+4. Keep a copy of the private key and its password somewhere safe, such as a password
+   manager. Installed apps accept no other key, so if it is lost, everyone has to download
+   the next version by hand. Never commit it or send it to anyone.
+
+Without `UPDATER_PUBLIC_KEY`, releases still work, but their apps can't update themselves.
+Version 0.9.0 has no updater either, so anyone who has it needs to install the next version
+by hand.
+
+Pull requests build the app with a throwaway key and check on each system that the
+installed app replaces itself and starts again (`scripts/smoke_update.py`).
 
 ## Signing the installers
 

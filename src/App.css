@@ -1506,6 +1506,16 @@ code.path {
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
+.sidebarFoot .wide {
+  grid-column: 1 / -1;
+}
+.updatesAutomatic {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 14px;
+}
 .convRename {
   padding: 4px;
 }

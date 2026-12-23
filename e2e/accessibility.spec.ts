@@ -48,6 +48,26 @@ for (const colorScheme of ["light", "dark"] as const) {
       await check(page, "chat actions");
     });
 
+    test("updates in the desktop app", async ({ page }) => {
+      await page.addInitScript((api) => {
+        const invoke = async (command: string) => {
+          if (command === "check_for_update") return "9.9.9";
+          throw new Error("no space left");
+        };
+        Object.assign(window, {
+          __STEM_TUTOR_API__: api,
+          __STEM_TUTOR_UPDATES__: true,
+          __TAURI_INTERNALS__: { invoke, transformCallback: () => 1 },
+        });
+      }, API);
+      await open(page);
+      await page.getByRole("button", { name: "Update to 9.9.9" }).click();
+      await check(page, "new version");
+      await page.getByRole("button", { name: "Install and restart" }).click();
+      await expect(page.getByRole("alert")).toContainText("no space left");
+      await check(page, "failed update");
+    });
+
     test("cited answer", async ({ page }) => {
       const answer = "The base case stops the calls. [Source 1]";
       const citation = { source: "notes.md", page: 0, chunk_id: "n", snippet: "", score: 1 };

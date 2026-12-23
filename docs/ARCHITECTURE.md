@@ -365,6 +365,13 @@ flags, and students' programs may import any of the standard library. The shell
 backend's standard input open, and the backend stops when that closes, so nothing is left
 running even if the app crashes.
 
+**Updates are the student's choice.** The shell reads the newest release's `latest.json`
+(`src-tauri/src/updates.rs`), and the page asks before anything is downloaded. Being offline
+is normal, so a failed look at startup says nothing. The page can only ask the shell to look
+or to install: the address and the public key are fixed when the app is built, and a package
+with a wrong signature is rejected. The backend stops first, because Windows can't replace
+files in use. A build without a key has no updates at all.
+
 **Ollama without a client library.** `OllamaProvider` talks to Ollama's HTTP API
 with `urllib` and parses its newline-delimited JSON stream, so it adds no
 dependency.

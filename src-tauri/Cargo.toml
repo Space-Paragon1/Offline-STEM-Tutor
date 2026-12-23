@@ -20,3 +20,5 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = [] }
 tauri-plugin-opener = "2"
+# Later versions need a newer tauri, whose version must match @tauri-apps/api.
+tauri-plugin-updater = "=2.9.0"
