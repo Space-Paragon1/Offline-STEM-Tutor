@@ -15,6 +15,10 @@ class Subject(str, Enum):
     CHEM = "chem"
     MATH = "math"
 
+    @property
+    def label(self) -> str:
+        return {"cs": "Computer Science", "chem": "Chemistry", "math": "Math"}[self.value]
+
 
 class Mode(str, Enum):
     EXPLAIN = "explain"
@@ -60,6 +64,7 @@ class TutorAnswer:
     latency_ms: float = 0.0
     trace_id: str | None = None
     tutoring: TutoringState | None = None
+    suggested_subject: Subject | None = None  # whose tools can answer this exactly
 
 
 # ---------------------------------------------------------------------------
@@ -73,6 +78,7 @@ class StartEvent:
     route: str
     citations: list[Citation]
     tutoring: TutoringState | None = None  # to pass back in with the next question
+    suggested_subject: Subject | None = None  # whose tools can answer this exactly
 
 
 @dataclass(frozen=True)

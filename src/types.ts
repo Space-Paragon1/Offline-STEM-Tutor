@@ -11,6 +11,8 @@ export type ChatMessage = {
   latencyMs?: number | null;
   /** For the debug panel. Not stored, so only answers from this session have one. */
   traceId?: string | null;
+  /** Another subject whose tools can answer this exactly. Not stored either. */
+  suggestedSubject?: Subject | null;
   streaming?: boolean;
 };
 

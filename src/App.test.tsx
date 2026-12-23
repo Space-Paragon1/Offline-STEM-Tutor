@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { PROGRESS, QUESTIONS, SKILLS } from "./test/learningFixtures";
-import { HEALTH, jsonResponse, mockFetch, sse, streamResponse } from "./test/mockBackend";
+import { HEALTH, MODELS, jsonResponse, mockFetch, sse, streamResponse } from "./test/mockBackend";
 
 const CONV = {
   id: "c1",
@@ -30,6 +30,66 @@ describe("App", () => {
     expect(await screen.findByText(/your school's server/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Models" })).toBeNull();
     expect(screen.queryByRole("dialog")).toBeNull(); // no offer to download a model
+  });
+
+  const notice = (answer: string, suggested: string | null) => [
+    sse("start", { route: "error", citations: [], suggested_subject: suggested }),
+    sse("done", { answer, route: "error", latency_ms: 1 }),
+  ];
+  const noModel = {
+    ...HEALTH,
+    llm: { provider: "llama_cpp", ready: false, error: "Model file not found", model: null },
+  };
+
+  it("asks again in the subject whose tools can answer", async () => {
+    const { calls } = mockFetch({
+      "GET /v1/health": () => jsonResponse(HEALTH),
+      "GET /v1/conversations": () => jsonResponse([]),
+      "POST /v1/conversations": () => jsonResponse(CONV, 201),
+      "POST /v1/ask/stream": (_url, init) =>
+        streamResponse(
+          JSON.parse(String(init?.body)).subject === "chem"
+            ? [
+                sse("start", { route: "tool:balance_equation", citations: [] }),
+                sse("done", { answer: "Balanced.", route: "tool:balance_equation", latency_ms: 1 }),
+              ]
+            : notice("Switch to Chemistry.", "chem"),
+        ),
+    });
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText("fake ready");
+    await user.type(screen.getByLabelText("Your question"), "Balance H2 + O2 -> H2O{Enter}");
+    await user.click(
+      await screen.findByRole("button", { name: "Get the exact answer in Chemistry" }),
+    );
+
+    expect(await screen.findByText("Balanced.")).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Chemistry" })).toBeChecked();
+    expect(screen.queryByRole("button", { name: /exact answer/ })).toBeNull();
+    const asks = calls.filter((c) => c.path === "/v1/ask/stream").map((c) => c.body);
+    expect(asks).toMatchObject([
+      { question: "Balance H2 + O2 -> H2O", subject: "cs" },
+      { question: "Balance H2 + O2 -> H2O", subject: "chem" },
+    ]);
+  });
+
+  it("opens the models when an answer needs one", async () => {
+    localStorage.setItem("stem-tutor-setup-dismissed", "yes");
+    mockFetch({
+      "GET /v1/health": () => jsonResponse(noModel),
+      "GET /v1/models": () => jsonResponse(MODELS),
+      "GET /v1/conversations": () => jsonResponse([]),
+      "POST /v1/conversations": () => jsonResponse(CONV, 201),
+      "POST /v1/ask/stream": () => streamResponse(notice("This needs a model.", null)),
+    });
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText(/Model unavailable/);
+    await user.type(screen.getByLabelText("Your question"), "Explain recursion{Enter}");
+    await user.click(await screen.findByRole("button", { name: "Choose a model" }));
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    localStorage.clear();
   });
 
   it("creates a conversation and streams the answer into the chat", async () => {

@@ -48,6 +48,7 @@ class _Generation:
     prompt: str
     citations: list[Citation]
     passages: list[str]  # the text behind each citation, as the model saw it
+    suggested_subject: Subject | None = None
 
 
 class Tutor:
@@ -139,13 +140,13 @@ class Tutor:
         if isinstance(plan, TutorAnswer):  # answered without the LLM
             if plan.route == "error" and state and tutoring and tutoring.topic == state.topic:
                 state = tutoring  # no hint was given, so don't use one up
-            yield StartEvent(plan.route, plan.citations, state)
+            yield StartEvent(plan.route, plan.citations, state, plan.suggested_subject)
             yield TokenEvent(plan.answer)
             yield finish(plan.answer, plan.route)
             return
 
         route = state.route if state else "llm"
-        yield StartEvent(route, plan.citations, state)
+        yield StartEvent(route, plan.citations, state, plan.suggested_subject)
         parts: list[str] = []
         watch = Stopwatch()
         with trace.span(
@@ -206,6 +207,7 @@ class Tutor:
                     event.latency_ms,
                     event.trace_id,
                     start.tutoring,
+                    start.suggested_subject,
                 )
         raise RuntimeError("Tutor.stream ended without a DoneEvent")  # pragma: no cover
 
@@ -235,6 +237,10 @@ class Tutor:
             reference = self._reference(state.topic, subject)
             if reference is not None and state.is_final and not state.replying:
                 return reference
+
+        other = None
+        if mode is not Mode.QUIZ and (state is None or state.topic == question):
+            other = self.other_subject(question, subject)
 
         s = self.settings
         search = question
@@ -272,12 +278,14 @@ class Tutor:
                     'the "full solution" when you want to see it.',
                     route="error",
                 )
-            return TutorAnswer(
-                "The language model isn't available, so I can only use my built-in tools "
-                f"right now.\n\nReason: `{self.llm.error}`\n\nCheck `/v1/health` for details.",
-                route="error",
-                citations=citations,
-            )
+            if other is not None:
+                message = (
+                    f"This looks like a {other.label} question, and my {other.label} tools can "
+                    f"work it out. Switch to **{other.label}** and ask again."
+                )
+            else:
+                message = self._no_model_message()
+            return TutorAnswer(message, route="error", citations=citations, suggested_subject=other)
 
         context = [
             ContextBlock(h.chunk.text[: s.max_context_chars], h.chunk.source, h.chunk.page)
@@ -294,7 +302,36 @@ class Tutor:
             reference=reference.answer[:MAX_REFERENCE_CHARS] if reference else None,
             version=s.prompt_version,
         )
-        return _Generation(prompt, citations, [block.text for block in context])
+        return _Generation(prompt, citations, [block.text for block in context], other)
+
+    def _no_model_message(self) -> str:
+        message = (
+            "This question needs a language model, and there isn't one ready. "
+            "My exact tools and practice questions still work."
+        )
+        if self.settings.classroom:
+            return f"{message}\n\nPlease tell your teacher."
+        if getattr(self.llm, "needs_download", False):
+            return f"{message}\n\nTo get explanations and hints, download a model under **Models**."
+        return f"{message}\n\nReason: {self.llm.error}"
+
+    def other_subject(self, question: str, subject: Subject) -> Subject | None:
+        """The subject to switch to, if one of its tools can answer this and ours can't.
+
+        The tool is run, because a keyword alone ("solve", "balance") proves little.
+        """
+        if asks_for_explanation(question) or self.tools.find(question, subject) is not None:
+            return None
+        for tool in self.tools:
+            if not tool.subjects or subject in tool.subjects or not tool.matches(question):
+                continue
+            try:
+                result = tool.run(question)
+            except ValueError:
+                continue
+            if result.data or not isinstance(tool, StructuredTool):
+                return next(s for s in Subject if s in tool.subjects)
+        return None
 
     def _reference(self, topic: str, subject: Subject) -> TutorAnswer | None:
         """A tool's complete answer to the problem being worked on, if one fits."""

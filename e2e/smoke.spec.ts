@@ -21,6 +21,15 @@ test("asks a question, then finds the chat again after a reload and renames it",
   await expect(page.getByText(/Exact tool · solve_equation/)).toBeVisible();
 });
 
+test("offers the subject whose tools can answer", async ({ page }) => {
+  await open(page);
+  await page.getByRole("radio", { name: "Computer Science" }).click();
+  await ask(page, "Balance C3H8 + O2 -> CO2 + H2O");
+  await page.getByRole("button", { name: "Get the exact answer in Chemistry" }).click();
+  await expect(page.getByText(/Exact tool · balance/)).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Chemistry" })).toBeChecked();
+});
+
 test("hints climb to the exact solution", async ({ page }) => {
   await open(page);
   await page.getByRole("radio", { name: "Chemistry" }).click();

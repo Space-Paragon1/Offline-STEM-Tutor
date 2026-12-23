@@ -223,7 +223,8 @@ class TestCatalog:
         ("ram", "expected"),
         [
             (1.0, None), (3.8, "qwen2.5-1.5b"), (2.0, "qwen2.5-0.5b"),
-            (7.7, "phi-3-mini"), (64.0, "phi-3-mini"), (None, "qwen2.5-0.5b"),
+            (7.7, "qwen2.5-1.5b"), (15.6, "phi-3-mini"), (64.0, "phi-3-mini"),
+            (None, "qwen2.5-0.5b"),
         ],
     )  # fmt: skip
     def test_recommendation(self, ram: float | None, expected: str | None) -> None:

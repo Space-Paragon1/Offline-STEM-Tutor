@@ -21,7 +21,8 @@ class CatalogModel:
     url: str
     size_bytes: int
     sha256: str
-    min_ram_gb: float  # total memory of a computer that runs it comfortably
+    min_ram_gb: float  # total memory of a computer that can run it
+    comfortable_ram_gb: float | None = None  # …with room for other apps, if that takes more
 
 
 def _hugging_face(repo: str, commit: str, filename: str) -> str:
@@ -47,7 +48,7 @@ CATALOG: tuple[CatalogModel, ...] = (
     CatalogModel(
         id="qwen2.5-1.5b",
         name="Qwen2.5 1.5B",
-        description="A good balance for laptops with 4 to 6 GB of memory.",
+        description="A good balance for laptops with 4 to 8 GB of memory.",
         license="Apache-2.0",
         filename="qwen2.5-1.5b-instruct-q4_k_m.gguf",
         url=_hugging_face(
@@ -62,7 +63,7 @@ CATALOG: tuple[CatalogModel, ...] = (
     CatalogModel(
         id="phi-3-mini",
         name="Phi-3 Mini 3.8B",
-        description="The best explanations of the three. Slower, and needs 8 GB of memory.",
+        description="The largest and slowest. Runs with 8 GB of memory, but 16 GB is better.",
         license="MIT",
         filename="Phi-3-mini-4k-instruct-q4.gguf",
         url=_hugging_face(
@@ -73,16 +74,17 @@ CATALOG: tuple[CatalogModel, ...] = (
         size_bytes=2_393_231_072,
         sha256="8a83c7fb9049a9b2e92266fa7ad04933bb53aa1e85136b7b30f1b8000ff2edef",
         min_ram_gb=8,
+        comfortable_ram_gb=12,
     ),
 )
 
 
 def recommend(catalog: tuple[CatalogModel, ...], ram_gb: float | None) -> CatalogModel | None:
-    """The largest model this computer runs comfortably."""
+    """The largest model this computer runs with memory to spare for other apps."""
     if not catalog:
         return None
     if ram_gb is None:
         return min(catalog, key=lambda m: m.min_ram_gb)
     # Computers report a little less than their nominal memory (7.7 for "8 GB").
-    fitting = [m for m in catalog if m.min_ram_gb <= ram_gb * 1.1]
+    fitting = [m for m in catalog if (m.comfortable_ram_gb or m.min_ram_gb) <= ram_gb * 1.1]
     return max(fitting, key=lambda m: m.min_ram_gb, default=None)

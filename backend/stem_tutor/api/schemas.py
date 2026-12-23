@@ -55,6 +55,9 @@ class AskResponse(BaseModel):
     latency_ms: float
     trace_id: str | None = Field(None, description="For GET /v1/traces/{id}, while it is kept.")
     conversation_id: str | None = None
+    suggested_subject: Subject | None = Field(
+        None, description="Another subject whose tools can answer this question exactly."
+    )
 
 
 # --- System -----------------------------------------------------------------
