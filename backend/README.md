@@ -1,7 +1,7 @@
 # stem-tutor
 
 The backend of [Offline STEM Tutor](https://github.com/Space-Paragon1/Offline-STEM-Tutor):
-an AI tutor for Computer Science, Chemistry and Math that runs on your own computer.
+an AI tutor for Computer Science, Chemistry, Math and Physics that runs on your own computer.
 
 ```bash
 pip install "stem-tutor[llm]"

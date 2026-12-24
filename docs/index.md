@@ -1,10 +1,10 @@
 # Offline STEM Tutor
 
-An AI tutor for **computer science**, **chemistry** and **math** that runs on your own
-computer. After setup it needs no internet, and your questions and documents stay with you.
+An AI tutor for **computer science**, **chemistry**, **math** and **physics** that runs on
+your own computer. After setup it needs no internet, and your questions and documents stay with you.
 
-- **Exact answers where they exist.** Equations, formulas, pH and algorithm complexity are
-  calculated and shown with their working, not guessed by a language model.
+- **Exact answers where they exist.** Equations, physics problems, formulas, pH and algorithm
+  complexity are calculated and shown with their working, not guessed by a language model.
 - **Answers from your own material.** Add PDFs and notes, and the tutor searches them and
   shows which passages it used.
 - **Teaching, not just answers.** Hints that build up one step at a time, Socratic

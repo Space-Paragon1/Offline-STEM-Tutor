@@ -239,7 +239,7 @@ def test_bench_command(
     assert main(["bench", "--rounds", "1", "--json", str(out)]) == 0
     assert "No language model was measured" in capsys.readouterr().out
     names = [t["name"] for t in json.loads(out.read_text())["timings"]]
-    assert names[:3] == ["tools: chemistry", "tools: math", "tools: cs"]
+    assert names[:4] == ["tools: chemistry", "tools: math", "tools: cs", "tools: physics"]
 
 
 def test_bench_with_a_model(settings: Settings, monkeypatch: pytest.MonkeyPatch) -> None:

@@ -16,6 +16,9 @@ from typing import Protocol
 from stem_tutor.learning.models import MultipleChoice, Numeric, Question
 from stem_tutor.tools.cs import ALGORITHMS, Complexity
 from stem_tutor.tools.formula import mass_breakdown, molar_mass
+from stem_tutor.tools.physics.formulas import VARIABLES
+from stem_tutor.tools.physics.solver import solve, working
+from stem_tutor.tools.physics.units import Quantity
 
 
 class Generator(Protocol):
@@ -311,6 +314,124 @@ class IntegralGenerator(_IntegerGenerator):
         )
 
 
+# ---------------------------------------------------------------------------
+# Physics
+# ---------------------------------------------------------------------------
+
+
+class _PhysicsGenerator(_IntegerGenerator):
+    """A word problem whose answer and working come from the physics solver."""
+
+    _unit: str
+
+    def _text(self, *values: int) -> str:
+        raise NotImplementedError
+
+    def _known(self, *values: int) -> dict[str, float]:
+        """What is given, in SI units."""
+        raise NotImplementedError
+
+    _find: str
+    _about: frozenset[str] = frozenset()
+
+    def _make(self, *values: int) -> Question:
+        known = {
+            name: Quantity(value, VARIABLES[name].dims)
+            for name, value in self._known(*values).items()
+        }
+        solution = solve(self._find, known, self._about)
+        return Numeric(
+            id=self._prefix + ":".join(map(str, values)),
+            skill=self.skill,
+            prompt=self._text(*values),
+            answer=float(f"{solution.value.value:.6g}"),
+            unit=VARIABLES[self._find].unit,
+            tolerance=0.02,
+            explanation=". ".join(working(solution, known)) + ".",
+        )
+
+
+class MotionGenerator(_PhysicsGenerator):
+    """How far something goes while it speeds up steadily."""
+
+    skill = "motion"
+    _ranges = (range(0, 21, 2), range(1, 7), range(2, 11))  # u, a, t
+    _find = "distance"
+    _about = frozenset({"motion"})
+
+    def _known(self, *values: int) -> dict[str, float]:
+        u, a, t = values
+        return {"initial_speed": u, "acceleration": a, "time": t}
+
+    def _text(self, *values: int) -> str:
+        u, a, t = values
+        start = f"moving at {u} m/s" if u else "at rest"
+        return f"A car {start} accelerates at {a} m/s² for {t} s. How far does it travel?"
+
+
+class ForceGenerator(_PhysicsGenerator):
+    """The force behind a change of speed: the acceleration first, then F = ma."""
+
+    skill = "forces"
+    _ranges = (range(2, 21), range(0, 11, 2), range(12, 33, 4), range(4, 13))  # m×100, u, v, t
+    _find = "force"
+    _about = frozenset({"motion"})
+
+    def _known(self, *values: int) -> dict[str, float]:
+        m, u, v, t = values
+        return {"mass": 100 * m, "initial_speed": u, "final_speed": v, "time": t}
+
+    def _text(self, *values: int) -> str:
+        m, u, v, t = values
+        start = f"{u} m/s" if u else "rest"
+        return (
+            f"A {100 * m} kg car accelerates from {start} to {v} m/s in {t} s. "
+            "What resultant force acts on it?"
+        )
+
+
+class KineticEnergyGenerator(_PhysicsGenerator):
+    skill = "energy"
+    _ranges = (range(1, 31), range(2, 21))  # m, v
+    _find = "kinetic_energy"
+
+    def _known(self, *values: int) -> dict[str, float]:
+        return {"mass": values[0], "speed": values[1]}
+
+    def _text(self, *values: int) -> str:
+        return f"What is the kinetic energy of a {values[0]} kg object moving at {values[1]} m/s?"
+
+
+class CircuitGenerator(_PhysicsGenerator):
+    skill = "circuits"
+    _ranges = (range(3, 25, 3), range(2, 61, 2))  # V, R
+    _find = "current"
+
+    def _known(self, *values: int) -> dict[str, float]:
+        return {"voltage": values[0], "resistance": values[1]}
+
+    def _text(self, *values: int) -> str:
+        return (
+            f"A {values[1]} Ω resistor is connected to a {values[0]} V battery. "
+            "What current flows through it?"
+        )
+
+
+class WaveGenerator(_PhysicsGenerator):
+    skill = "waves"
+    _ranges = (range(2, 101, 2), range(1, 21))  # f, λ
+    _find = "speed"
+
+    def _known(self, *values: int) -> dict[str, float]:
+        return {"frequency": values[0], "wavelength": values[1]}
+
+    def _text(self, *values: int) -> str:
+        return (
+            f"A wave has a frequency of {values[0]} Hz and a wavelength of {values[1]} m. "
+            "What is its speed?"
+        )
+
+
 def default_generators() -> Sequence[Generator]:
     return (
         MolarMassGenerator(),
@@ -320,4 +441,9 @@ def default_generators() -> Sequence[Generator]:
         QuadraticGenerator(),
         DerivativeGenerator(),
         IntegralGenerator(),
+        MotionGenerator(),
+        ForceGenerator(),
+        KineticEnergyGenerator(),
+        CircuitGenerator(),
+        WaveGenerator(),
     )

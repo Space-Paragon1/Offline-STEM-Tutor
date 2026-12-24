@@ -56,7 +56,7 @@ def test_tools_call_errors(
 
 def test_ingest_then_ask(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["ingest"]) == 0
-    assert "Indexed 9 chunks" in capsys.readouterr().out
+    assert "Indexed 15 chunks" in capsys.readouterr().out
 
     assert main(["ask", "-s", "chem", "why", "is", "phenol", "acidic"]) == 0
     captured = capsys.readouterr()

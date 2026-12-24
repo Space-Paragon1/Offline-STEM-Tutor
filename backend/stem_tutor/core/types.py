@@ -14,10 +14,16 @@ class Subject(str, Enum):
     CS = "cs"
     CHEM = "chem"
     MATH = "math"
+    PHYSICS = "physics"
 
     @property
     def label(self) -> str:
-        return {"cs": "Computer Science", "chem": "Chemistry", "math": "Math"}[self.value]
+        return {
+            "cs": "Computer Science",
+            "chem": "Chemistry",
+            "math": "Math",
+            "physics": "Physics",
+        }[self.value]
 
 
 class Mode(str, Enum):

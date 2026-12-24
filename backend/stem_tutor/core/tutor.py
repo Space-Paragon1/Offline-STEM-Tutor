@@ -33,7 +33,7 @@ from stem_tutor.core.types import (
 )
 from stem_tutor.llm.base import GenerationParams, LLMProvider, LLMUnavailableError
 from stem_tutor.rag.hybrid import HybridRetriever
-from stem_tutor.tools.base import StructuredTool, ToolRegistry
+from stem_tutor.tools.base import StructuredTool, ToolRegistry, main_subject
 from stem_tutor.tracing import ActiveTrace, Stopwatch, Tracing
 
 log = logging.getLogger(__name__)
@@ -330,7 +330,7 @@ class Tutor:
             except ValueError:
                 continue
             if result.data or not isinstance(tool, StructuredTool):
-                return next(s for s in Subject if s in tool.subjects)
+                return main_subject(tool)
         return None
 
     def _reference(self, topic: str, subject: Subject) -> TutorAnswer | None:

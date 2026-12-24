@@ -43,6 +43,11 @@ const EXAMPLES: Record<Subject, string[]> = {
     "Why is phenol more acidic than ethanol?",
   ],
   math: ["Solve x^2 - 5x + 6 = 0", "What is the derivative of x^2 sin(x)?", "Integrate x e^x"],
+  physics: [
+    "A 1000 kg car goes from rest to 72 km/h in 10 s. What force is needed?",
+    "How long does a ball take to fall 20 m?",
+    "Convert 72 km/h to m/s",
+  ],
 };
 
 const MODES: { value: Mode; label: string }[] = [
@@ -390,8 +395,8 @@ export default function App() {
                     <div className="empty">
                       <h2>What are we learning today?</h2>
                       <p className="muted">
-                        Exact answers for math, formulas and complexity, cited answers from your own
-                        documents, all running on{" "}
+                        Exact answers for math, physics, formulas and complexity, cited answers from
+                        your own documents, all running on{" "}
                         {classroom ? "your school's server" : "this computer"}.
                       </p>
                       <div className="examples">

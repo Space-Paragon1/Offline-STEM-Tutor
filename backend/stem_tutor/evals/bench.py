@@ -109,8 +109,13 @@ def _time(name: str, calls: Sequence[Callable[[], object]], rounds: int) -> Timi
 
 def _bench_tools(rounds: int) -> list[Timing]:
     registry = default_registry(load_plugins=False)
-    groups: dict[str, list[Callable[[], object]]] = {"chemistry": [], "math": [], "cs": []}
-    names = {Subject.CHEM: "chemistry", Subject.MATH: "math", Subject.CS: "cs"}
+    names = {
+        Subject.CHEM: "chemistry",
+        Subject.MATH: "math",
+        Subject.CS: "cs",
+        Subject.PHYSICS: "physics",
+    }
+    groups: dict[str, list[Callable[[], object]]] = {name: [] for name in names.values()}
     for case in load_cases().routing:
         tool = registry.find(case.question, case.subject)
         if tool is not None and tool.name == case.tool and not case.needs_model:

@@ -41,6 +41,7 @@ _SUBJECT = {
     Subject.CS: "computer science",
     Subject.CHEM: "chemistry",
     Subject.MATH: "math",
+    Subject.PHYSICS: "physics",
 }
 
 

@@ -4,7 +4,7 @@
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Typed](https://img.shields.io/badge/mypy-strict-blue)
 
-An AI tutor for **Computer Science**, **Chemistry** and **Math** that runs entirely on a
+An AI tutor for **Computer Science**, **Chemistry**, **Math** and **Physics** that runs entirely on a
 student's laptop. No cloud APIs, no internet, no data leaving the device.
 
 - **Local LLM** through llama.cpp (any GGUF model) or Ollama; tested with Phi-3 Mini 3.8B on an 8 GB CPU-only laptop
@@ -17,13 +17,14 @@ student's laptop. No cloud APIs, no internet, no data leaving the device.
 - **Exact tools before the model**: answers are computed, not guessed, and show their working
   - *Math* (SymPy): equations and systems, derivatives, integrals, limits, simplifying and factoring, each checked independently
   - *Chemistry*: equation balancing, limiting reagent and yield, pH, the ideal gas law, molar mass, molarity, drawing molecules and naming their functional groups
+  - *Physics*: word problems on motion, forces, energy, heat, waves and circuits, combining up to three formulas with units carried through every step, plus unit conversion
   - *Computer science*: algorithm complexity
 - **Model-driven tool calling** for wording the keyword rules miss ("how heavy is a mole of table salt?"): the model picks a tool and fills in its arguments under a JSON grammar, and calls with numbers that aren't in the question are rejected
 - **Run Python in the answer**: edit and run any Python example from the chat in a restricted sandbox, with plain-language hints when it fails
 - **MCP server**: `stem-tutor mcp` gives Claude Desktop, IDEs and other agents the tutor's tools, library search and code runner
 - **Plugin SDK**: add tools as Python packages through entry points, with typed arguments, a contract checker and an [example plugin](examples/plugin-half-life)
 - **Four teaching modes**: Explain, Socratic, Hints, Quiz. The server counts Socratic rounds and climbs a five-step hint ladder, so a hint never jumps to the answer
-- **Auto-graded practice** from versioned curriculum packs: multiple choice, numeric answers with units and tolerance, and short answers marked against a rubric. Chemistry and complexity questions are generated, so practice never runs out
+- **Auto-graded practice** from versioned curriculum packs: multiple choice, numeric answers with units and tolerance, and short answers marked against a rubric. Chemistry, math, physics and complexity questions are generated, so practice never runs out
 - **Questions on any topic**, written by the local model as validated JSON and cross-checked before you see them
 - **Knows what you know**: Bayesian Knowledge Tracing estimates mastery per skill, and FSRS spaced repetition schedules each skill's next review
 - **Measured, not assumed**: golden questions score tool routing and retrieval on every pull request ([how](docs/EVALUATION.md)), and `stem-tutor bench` times your computer
@@ -243,7 +244,7 @@ backend/
 │   ├── rag/        Chunking, BM25, embeddings, rank fusion
 │   ├── runner/     Sandboxed Python runner and error explanations
 │   ├── storage/    SQLite conversations, learning state, document library
-│   ├── tools/      Tool contract and registry; chemistry, math and CS tools
+│   ├── tools/      Tool contract and registry; chemistry, math, physics and CS tools
 │   ├── config.py   Settings
 │   └── cli.py      stem-tutor command
 ├── tests/          pytest suite (no model or network needed)

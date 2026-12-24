@@ -150,7 +150,8 @@ auto-updating Tauri shell and bundled Python backend.*
 ## Phase 7 — Stretch goals (in progress)
 
 - [x] **Teacher dashboard** for [classroom mode](CLASSROOM.md): assign skills from curriculum packs, and see how the class is doing as totals that never show one student
-- [ ] More subjects: physics (units-aware solver), biology
+- [x] **Physics**: a solver that carries units through every step, for word problems on motion, forces, energy, heat, waves and circuits; unit conversion; generated practice and lessons
+- [ ] Biology
 - [ ] Multilingual tutoring with multilingual embeddings and UI translation
 - [ ] Voice input and output with local Whisper and Piper
 - [ ] Mobile companion app

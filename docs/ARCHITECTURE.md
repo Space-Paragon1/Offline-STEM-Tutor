@@ -9,7 +9,7 @@ flowchart LR
     UI["React UI<br/>(Tauri window or browser)"] -- "HTTP /v1 + SSE" --> API["FastAPI<br/>stem_tutor.api"]
     API --> DB[("tutor.db<br/>SQLite conversations")]
     API --> T["Tutor pipeline<br/>stem_tutor.core.tutor"]
-    T -- "1. match, or chosen by the model?" --> TR["Tool registry<br/>math · balance · pH · gas law · molar mass · molarity · complexity · plugins"]
+    T -- "1. match, or chosen by the model?" --> TR["Tool registry<br/>math · balance · pH · gas law · molar mass · molarity · physics · units · complexity · plugins"]
     T -- "2. retrieve" --> R["Hybrid retriever<br/>BM25 + vectors, RRF"]
     T -- "3. generate" --> L["LLM provider<br/>llama.cpp · Ollama · fake"]
     R --- IDX[("data/index<br/>chunks.jsonl · embeddings.npy")]
@@ -252,6 +252,30 @@ disclosure line is there so the student can.
 substitution, antiderivatives by differentiating, definite integrals by
 numerical integration when that converges.
 
+### Physics
+
+`tools/physics/` answers word problems in three steps:
+
+1. **Read.** `reading.py` finds each value with its unit, what it stands for, and the one
+   thing asked. "From rest" means u = 0, and "dropped" means a = g.
+2. **Solve.** `solver.py` looks for the shortest chain of formulas, at most three, that
+   leads from the known values to the answer.
+3. **Show.** Each rearranged formula is written once, in `formulas.py`. The number, the
+   unit and the working all come from that one expression.
+
+A wrong answer stated with confidence is worse than none, so the solver gives up easily:
+
+- Values carry their dimensions through the arithmetic (`units.py`). A formula used wrongly
+  gives an error or the wrong kind of unit, never a plausible number.
+- Every value in the question must be used. A number left over usually means the question
+  was misread.
+- If several equally short chains exist, they must agree.
+- Words for things the formulas leave out, such as friction, slopes, angles and collisions,
+  stop it, unless the question says to ignore them.
+
+Those questions go to the model. `tests/test_physics.py` lists questions it must decline next
+to the ones it must solve.
+
 ## Traces and evaluation
 
 Each answer is one OpenTelemetry trace with spans for `tools`, `retrieve` and
@@ -310,7 +334,7 @@ backend/stem_tutor/
 ├── rag/            Chunking, BM25, embeddings, hybrid retrieval with RRF
 ├── runner/         Sandboxed Python runner, guard script, error explanations
 ├── storage/        SQLite conversations and learning state; document library on disk
-├── tools/          Tool protocol, registry, contract checks; chemistry, math and CS tools
+├── tools/          Tool protocol, registry, contract checks; chemistry, math, physics and CS tools
 ├── config.py       Settings from STEM_TUTOR_* environment variables
 └── cli.py          stem-tutor serve | ingest | ask | practice | progress | packs | tools | models | mcp
 ```

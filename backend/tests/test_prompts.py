@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 
 import pytest
 from fastapi.testclient import TestClient
@@ -69,12 +70,21 @@ def test_history_disabled() -> None:
 
 
 @pytest.mark.parametrize(
-    ("version", "fingerprint"), [("v1", "dea55ad5deb6"), ("v2", "f52277ee436d")]
+    ("version", "before_physics", "fingerprint"),
+    [("v1", "dea55ad5deb6", "fb1a23efd1ea"), ("v2", "f52277ee436d", "15aae8622cd4")],
 )
-def test_released_prompts_do_not_change(version: str, fingerprint: str) -> None:
+def test_released_prompts_do_not_change(
+    version: str, before_physics: str, fingerprint: str
+) -> None:
     """If this fails, you edited a released prompt. Add a new version instead, so that
-    evaluation results for the old one still mean something."""
-    assert PROMPT_VERSIONS[version].fingerprint == fingerprint
+    evaluation results for the old one still mean something.
+
+    Physics came after both versions were released and measured. Adding it left the text of
+    the other subjects alone, which is what the first number pins; the second covers all."""
+    prompts = PROMPT_VERSIONS[version]
+    system = {k: v for k, v in prompts.system.items() if k is not Subject.PHYSICS}
+    assert replace(prompts, system=system).fingerprint == before_physics
+    assert prompts.fingerprint == fingerprint
 
 
 def test_every_version_is_pinned_and_complete() -> None:

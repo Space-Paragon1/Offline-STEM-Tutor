@@ -302,5 +302,96 @@
     "question": "How do I know which factoring method to use?",
     "subject": "math",
     "tool": null
+  },
+  {
+    "question": "A 5 kg box accelerates at 2 m/s². What is the force?",
+    "subject": "physics",
+    "tool": "physics",
+    "contains": "10 N"
+  },
+  {
+    "question": "A 1000 kg car accelerates from rest to 72 km/h in 10 s. What force is needed?",
+    "subject": "physics",
+    "tool": "physics",
+    "contains": "2000 N"
+  },
+  {
+    "question": "How long does a ball take to fall 20 m?",
+    "subject": "physics",
+    "tool": "physics",
+    "contains": "2.019 s"
+  },
+  {
+    "question": "A car travels 150 km in 2.5 hours. What is its average speed in km/h?",
+    "subject": "physics",
+    "tool": "physics",
+    "contains": "60 km/h"
+  },
+  {
+    "question": "What is the kinetic energy of a 1500 kg car moving at 20 m/s?",
+    "subject": "physics",
+    "tool": "physics",
+    "contains": "300000 J"
+  },
+  {
+    "question": "How much work is done lifting a 10 kg box 2 m?",
+    "subject": "physics",
+    "tool": "physics",
+    "contains": "196.2 J"
+  },
+  {
+    "question": "A 2 kW kettle heats 1.5 kg of water from 20 °C to 100 °C. How long does it take?",
+    "subject": "physics",
+    "tool": "physics",
+    "contains": "251.16 s"
+  },
+  {
+    "question": "What current flows through a 10 ohm resistor connected to a 12 V battery?",
+    "subject": "physics",
+    "tool": "physics",
+    "contains": "1.2 A"
+  },
+  {
+    "question": "What is the wavelength of a 100 MHz radio wave?",
+    "subject": "physics",
+    "tool": "physics",
+    "contains": "2.998 m"
+  },
+  {
+    "question": "What is the total resistance of 4 ohm and 6 ohm resistors in parallel?",
+    "subject": "physics",
+    "tool": "combine_resistors",
+    "contains": "2.4"
+  },
+  {
+    "question": "Convert 72 km/h to m/s",
+    "subject": "physics",
+    "tool": "convert_units",
+    "contains": "20 m/s"
+  },
+  {
+    "question": "What is the difference between speed and velocity?",
+    "subject": "physics",
+    "tool": null
+  },
+  {
+    "question": "Why do heavy and light objects fall at the same rate?",
+    "subject": "physics",
+    "tool": null
+  },
+  {
+    "question": "A 5 kg box is pushed with 20 N against a friction force of 5 N. What is its acceleration?",
+    "subject": "physics",
+    "tool": null
+  },
+  {
+    "question": "A ball is thrown at 20 m/s at an angle of 30 degrees. How far does it go?",
+    "subject": "physics",
+    "tool": null
+  },
+  {
+    "question": "Two cars travel at 20 m/s and 30 m/s. How far apart are they after 10 s?",
+    "subject": "physics",
+    "tool": null
   }
 ]

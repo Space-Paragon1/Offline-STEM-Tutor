@@ -1,4 +1,5 @@
-"""Offline STEM Tutor: a local-first AI tutor for Computer Science, Chemistry and Math."""
+"""Offline STEM Tutor: a local-first AI tutor for Computer Science, Chemistry, Math and
+Physics."""
 
 from importlib.metadata import PackageNotFoundError, version
 

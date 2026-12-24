@@ -188,10 +188,15 @@ test("everything works from the keyboard", async ({ page }) => {
 test("nothing is cut off on a narrow screen", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 }); // WCAG 1.4.10: 400% zoom
   await open(page);
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(overflow).toBeLessThanOrEqual(0);
+  // Fonts differ between systems, so leave room for one that is a little wider.
+  const overflow = () =>
+    page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+  expect(await overflow()).toBeLessThanOrEqual(0);
+  const wider = await page.addStyleTag({ content: "* { letter-spacing: 0.05em !important }" });
+  expect(await overflow()).toBeLessThanOrEqual(0);
+  await wider.evaluate((style) => (style as HTMLElement).remove());
   await expect(page.getByRole("button", { name: "Send" })).toBeInViewport();
 
   // The sidebar becomes a drawer, so everything is still reachable.

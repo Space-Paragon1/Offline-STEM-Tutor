@@ -77,10 +77,11 @@ def correct_answer(q: object) -> str:
 
 class TestPacks:
     def test_builtin_packs_load(self, bank: QuestionBank) -> None:
-        assert set(bank.packs) == {"intro-chemistry", "intro-cs", "intro-math"}
+        assert set(bank.packs) == {"intro-chemistry", "intro-cs", "intro-math", "intro-physics"}
         assert len(bank.skills_for("chem")) == 5
         assert len(bank.skills_for("cs")) == 5
         assert len(bank.skills_for("math")) == 4
+        assert len(bank.skills_for("physics")) == 5
         assert all(bank.has_questions(s) for s in bank.skills)
 
     def test_every_sample_answer_and_key_grades_correct(self, bank: QuestionBank) -> None:

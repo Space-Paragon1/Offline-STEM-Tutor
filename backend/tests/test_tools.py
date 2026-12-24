@@ -113,6 +113,9 @@ class TestRegistry:
         names = {t.name for t in default_registry(load_plugins=False)}
         assert names - {"structure"} == {  # needs RDKit, which is optional
             "balance_equation",
+            "combine_resistors",
+            "convert_units",
+            "physics",
             "molarity",
             "ph",
             "ideal_gas",
