@@ -48,6 +48,64 @@ for (const colorScheme of ["light", "dark"] as const) {
       await check(page, "chat actions");
     });
 
+    test("updates in the desktop app", async ({ page }) => {
+      await page.addInitScript((api) => {
+        const invoke = async (command: string) => {
+          if (command === "check_for_update") return "9.9.9";
+          throw new Error("no space left");
+        };
+        Object.assign(window, {
+          __STEM_TUTOR_API__: api,
+          __STEM_TUTOR_UPDATES__: true,
+          __TAURI_INTERNALS__: { invoke, transformCallback: () => 1 },
+        });
+      }, API);
+      await open(page);
+      await page.getByRole("button", { name: "Update to 9.9.9" }).click();
+      await check(page, "new version");
+      await page.getByRole("button", { name: "Install and restart" }).click();
+      await expect(page.getByRole("alert")).toContainText("no space left");
+      await check(page, "failed update");
+    });
+
+    test("classroom", async ({ page }) => {
+      await page.route(`${API}/v1/health`, async (route) => {
+        const res = await route.fetch();
+        await route.fulfill({ response: res, json: { ...(await res.json()), classroom: true } });
+      });
+      const recursion = { skill_id: "recursion", name: "Recursion", subject: "cs" };
+      await page.route(`${API}/v1/assignments`, (route) => {
+        const skills = [{ ...recursion, correct: 1, goal: 3 }];
+        const due = "2030-01-31";
+        return route.fulfill({ json: [{ id: "a", title: "Week 1", due, done: false, skills }] });
+      });
+      let loggedIn = false;
+      await page.route(`${API}/v1/teacher/login`, (route) => {
+        loggedIn = true;
+        return route.fulfill({ status: 204 });
+      });
+      await page.route(`${API}/v1/teacher/class`, (route) => {
+        if (!loggedIn) return route.fulfill({ status: 401, json: { detail: "" } });
+        const totals = { students: 4, mastered: 1, mastery: 0.6, accuracy: 0.75 };
+        const skill = { ...recursion, pack: "intro-cs", has_questions: true, ...totals };
+        const base = { id: "a", title: "Week 1", goal: 3, due: "2030-01-31" };
+        const assignments = [{ ...base, skills: ["Recursion"], finished: 2 }];
+        const numbers = { students: 5, answers: 42, min_group: 3, active_days: 30 };
+        return route.fulfill({ json: { ...numbers, skills: [skill], assignments } });
+      });
+      await open(page);
+      await page.getByRole("button", { name: "Practice" }).click();
+      await expect(page.getByText("1 of 3 right")).toBeVisible();
+      await check(page, "assignments");
+      await page.getByRole("button", { name: "Teacher" }).click();
+      await page.getByLabel("Teacher code").fill("abcd-efgh-ijkl");
+      await check(page, "teacher login");
+      await page.keyboard.press("Enter");
+      await page.getByLabel("Assign a curriculum pack").selectOption("intro-cs");
+      await expect(page.getByRole("checkbox", { name: "Recursion" })).toBeChecked();
+      await check(page, "class");
+    });
+
     test("cited answer", async ({ page }) => {
       const answer = "The base case stops the calls. [Source 1]";
       const citation = { source: "notes.md", page: 0, chunk_id: "n", snippet: "", score: 1 };

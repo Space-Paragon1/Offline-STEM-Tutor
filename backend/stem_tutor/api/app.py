@@ -13,7 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.staticfiles import StaticFiles
 
 from stem_tutor import __version__
-from stem_tutor.api.classroom import ClassroomMiddleware, classroom_settings
+from stem_tutor.api.classroom import ClassroomMiddleware, build_classroom, classroom_settings
 from stem_tutor.api.deps import Services
 from stem_tutor.api.routes import router
 from stem_tutor.config import Settings, get_settings
@@ -100,6 +100,7 @@ def create_app(
             models=ModelManager(
                 tutor.llm, settings.models_dir, ModelSelection(settings.model_selection_path)
             ),
+            classroom=build_classroom(settings, bank) if settings.classroom else None,
         )
         app.state.services = services
         if pack_notes_changed:  # first start, or a pack was added or updated
@@ -124,7 +125,7 @@ def create_app(
         allow_headers=["Content-Type"],
     )
     if settings.classroom:
-        app.add_middleware(ClassroomMiddleware)
+        app.add_middleware(ClassroomMiddleware, settings=settings)
     app.include_router(router)
     # Last, because it answers every path the API doesn't.
     if settings.ui_dir is not None and (settings.ui_dir / "index.html").is_file():

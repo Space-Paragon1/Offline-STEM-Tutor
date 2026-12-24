@@ -1,6 +1,8 @@
 //! The desktop shell: starts the bundled Python backend, opens the window, and stops the
 //! backend again when the app closes.
 
+mod updates;
+
 use std::{
     error::Error,
     fs::{self, File},
@@ -12,7 +14,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use tauri::{App, AppHandle, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder};
+use tauri::{ipc::Channel, App, AppHandle, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder};
 
 struct Backend(Mutex<Option<Child>>);
 
@@ -104,6 +106,20 @@ fn setup(app: &mut App) -> Result<(), Box<dyn Error>> {
         // `npm run tauri dev`: use the backend from `make serve`, on its usual port.
         eprintln!("No bundled backend; expecting one on http://127.0.0.1:8123");
     }
+    if updates::enabled(app.config()) {
+        app.handle()
+            .plugin(tauri_plugin_updater::Builder::new().build())?;
+        window = window.initialization_script("window.__STEM_TUTOR_UPDATES__ = true;");
+        // For scripts/smoke_update.py, which can't click.
+        if std::env::var_os("STEM_TUTOR_DESKTOP_UPDATE").is_some() {
+            let handle = app.handle().clone();
+            let quiet = Channel::new(|_| Ok(()));
+            tauri::async_runtime::spawn(async move {
+                let result = updates::install_update(handle, quiet).await;
+                eprintln!("Update: {result:?}");
+            });
+        }
+    }
     window.build()?;
     Ok(())
 }
@@ -112,6 +128,10 @@ fn setup(app: &mut App) -> Result<(), Box<dyn Error>> {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .invoke_handler(tauri::generate_handler![
+            updates::check_for_update,
+            updates::install_update
+        ])
         .setup(setup)
         .build(tauri::generate_context!())
         .expect("error while starting the app")

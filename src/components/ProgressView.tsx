@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { getProgress, Progress, resetProgress, SkillStatus, Subject } from "../api";
 import { formatDue, percent } from "../lib/format";
 import { MasteryBar } from "./MasteryBar";
+import { Stat } from "./Stat";
 
 type Props = {
   subject: Subject;
@@ -116,15 +117,6 @@ export function ProgressView({ subject, onPractice }: Props) {
           Reset progress
         </button>
       ) : null}
-    </div>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="stat">
-      <span className="statValue">{value}</span>
-      <span className="statLabel">{label}</span>
     </div>
   );
 }

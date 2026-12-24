@@ -8,3 +8,6 @@
 
 # The bundled Python; made by scripts/bundle_backend.py
 /backend/
+
+# How to update; made by scripts/updates.py
+/updater.json

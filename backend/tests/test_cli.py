@@ -153,3 +153,14 @@ def test_packs(capsys: pytest.CaptureFixture[str], tmp_path: Path) -> None:
     captured = capsys.readouterr()
     assert "✓ intro-cs 1.1.0" in captured.out
     assert "✗ bad.json" in captured.err
+
+
+def test_teacher_code(capsys: pytest.CaptureFixture[str]) -> None:
+    def code(*args: str) -> str:
+        assert main(["teacher-code", *args]) == 0
+        return capsys.readouterr().out.strip()
+
+    first = code()
+    assert len(first) == 14
+    assert code() == first
+    assert code("--new") != first

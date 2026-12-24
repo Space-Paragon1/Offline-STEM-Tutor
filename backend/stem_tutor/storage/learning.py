@@ -150,6 +150,21 @@ class LearningStore:
             ).fetchone()
         return int(row["n"]), int(row["ok"])
 
+    def last_attempt(self) -> datetime | None:
+        with self._connect() as db:
+            row = db.execute("SELECT MAX(created_at) AS at FROM attempts").fetchone()
+        return _dt(row["at"])
+
+    def solved_since(self, since: datetime) -> dict[str, int]:
+        """Different questions answered correctly since then, per skill."""
+        with self._connect() as db:
+            rows = db.execute(
+                "SELECT skill_id, COUNT(DISTINCT question_id) AS n FROM attempts"
+                " WHERE correct = 1 AND created_at >= ? GROUP BY skill_id",
+                (since.isoformat(),),
+            ).fetchall()
+        return {r["skill_id"]: int(r["n"]) for r in rows}
+
     def reset(self) -> None:
         with self._connect() as db:
             db.execute("DELETE FROM attempts")

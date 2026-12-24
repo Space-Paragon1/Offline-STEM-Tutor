@@ -24,6 +24,13 @@ The installers aren't signed yet, so your computer warns you the first time:
 To be sure that a download is the published one, compare its SHA-256 checksum with
 `SHA256SUMS.txt` on the releases page. On an Intel Mac, install with Python and use Ollama.
 
+### Updates
+
+From version 0.9.1, the app looks for a new version when it starts and shows a button if
+there is one. Nothing is downloaded or installed until you agree, and your chats, progress
+and models stay as they are. This asks GitHub for the newest version number and sends nothing
+about you. To stop it, open **Updates** and clear **Look for updates when the app starts**.
+
 ## Install with Python
 
 You need [Python](https://www.python.org/downloads/) 3.10 or newer.

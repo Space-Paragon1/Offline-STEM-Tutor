@@ -1011,6 +1011,75 @@ textarea {
   }
 }
 
+/* --- Classroom: assignments, and the teacher's page --------------------------- */
+.stats.two {
+  grid-template-columns: repeat(2, 1fr);
+}
+.sectionTitle {
+  margin: 8px 0 0;
+  font-size: 16px;
+}
+.assignments {
+  display: grid;
+  gap: 14px;
+}
+.assignments h2,
+.assignments p {
+  margin: 0;
+}
+.assignment + .assignment,
+.assignmentForm {
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.assignment ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.assignment li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+.assignment .iconButton {
+  margin-left: auto;
+}
+.assignmentForm {
+  display: grid;
+  gap: 14px;
+}
+.assignmentForm .button {
+  justify-self: start;
+}
+.skillChoices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 14px;
+}
+.skillChoices legend {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--muted);
+}
+.skillChoices label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.fieldRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
 /* ==========================================================================
    Library dialog
    ========================================================================== */
@@ -1505,6 +1574,16 @@ code.path {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+}
+.sidebarFoot .wide {
+  grid-column: 1 / -1;
+}
+.updatesAutomatic {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 14px;
 }
 .convRename {
   padding: 4px;

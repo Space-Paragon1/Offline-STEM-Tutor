@@ -39,6 +39,30 @@ doesn't open, allow port 8123 in the computer's firewall.
 
 Without Docker, `STEM_TUTOR_CLASSROOM=true stem-tutor serve --host 0.0.0.0` does the same.
 
+## The teacher's page
+
+Choose **Teacher** at the bottom of the sidebar, on any computer in the classroom. It asks
+for a code that only the person running the server can see:
+
+```bash
+docker compose exec tutor stem-tutor teacher-code
+```
+
+Without Docker, run `stem-tutor teacher-code`.
+
+- **Assign practice.** Pick a curriculum pack, keep the skills you want, and choose how many
+  different questions to get right in each. Students see it under **Practice** and
+  **Progress**, with their own progress. Only answers after you assigned it count.
+- **See how the class is doing.** For each skill: how many students tried it, how many
+  mastered it, their average mastery and how often they were right. It counts students who
+  practised in the last 30 days.
+
+The page never shows one student's results, and hides numbers about fewer than three
+students. Totals can still say something: if everyone finished, then each of them did.
+
+You stay logged in for 12 hours, so choose **Log out** on a shared computer. If a student
+learns the code, `stem-tutor teacher-code --new` replaces it and logs everyone out.
+
 ## What students can do
 
 | | |
@@ -46,16 +70,18 @@ Without Docker, `STEM_TUTOR_CLASSROOM=true stem-tutor serve --host 0.0.0.0` does
 | Ask, practise and see their own progress | Yes |
 | Open the teacher's documents | Yes |
 | See another student's chats or progress | No |
+| See the teacher's page, or change assignments | No, not without the teacher's code |
 | Add or remove documents, or change the model | No, only the teacher, from the terminal |
 | Run Python, or see how an answer was made | No, both are switched off |
 
 ## Before you use it with a class
 
-- **There are no accounts.** A student is a browser, remembered with a cookie. On a shared
+- **Students have no accounts.** A student is a browser, remembered with a cookie. On a shared
   device, the next person sees the last one's chats unless each uses their own profile.
   Clearing cookies starts again from nothing.
 - **Use a network you trust, and never the open internet.** Anyone on the network can open
-  the site. Traffic isn't encrypted, so someone who controls the network could read it.
+  the site. Traffic isn't encrypted, so someone who controls the network could read it,
+  the teacher's code included.
 - **Whoever runs the server can read everything.** Chats are stored unencrypted in the
   `tutor-data` volume. Tell students, and follow your school's rules about their data.
 - **The model answers one question at a time.** Others wait their turn, so expect queues

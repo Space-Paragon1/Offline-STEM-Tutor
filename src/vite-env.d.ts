@@ -7,6 +7,8 @@ interface ImportMetaEnv {
 interface Window {
   /** Set by the desktop app before the page loads; see src-tauri/src/lib.rs. */
   __STEM_TUTOR_API__?: string;
+  /** Set when this build can update itself. */
+  __STEM_TUTOR_UPDATES__?: boolean;
 }
 
 // Side-effect import that registers the \ce{} chemistry macro with KaTeX.

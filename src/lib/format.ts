@@ -43,6 +43,17 @@ export function percent(x: number | null | undefined): string {
   return x == null ? "–" : `${Math.round(x * 100)}%`;
 }
 
+/** A calendar day such as "2030-01-31", which has no time zone. */
+export function formatDueDate(day: string, now = new Date()): string {
+  const [y, m, d] = day.split("-").map(Number);
+  const end = new Date(y, m - 1, d + 1);
+  const text = new Date(y, m - 1, d).toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "short",
+  });
+  return end <= now ? `Was due ${text}` : `Due ${text}`;
+}
+
 const DAY_MS = 86_400_000;
 
 /** When a skill is next due for review, in words. */

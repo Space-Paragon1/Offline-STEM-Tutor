@@ -4,6 +4,7 @@ from fastapi import APIRouter
 
 from stem_tutor.api.routes import (
     ask,
+    classroom,
     conversations,
     documents,
     learning,
@@ -19,6 +20,7 @@ router.include_router(ask.router)
 router.include_router(conversations.router)
 router.include_router(documents.router)
 router.include_router(learning.router)
+router.include_router(classroom.router)
 router.include_router(models.router)
 router.include_router(run.router)
 router.include_router(traces.router)

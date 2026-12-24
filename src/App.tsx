@@ -12,6 +12,7 @@ import {
   streamAsk,
   Subject,
 } from "./api";
+import { AssignmentList } from "./components/AssignmentList";
 import { Composer } from "./components/Composer";
 import { LibraryPanel } from "./components/LibraryPanel";
 import { MessageBubble } from "./components/MessageBubble";
@@ -20,8 +21,11 @@ import { PracticeView } from "./components/PracticeView";
 import { ProgressView } from "./components/ProgressView";
 import { Sidebar } from "./components/Sidebar";
 import { SubjectPicker } from "./components/SubjectPicker";
+import { TeacherView } from "./components/TeacherView";
+import { UpdatesPanel } from "./components/UpdatesPanel";
 import { statusText, useHealth } from "./hooks/useHealth";
 import { useTheme } from "./hooks/useTheme";
+import { useUpdates } from "./hooks/useUpdates";
 import { CodeRunnerContext } from "./lib/code";
 import { parseStep } from "./lib/format";
 import { SUBJECT_NAMES } from "./lib/subjects";
@@ -53,6 +57,7 @@ const SETUP_DISMISSED = "stem-tutor-setup-dismissed";
 export default function App() {
   const { theme, toggle: toggleTheme } = useTheme();
   const { health, offline, refresh: refreshHealth } = useHealth();
+  const updates = useUpdates();
 
   const [subject, setSubject] = useState<Subject>("cs");
   const [mode, setMode] = useState<Mode>("explain");
@@ -65,6 +70,7 @@ export default function App() {
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false); // the sidebar, on narrow screens
   const [modelsOpen, setModelsOpen] = useState(false);
+  const [updatesOpen, setUpdatesOpen] = useState(false);
   const [setupDismissed, setSetupDismissed] = useState(
     () => localStorage.getItem(SETUP_DISMISSED) === "yes",
   );
@@ -112,7 +118,7 @@ export default function App() {
   // Stays in setup mode until closed, even after the download made the model ready.
   const [settingUp, setSettingUp] = useState(false);
   if (needsModel && !setupDismissed && !settingUp) setSettingUp(true);
-  const dialogOpen = libraryOpen || modelsOpen || settingUp;
+  const dialogOpen = libraryOpen || modelsOpen || settingUp || updatesOpen;
 
   const closeModels = useCallback(() => {
     setModelsOpen(false);
@@ -268,7 +274,17 @@ export default function App() {
       ? "Practice"
       : view === "progress"
         ? "Progress"
-        : (conversations.find((c) => c.id === activeId)?.title ?? "New chat");
+        : view === "teacher"
+          ? "Your class"
+          : (conversations.find((c) => c.id === activeId)?.title ?? "New chat");
+  const assignments = classroom ? (
+    <AssignmentList
+      onPractice={(s) => {
+        setSubject(s.subject);
+        openPractice(s.skill_id, true);
+      }}
+    />
+  ) : null;
   // In Hints and Socratic mode, offer the next step under the latest answer.
   const latest = messages[messages.length - 1];
   const step = streaming ? null : parseStep(latest?.route);
@@ -306,6 +322,16 @@ export default function App() {
                 }
           }
           documentCount={health?.index.documents ?? 0}
+          classroom={classroom}
+          onOpenUpdates={
+            updates.supported
+              ? () => {
+                  setMenuOpen(false);
+                  setUpdatesOpen(true);
+                }
+              : undefined
+          }
+          newVersion={updates.status.name === "available" ? updates.status.version : undefined}
         />
 
         {menuOpen ? <div className="sidebarScrim" onClick={() => setMenuOpen(false)} /> : null}
@@ -454,13 +480,19 @@ export default function App() {
                     initialSkill={practice.skill}
                     autoStart={practice.auto}
                     onShowProgress={() => setView("progress")}
+                    intro={assignments}
                   />
+                ) : view === "teacher" ? (
+                  <TeacherView subject={subject} />
                 ) : (
-                  <ProgressView
-                    key={subject}
-                    subject={subject}
-                    onPractice={(s) => openPractice(s, true)}
-                  />
+                  <>
+                    {assignments}
+                    <ProgressView
+                      key={subject}
+                      subject={subject}
+                      onPractice={(s) => openPractice(s, true)}
+                    />
+                  </>
                 )}
               </div>
             </section>
@@ -469,6 +501,13 @@ export default function App() {
 
         {modelsOpen || settingUp ? (
           <ModelsPanel setup={settingUp} onClose={closeModels} onChanged={refreshHealth} />
+        ) : null}
+        {updatesOpen ? (
+          <UpdatesPanel
+            updates={updates}
+            version={health?.version}
+            onClose={() => setUpdatesOpen(false)}
+          />
         ) : null}
         {libraryOpen ? (
           <LibraryPanel

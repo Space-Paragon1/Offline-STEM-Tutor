@@ -30,5 +30,5 @@ export function fromStored(m: StoredMessage): ChatMessage {
   };
 }
 
-/** The three main screens. */
-export type View = "chat" | "practice" | "progress";
+/** The main screens. "teacher" is only in classroom mode. */
+export type View = "chat" | "practice" | "progress" | "teacher";
