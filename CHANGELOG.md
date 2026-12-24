@@ -10,6 +10,12 @@ All notable changes to this project are documented here. The format follows
 - When a question belongs to another subject, such as an equation to balance while Computer
   Science is selected, a button asks it again there and gets the exact answer. API clients
   get it as `suggested_subject`.
+- Physics, as a fourth subject. A solver answers word problems on motion, falling, forces,
+  energy, power, heat, waves and circuits exactly. It combines up to three formulas, keeps
+  the units in every step, and says what it assumed. Problems it can't be sure of, such as
+  those with friction or angles, go to the model. There are also tools for converting units
+  and combining resistors, and a curriculum pack with lessons and generated practice.
+- Practice accepts an answer in any matching unit, such as 72 km/h for 20 m/s.
 - A teacher's page in classroom mode. It assigns skills from curriculum packs, with a goal
   and a due date, and shows how the class is doing. It gives totals only, and none about
   fewer than three students. `stem-tutor teacher-code` shows the code that opens it.

@@ -120,6 +120,12 @@ def _describe(errors: list[dict[str, Any]]) -> str:
     return "; ".join(parts)
 
 
+def main_subject(tool: Tool) -> Subject:
+    """The subject to suggest for a tool: its ``main_subject``, or the first it belongs to."""
+    chosen: Subject | None = getattr(tool, "main_subject", None)
+    return chosen or next(s for s in Subject if s in tool.subjects)
+
+
 class ToolRegistry:
     """An ordered set of tools. The first tool that matches a question wins."""
 
@@ -173,7 +179,7 @@ class ToolRegistry:
         """The subject of the first tool that matches, or ``None`` if none does."""
         for tool in self._tools.values():
             if tool.subjects and tool.matches(question):
-                return next(s for s in Subject if s in tool.subjects)
+                return main_subject(tool)
         return None
 
     def __iter__(self) -> Iterator[Tool]:
@@ -207,6 +213,7 @@ def default_registry(load_plugins: bool = True) -> ToolRegistry:
     from stem_tutor.tools.equations import BalanceTool
     from stem_tutor.tools.gas import IdealGasTool
     from stem_tutor.tools.mathematics.tools import math_tools
+    from stem_tutor.tools.physics.tools import physics_tools
     from stem_tutor.tools.stoichiometry import LimitingReagentTool
     from stem_tutor.tools.structures import StructureTool, rdkit_available
 
@@ -222,6 +229,7 @@ def default_registry(load_plugins: bool = True) -> ToolRegistry:
             MolarMassTool(),
             ComplexityTool(),
             *math_tools(),
+            *physics_tools(),
         ]
     )
     if rdkit_available():

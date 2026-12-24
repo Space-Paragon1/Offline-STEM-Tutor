@@ -31,6 +31,12 @@ Goals:
 - Write math in LaTeX between $ signs.
 - Check the result, for example by substituting it back.
 - Cite sources as [Source N] when you use the provided context.""",
+    Subject.PHYSICS: """You are an offline Physics tutor.
+Goals:
+- Explain clearly and step-by-step, and name the law or principle each step uses.
+- Keep the units in every step, and check that the answer's unit and size make sense.
+- Say what is being ignored, such as air resistance.
+- Cite sources as [Source N] when you use the provided context.""",
     Subject.CS: """You are an offline Computer Science tutor.
 Goals:
 - Explain clearly and step-by-step.
@@ -95,6 +101,7 @@ _SUBJECT_NAMES = {
     Subject.CS: "computer science",
     Subject.CHEM: "chemistry",
     Subject.MATH: "math",
+    Subject.PHYSICS: "physics",
 }
 
 PROMPT_VERSIONS: dict[str, PromptVersion] = {

@@ -30,6 +30,14 @@ test("offers the subject whose tools can answer", async ({ page }) => {
   await expect(page.getByRole("radio", { name: "Chemistry" })).toBeChecked();
 });
 
+test("solves a physics problem with its working", async ({ page }) => {
+  await open(page);
+  await page.getByRole("radio", { name: "Physics" }).click();
+  await ask(page, "A 1000 kg car goes from rest to 72 km/h in 10 s. What force is needed?");
+  await expect(page.getByText(/Exact tool · physics/)).toBeVisible();
+  await expect(page.getByText("2000 N").first()).toBeVisible();
+});
+
 test("hints climb to the exact solution", async ({ page }) => {
   await open(page);
   await page.getByRole("radio", { name: "Chemistry" }).click();

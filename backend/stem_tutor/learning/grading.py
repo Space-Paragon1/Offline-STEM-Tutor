@@ -12,6 +12,7 @@ import re
 from dataclasses import dataclass, field
 
 from stem_tutor.learning.models import MultipleChoice, Numeric, Question, ShortAnswer
+from stem_tutor.tools.physics.units import Unit, UnitError, parse_unit
 
 
 @dataclass(frozen=True)
@@ -69,6 +70,22 @@ def _factor(unit: str, family: str) -> float:
     return spellings.get(norm, 1.0)
 
 
+def _physical(unit: str) -> Unit | None:
+    try:
+        return parse_unit(unit)
+    except UnitError:
+        return None
+
+
+def _expected_physical(unit: str) -> Unit | None:
+    """The unit of a question that isn't about amounts of substance.
+
+    Those keep the looser spellings above, where "m" and "mM" are concentrations; here
+    "m" is metres.
+    """
+    return _physical(unit) if unit == "m" or _family(unit) is None else None
+
+
 def parse_quantity(text: str) -> tuple[float, str] | None:
     """Pull ``(value, unit)`` out of a free-text answer like ``"≈ 2.5 x 10^-3 mol/L"``."""
     t = text.strip().replace("−", "-").replace("–", "-")
@@ -100,7 +117,18 @@ def _grade_numeric(q: Numeric, answer: str) -> Grade:
         return Grade(False, 0.0, "I couldn't find a number in your answer.", expected)
     value, unit = parsed
 
-    expected_family = _family(q.unit) if q.unit else None
+    physical = _expected_physical(q.unit) if q.unit else None
+    given = _physical(unit) if physical else None
+    if physical and given:
+        if given.dims != physical.dims:
+            return Grade(
+                False, 0.0,
+                f"Those units ({unit}) measure something different; the answer is in {q.unit}.",
+                expected,
+            )  # fmt: skip
+        value = physical.of(given.quantity(value))
+
+    expected_family = _family(q.unit) if q.unit and physical is None else None
     if unit and expected_family is not None:
         given_family = _family(unit)
         if given_family is not None and given_family != expected_family:

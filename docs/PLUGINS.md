@@ -57,9 +57,10 @@ class DensityTool:
 |---|---|---|
 | `name` | yes | 2–48 characters: lower-case letters, digits, `_`. It is the MCP and function-calling name. |
 | `description` | yes | One sentence on what it computes. Agents read it to decide when to call the tool. |
-| `subjects` | yes | Any of `Subject.CS`, `Subject.CHEM` and `Subject.MATH`. Chat only offers the tool in these subjects. |
+| `subjects` | yes | Any of `Subject.CS`, `Subject.CHEM`, `Subject.MATH` and `Subject.PHYSICS`. Chat only offers the tool in these subjects. |
 | `matches(question)` | yes | Must be fast and must not raise. Return `True` only when you can answer. |
 | `run(question)` | yes | Returns a `ToolResult`. Raise `ValueError` with a student-facing message if you can't answer. |
+| `main_subject` | no | For a tool in several subjects: the one to suggest when a student asks in another subject. |
 | `args_model` | no | A pydantic model. Its JSON Schema is published in `GET /v1/tools` and over MCP. |
 | `invoke(args)` | with `args_model` | Receives an instance of `args_model`, already validated. |
 

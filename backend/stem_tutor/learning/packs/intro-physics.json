@@ -1,0 +1,299 @@
+{
+  "id": "intro-physics",
+  "name": "Introductory Physics",
+  "version": "1.0.0",
+  "description": "Motion, forces, energy, circuits and waves. Calculations are generated, with exact answers and working.",
+  "skills": [
+    {
+      "id": "motion",
+      "name": "Motion",
+      "subject": "physics",
+      "description": "Speed, acceleration and falling, with the equations of motion."
+    },
+    {
+      "id": "forces",
+      "name": "Forces",
+      "subject": "physics",
+      "description": "Newton's laws, weight and momentum."
+    },
+    {
+      "id": "energy",
+      "name": "Energy and power",
+      "subject": "physics",
+      "description": "Work, kinetic and potential energy, and power."
+    },
+    {
+      "id": "circuits",
+      "name": "Electric circuits",
+      "subject": "physics",
+      "description": "Current, voltage, resistance and power."
+    },
+    {
+      "id": "waves",
+      "name": "Waves",
+      "subject": "physics",
+      "description": "Frequency, wavelength, period and wave speed."
+    }
+  ],
+  "questions": [
+    {
+      "kind": "multiple_choice",
+      "id": "phys-motion-velocity",
+      "skill": "motion",
+      "prompt": "What is the difference between speed and velocity?",
+      "options": [
+        "Velocity also has a direction",
+        "Speed also has a direction",
+        "Velocity is always larger",
+        "There is no difference"
+      ],
+      "answer": 0,
+      "explanation": "Velocity is speed in a given direction. A car going round a bend at a steady 10 m/s keeps its speed, but its velocity changes."
+    },
+    {
+      "kind": "numeric",
+      "id": "phys-motion-fall",
+      "skill": "motion",
+      "prompt": "A stone is dropped from rest and falls for 2 s. How fast is it moving? Use g = 9.81 m/s² and ignore air resistance.",
+      "answer": 19.62,
+      "unit": "m/s",
+      "tolerance": 0.02,
+      "explanation": "v = u + gt = 0 + 9.81 m/s² × 2 s = 19.62 m/s."
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "phys-motion-masses",
+      "skill": "motion",
+      "prompt": "A heavy ball and a light ball are dropped together from the same height, with no air resistance. Which lands first?",
+      "options": [
+        "The heavy ball",
+        "The light ball",
+        "They land together",
+        "It depends on the height"
+      ],
+      "answer": 2,
+      "explanation": "Gravity pulls harder on the heavy ball, but its larger mass needs more force to accelerate. The two effects cancel, so both accelerate at g."
+    },
+    {
+      "kind": "numeric",
+      "id": "phys-motion-brake",
+      "skill": "motion",
+      "prompt": "A car moving at 20 m/s brakes steadily and stops in 50 m. What is the size of its deceleration?",
+      "answer": 4,
+      "unit": "m/s²",
+      "tolerance": 0.02,
+      "explanation": "v² = u² + 2as gives 0 = 20² + 2a × 50, so a = −400 / 100 = −4 m/s². The size is 4 m/s²."
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "phys-forces-constant",
+      "skill": "forces",
+      "prompt": "A car moves in a straight line at a constant speed. What is the resultant force on it?",
+      "options": [
+        "Zero",
+        "Forwards, and equal to the engine's force",
+        "Backwards, and equal to the drag",
+        "Downwards, and equal to its weight"
+      ],
+      "answer": 0,
+      "explanation": "Constant velocity means no acceleration, so by Newton's first law the forces balance."
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "phys-forces-third",
+      "skill": "forces",
+      "prompt": "You push a wall with a force of 50 N. With what force does the wall push you?",
+      "options": [
+        "0 N",
+        "25 N",
+        "50 N in the opposite direction",
+        "50 N in the same direction"
+      ],
+      "answer": 2,
+      "explanation": "Newton's third law: forces come in pairs that are equal in size, opposite in direction, and act on different objects."
+    },
+    {
+      "kind": "numeric",
+      "id": "phys-forces-weight",
+      "skill": "forces",
+      "prompt": "What is the weight of a 12 kg dog on Earth? Use g = 9.81 m/s².",
+      "answer": 117.72,
+      "unit": "N",
+      "tolerance": 0.02,
+      "explanation": "W = mg = 12 kg × 9.81 m/s² = 117.72 N."
+    },
+    {
+      "kind": "short_answer",
+      "id": "phys-forces-mass-weight",
+      "skill": "forces",
+      "prompt": "Explain the difference between mass and weight.",
+      "sample_answer": "Mass is the amount of matter in an object, in kilograms, and is the same everywhere. Weight is the force of gravity on it, in newtons, and changes with the gravitational field.",
+      "rubric": [
+        {
+          "any_of": [
+            "amount of matter",
+            "how much matter",
+            "quantity of matter",
+            "resistance to",
+            "inertia",
+            "kilogram"
+          ],
+          "feedback": "Say what mass is: how much matter there is, in kilograms."
+        },
+        {
+          "any_of": [
+            "gravit",
+            "newton"
+          ],
+          "feedback": "Say that weight is the force of gravity, in newtons."
+        },
+        {
+          "any_of": [
+            "same everywhere",
+            "does not change",
+            "doesn t change",
+            "constant",
+            "depends on",
+            "moon",
+            "changes",
+            "different on",
+            "varies"
+          ],
+          "feedback": "Say that weight depends on where you are, and mass doesn't."
+        }
+      ]
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "phys-energy-speed",
+      "skill": "energy",
+      "prompt": "A car doubles its speed. What happens to its kinetic energy?",
+      "options": [
+        "It stays the same",
+        "It doubles",
+        "It is four times as large",
+        "It is eight times as large"
+      ],
+      "answer": 2,
+      "explanation": "Kinetic energy is ½mv². The speed is squared, so twice the speed gives 2² = 4 times the energy. That is why braking distances grow so quickly."
+    },
+    {
+      "kind": "numeric",
+      "id": "phys-energy-lift",
+      "skill": "energy",
+      "prompt": "How much work is done against gravity to lift a 5 kg bag by 2 m? Use g = 9.81 m/s².",
+      "answer": 98.1,
+      "unit": "J",
+      "tolerance": 0.02,
+      "explanation": "The work becomes potential energy: mgh = 5 kg × 9.81 m/s² × 2 m = 98.1 J."
+    },
+    {
+      "kind": "numeric",
+      "id": "phys-energy-power",
+      "skill": "energy",
+      "prompt": "A motor does 6000 J of work in 30 s. What is its power?",
+      "answer": 200,
+      "unit": "W",
+      "tolerance": 0.02,
+      "explanation": "P = W / t = 6000 J / 30 s = 200 W."
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "phys-circuits-series",
+      "skill": "circuits",
+      "prompt": "Two identical resistors are connected in series. How does their total resistance compare with one of them?",
+      "options": [
+        "Half as large",
+        "The same",
+        "Twice as large",
+        "Four times as large"
+      ],
+      "answer": 2,
+      "explanation": "In series the current passes through both, so the resistances add up: R + R = 2R."
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "phys-circuits-parallel",
+      "skill": "circuits",
+      "prompt": "A second resistor is added in parallel with the first. What happens to the total resistance?",
+      "options": [
+        "It increases",
+        "It decreases",
+        "It stays the same",
+        "It becomes zero"
+      ],
+      "answer": 1,
+      "explanation": "The current has an extra path, so more flows at the same voltage. The total is always less than the smallest resistor."
+    },
+    {
+      "kind": "numeric",
+      "id": "phys-circuits-power",
+      "skill": "circuits",
+      "prompt": "A kettle draws 8 A from a 230 V supply. What is its power?",
+      "answer": 1840,
+      "unit": "W",
+      "tolerance": 0.02,
+      "explanation": "P = IV = 8 A × 230 V = 1840 W."
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "phys-waves-medium",
+      "skill": "waves",
+      "prompt": "A sound wave keeps its speed but its frequency doubles. What happens to its wavelength?",
+      "options": [
+        "It halves",
+        "It stays the same",
+        "It doubles",
+        "It is four times as long"
+      ],
+      "answer": 0,
+      "explanation": "v = fλ. With the same v, twice the frequency means half the wavelength."
+    },
+    {
+      "kind": "numeric",
+      "id": "phys-waves-period",
+      "skill": "waves",
+      "prompt": "A wave has a frequency of 20 Hz. What is its period?",
+      "answer": 0.05,
+      "unit": "s",
+      "tolerance": 0.02,
+      "explanation": "T = 1 / f = 1 / 20 Hz = 0.05 s."
+    },
+    {
+      "kind": "multiple_choice",
+      "id": "phys-waves-transverse",
+      "skill": "waves",
+      "prompt": "In which kind of wave do the particles vibrate along the direction the wave travels?",
+      "options": [
+        "Transverse",
+        "Longitudinal",
+        "Electromagnetic",
+        "Standing"
+      ],
+      "answer": 1,
+      "explanation": "Sound is longitudinal: air is squeezed and stretched along its path. In a transverse wave, such as light or a wave on a string, the vibration is across it."
+    }
+  ],
+  "documents": [
+    {
+      "name": "motion.md",
+      "text": "# Motion\n\nSpeed is the distance travelled divided by the time taken. Velocity is speed in a given direction. Acceleration is the change in velocity divided by the time it takes, and is measured in metres per second squared.\n\nFour equations describe motion with a constant acceleration, where u is the initial speed, v the final speed, a the acceleration, s the distance and t the time:\n\n- v = u + at\n- s = ut + 1/2 at^2\n- v^2 = u^2 + 2as\n- s = 1/2 (u + v) t\n\nPick the one that contains the three values you know and the one you want.\n\nWithout air resistance, everything near the Earth's surface falls with the same acceleration, g = 9.81 m/s^2, whatever its mass. A ball thrown upwards slows down by 9.81 m/s every second and stops for an instant at its highest point.\n\nOn a graph of velocity against time, the slope is the acceleration and the area under the line is the distance travelled.\n"
+    },
+    {
+      "name": "forces.md",
+      "text": "# Forces\n\nNewton's first law: an object stays at rest, or keeps moving in a straight line at a constant speed, unless a resultant force acts on it.\n\nNewton's second law: the resultant force equals mass times acceleration, F = ma. One newton gives a mass of one kilogram an acceleration of 1 m/s^2.\n\nNewton's third law: when one object pushes another, the second pushes back with a force of the same size in the opposite direction. The two forces act on different objects, so they don't cancel.\n\nMass is the amount of matter in an object, in kilograms. Weight is the force of gravity on it, W = mg, in newtons. An astronaut's mass is the same on the Moon, but their weight is about one sixth.\n\nMomentum is mass times velocity. In a collision the total momentum stays the same if no outside force acts. A force acting for a time changes the momentum by F times t, which is called the impulse. Crumple zones make a crash last longer, so the force is smaller.\n"
+    },
+    {
+      "name": "energy.md",
+      "text": "# Energy and power\n\nEnergy is never created or destroyed. It moves from one store to another.\n\nWork is done when a force moves something: work = force times distance in the direction of the force. It is measured in joules.\n\nA moving object has kinetic energy, 1/2 mv^2. Doubling the speed gives four times the kinetic energy. An object raised by a height h gains gravitational potential energy, mgh. As it falls, potential energy turns into kinetic energy. A stretched spring stores 1/2 kx^2, where k is the spring constant and x the extension.\n\nPower is how quickly energy is transferred: power = energy divided by time. One watt is one joule per second. A kilowatt-hour is the energy that 1 kW transfers in an hour, 3.6 million joules.\n\nEfficiency is the useful energy out divided by the total energy in. The rest usually warms the surroundings.\n"
+    },
+    {
+      "name": "circuits.md",
+      "text": "# Electric circuits\n\nCurrent is the flow of electric charge, in amperes. One ampere is one coulomb per second. Voltage, or potential difference, is the energy given to each coulomb of charge, in volts. Resistance is how hard it is for current to flow, in ohms.\n\nOhm's law connects them: V = IR. Doubling the voltage across a resistor doubles the current, and doubling its resistance halves the current.\n\nIn series there is one path. The current is the same everywhere, the voltages add up to the supply voltage, and the resistances add up. In parallel there are several paths. Each branch has the full supply voltage, the currents add up, and the total resistance is less than that of the smallest branch.\n\nPower is current times voltage, P = IV. Using Ohm's law it is also I^2 R or V^2 / R. An ammeter goes in series, and a voltmeter goes in parallel.\n"
+    },
+    {
+      "name": "waves.md",
+      "text": "# Waves\n\nA wave carries energy from place to place without carrying matter along.\n\nThe wavelength is the distance from one crest to the next. The frequency is the number of waves passing each second, in hertz. The period is the time one wave takes, T = 1/f. The amplitude is the greatest distance from the rest position.\n\nWave speed = frequency times wavelength, v = f lambda. The frequency is set by the source. When a wave enters another material its speed and wavelength change, but its frequency stays the same, and this change of speed makes it bend, which is called refraction.\n\nIn a transverse wave, such as light or a wave on a string, the vibration is at right angles to the direction of travel. In a longitudinal wave, such as sound, it is along it. Sound needs a material to travel through and moves at about 340 m/s in air. Light can cross empty space, at 300 million m/s.\n"
+    }
+  ]
+}

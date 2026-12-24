@@ -225,4 +225,4 @@ class TestPackDocuments:
             assert not any(x.startswith(("intro-cs", "intro-chemistry")) for x in sources)
             assert c.get(f"/v1/documents/{name}/file").status_code == 200
             assert c.delete(f"/v1/documents/{name}").status_code == 409
-            assert {p["documents"] for p in c.get("/v1/packs").json()} == {2}
+            assert {p["documents"] for p in c.get("/v1/packs").json()} == {2, 5}

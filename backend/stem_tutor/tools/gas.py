@@ -158,7 +158,7 @@ class IdealGasTool:
         "Solves PV = nRT for pressure, volume, moles or temperature, converting units "
         "(atm, kPa, mmHg, bar; L, mL; K, °C) and showing each step."
     )
-    subjects = frozenset({Subject.CHEM})
+    subjects = frozenset({Subject.CHEM, Subject.PHYSICS})
     args_model = IdealGasArgs
 
     def matches(self, question: str) -> bool:

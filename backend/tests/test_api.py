@@ -22,7 +22,7 @@ def test_health(client: TestClient) -> None:
     assert body["index"]["chunks"] > 0
     assert body["index"]["documents"] == 3
     assert body["index"]["vectors"] is True
-    assert body["tools"] == 12 + rdkit_available()
+    assert body["tools"] == 15 + rdkit_available()
 
 
 def test_tools_listing(client: TestClient) -> None:

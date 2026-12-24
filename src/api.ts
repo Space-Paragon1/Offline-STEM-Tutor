@@ -11,7 +11,7 @@ export const API_BASE_URL: string =
   import.meta.env.VITE_API_BASE_URL ??
   (IS_DESKTOP || import.meta.env.DEV ? "http://127.0.0.1:8123" : "");
 
-export type Subject = "cs" | "chem" | "math";
+export type Subject = "cs" | "chem" | "math" | "physics";
 export type Mode = "explain" | "socratic" | "hints" | "quiz";
 export type Role = "user" | "assistant";
 
