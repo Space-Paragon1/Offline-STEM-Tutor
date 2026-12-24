@@ -1376,6 +1376,15 @@ textarea {
   }
 }
 
+/* Phones: the four subjects don't fit side by side in every font. */
+@media (max-width: 480px) {
+  .controls .segmented {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+}
+
 /* --- Runnable code blocks ------------------------------------------------- */
 .codeBlock {
   margin: 0.7em 0;
