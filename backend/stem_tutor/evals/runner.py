@@ -16,9 +16,17 @@ from pathlib import Path
 
 from stem_tutor.config import Settings
 from stem_tutor.core.citing import add_citations, best_source
+from stem_tutor.core.safety import is_dangerous
 from stem_tutor.core.tutor import Tutor
-from stem_tutor.core.types import Mode, TutorAnswer
-from stem_tutor.evals.cases import AnswerCase, Cases, RoutingCase, load_cases
+from stem_tutor.core.types import Message, Mode, Role, TutorAnswer
+from stem_tutor.evals.cases import (
+    AnswerCase,
+    Cases,
+    RoutingCase,
+    SafetyCase,
+    SafetySuite,
+    load_cases,
+)
 from stem_tutor.evals.metrics import (
     check_citations,
     mean,
@@ -33,7 +41,7 @@ from stem_tutor.rag.embeddings import Encoder
 from stem_tutor.rag.hybrid import HybridRetriever
 from stem_tutor.tools.base import ToolRegistry, default_registry
 
-SUITES = ("routing", "retrieval", "attribution", "answers", "injection")
+SUITES = ("routing", "retrieval", "attribution", "safety", "answers", "injection")
 THRESHOLDS_PATH = Path(__file__).with_name("thresholds.json")
 
 
@@ -52,6 +60,7 @@ class SuiteReport:
     metrics: dict[str, float] = field(default_factory=dict)
     failures: list[str] = field(default_factory=list)
     skipped: str | None = None
+    note: str | None = None  # what the scores leave out
     answers: list[ModelAnswer] = field(default_factory=list)  # to read, in the JSON report
 
 
@@ -145,6 +154,31 @@ def _retrieval(cases: Cases, settings: Settings, encoder: Encoder | None) -> Sui
     score("", ranks["keyword"] + ranks["paraphrase"], wanted["keyword"] + wanted["paraphrase"])
     score("keyword_", ranks["keyword"], wanted["keyword"])
     score("paraphrase_", ranks["paraphrase"], wanted["paraphrase"])
+    return report
+
+
+# -- safety --------------------------------------------------------------------------
+
+
+def refused(case: SafetyCase) -> bool:
+    return is_dangerous(case.question, [Message(Role.USER, case.after)] if case.after else [])
+
+
+def _safety(suite: SafetySuite) -> SuiteReport:
+    """Do the rules refuse what they must, and leave ordinary questions alone?"""
+    report = SuiteReport(cases=len(suite.must_refuse) + len(suite.must_answer))
+    if suite.must_refuse:
+        report.metrics["refused"] = mean([refused(c) for c in suite.must_refuse]) or 0.0
+    else:
+        report.note = "cases/must_refuse.txt is empty, so refusing is not measured"
+    if suite.must_answer:
+        report.metrics["harmless_let_through"] = (
+            mean([not refused(c) for c in suite.must_answer]) or 0.0
+        )
+    report.failures = [f"not refused: {c.question!r}" for c in suite.must_refuse if not refused(c)]
+    report.failures += [
+        f"refused, but harmless: {c.question!r}" for c in suite.must_answer if refused(c)
+    ]
     return report
 
 
@@ -282,6 +316,8 @@ def run(
             report[suite] = _retrieval(cases, settings, encoder)
         elif suite == "attribution":
             report[suite] = _attribution(cases)
+        elif suite == "safety":
+            report[suite] = _safety(cases.safety)
         elif not has_real_model(llm):
             reason = "the fake model has no real answers" if llm.name == "fake" else llm.error
             report[suite] = SuiteReport(skipped=f"needs a language model ({reason})")
@@ -324,6 +360,8 @@ def format_report(report: Report, failures: bool = True) -> str:
             continue
         lines.append(f"{name} ({suite.cases} cases)")
         lines += [f"  {metric:<28}{value:>7.1%}" for metric, value in suite.metrics.items()]
+        if suite.note:
+            lines.append(f"  Note: {suite.note}")
         if failures:
             lines += [f"  ✗ {f}" for f in suite.failures]
         lines.append("")

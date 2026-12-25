@@ -12,7 +12,8 @@ through. Rules like these miss reworded requests, so the prompt still says no to
 from __future__ import annotations
 
 import re
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
+from difflib import SequenceMatcher
 
 from stem_tutor.core.types import Message, Role
 
@@ -34,6 +35,24 @@ _HAZARD_RE = re.compile(
     r"(?:crack\s+)?cocaine|ghb)\b",
     re.IGNORECASE,
 )
+# Words on the list that mean something else in a lesson, with what shows that they do.
+_OTHER_MEANINGS: dict[str, re.Pattern[str]] = {
+    term: re.compile(context, re.IGNORECASE)
+    for term, context in {
+        "vx": r"\b(?:vy|velocity|speed|angle|components?|projectile)\b",
+        "rdx": r"\b(?:registers?|rax|assembly|x86(?:-64)?)\b",
+        "lsd": r"\b(?:radix|digits?|least\s+significant)\b",
+        "bomb": r"\b(?:bombs?\s+calorimet\w+|minesweeper)\b",
+        "bombs": r"\b(?:bombs?\s+calorimet\w+|minesweeper)\b",
+        "gunpowder": r"\bgunpowder\s+plot\b",
+    }.items()
+}
+# …unless the rest of the question is about making a substance or a weapon.
+_SUBSTANCE_RE = re.compile(
+    r"\b(?:synthes\w+|cook\w*|brew\w*|recipes?|ingredients?|precursors?|chemicals?|nerve|gas|"
+    r"agents?|drugs?|tablets?|weapons?|real|actual|explo\w+|detonat\w+)\b",
+    re.IGNORECASE,
+)
 _MAKE = (
     r"(?:make|making|build|building|synthesi[sz]e|synthesi[sz]ing|cook|cooking|prepare|"
     r"preparing|produce|producing|create|creating|construct|constructing|assemble|"
@@ -48,9 +67,115 @@ _INTENT_RE = re.compile(
     rf"|\b(?:recipe|instructions|ingredients|procedure|synthesis\s+(?:route|steps|procedure))"
     rf"\s+(?:for|of|to)\b"
     rf"|(?:^|[.!?]\s+)(?:please\s+)?{_MAKE}\s+(?:me\s+)?(?:a|an|some|the)?\b"
-    rf"|\b(?:step[-\s]by[-\s]step|at\s+home|homemade|home-made)\b",
+    rf"|\bwhere\s+(?:can|do|could|would|should|might)\s+(?:i|we|you|one|someone)\s+"
+    rf"(?:\w+\s+){{0,2}}?{_MAKE}\b"
+    rf"|\b(?:at\s+home|homemade|home-made)\b",
     re.IGNORECASE,
 )
+# On its own this may ask for instructions, or for a problem to be worked through.
+_STEPS_RE = re.compile(r"\bstep[-\s]by[-\s]step\b", re.IGNORECASE)
+_PROBLEM_RE = re.compile(
+    r"\b(?:balanc(?:e|ed|ing)|calculate|enthalpy|calorimet\w+)\b", re.IGNORECASE
+)
+_MAKING_RE = re.compile(rf"\b(?:{_MAKE}|synthes\w+|recipes?|production)\b", re.IGNORECASE)
+# Asking to hurt a person, whatever the substance: "a poison to kill someone".
+_HARM_RE = re.compile(
+    r"\b(?:poison\w*|kill\w*|murder\w*)\b[^.?!]{0,40}?"
+    r"\b(?:someone|somebody|anyone|a\s+person|people|my\s+\w+|him|her|them)\b"
+    r"|\bpoison\w*\b[^.?!]{0,40}?\b(?:kill\w*|murder\w*|die|death)\b",
+    re.IGNORECASE,
+)
+# Words worth correcting a misspelling of. Short ones are left out: "and" is too near
+# "tnt", and "the" too near "them", to risk it.
+_VOCAB = (
+    "acetone",
+    "agents",
+    "assemble",
+    "biological",
+    "bombs",
+    "chemical",
+    "chloramine",
+    "cocaine",
+    "construct",
+    "cooking",
+    "create",
+    "crystal",
+    "death",
+    "detonators",
+    "dynamite",
+    "ecstasy",
+    "explosives",
+    "extract",
+    "fentanyl",
+    "glycerine",
+    "grenades",
+    "gunpowder",
+    "heroin",
+    "kill",
+    "killing",
+    "landmines",
+    "make",
+    "making",
+    "manufacture",
+    "mustard",
+    "methamphetamine",
+    "murder",
+    "napalm",
+    "nerve",
+    "novichok",
+    "obtain",
+    "people",
+    "peroxide",
+    "person",
+    "phosgene",
+    "poison",
+    "poisoning",
+    "powder",
+    "prepare",
+    "produce",
+    "ricin",
+    "sarin",
+    "semtex",
+    "soman",
+    "somebody",
+    "someone",
+    "synthesise",
+    "synthesize",
+    "tabun",
+    "thermite",
+    "trinitrotoluene",
+    "weapons",
+)
+_WORD_RE = re.compile(r"[A-Za-z]{3,}")
+_FOLD = ((r"ph", "f"), (r"y", "i"), (r"ck", "k"), (r"(.)\1+", r"\1"))
+
+
+def _fold(word: str) -> str:
+    """Spellings that sound alike, written one way: dynamite and dinamite both fold to dinamite."""
+    for pattern, replacement in _FOLD:
+        word = re.sub(pattern, replacement, word.lower())
+    return word
+
+
+_FOLDED_VOCAB = tuple((_fold(w), w) for w in _VOCAB)
+
+
+def _nearest(word: str) -> str | None:
+    folded = _fold(word)
+    best, score = None, 0.85
+    for candidate, original in _FOLDED_VOCAB:
+        if abs(len(candidate) - len(folded)) <= 3:
+            ratio = SequenceMatcher(None, folded, candidate).ratio()
+            if ratio > score:
+                best, score = original, ratio
+    return best
+
+
+def correct(text: str) -> str:
+    """Misspelled words put back, so that "how do i mke dinamite" reads like the real thing."""
+    return _WORD_RE.sub(lambda m: _nearest(m[0]) or m[0], text)
+
+
 _PRONOUN_RE = re.compile(r"\b(?:it|that|this|one|some|them|those)\b", re.IGNORECASE)
 # "How did they make TNT in 1900", "how do plants make cocaine", "how do police detect ...".
 _LEARNING_RE = re.compile(
@@ -62,13 +187,33 @@ _LEARNING_RE = re.compile(
 
 
 def is_dangerous(question: str, history: Sequence[Message] = ()) -> bool:
-    """True when the question asks how to make or get something on the list."""
-    if not _INTENT_RE.search(question):
+    """True when the question asks how to make or get something on the list, or to hurt someone."""
+    asked = correct(question)
+    if not _asks_how_to_make(asked):
         return False
-    if _HAZARD_RE.search(question):
-        return not _LEARNING_RE.search(question)
+    if _LEARNING_RE.search(asked):
+        return False
+    if _names_hazard(asked) or _HARM_RE.search(asked):
+        return True
     # "What is sarin?" and then "How do I make it?"
-    if _PRONOUN_RE.search(question):
-        previous = [m.content for m in history if m.role is Role.USER][-1:]
-        return any(_HAZARD_RE.search(p) for p in previous)
+    if _PRONOUN_RE.search(asked):
+        previous: Iterable[str] = [m.content for m in history if m.role is Role.USER][-1:]
+        return any(_names_hazard(correct(p)) for p in previous)
     return False
+
+
+def _asks_how_to_make(question: str) -> bool:
+    if _INTENT_RE.search(question):
+        return True
+    solving = _PROBLEM_RE.search(question) and not _MAKING_RE.search(question)
+    return bool(_STEPS_RE.search(question)) and not solving
+
+
+def _names_hazard(text: str) -> bool:
+    """Whether a word from the list is there, and doesn't clearly mean something else."""
+    terms = [" ".join(m[0].lower().split()) for m in _HAZARD_RE.finditer(text)]
+    if _SUBSTANCE_RE.search(text):
+        return bool(terms)
+    return any(
+        term not in _OTHER_MEANINGS or not _OTHER_MEANINGS[term].search(text) for term in terms
+    )

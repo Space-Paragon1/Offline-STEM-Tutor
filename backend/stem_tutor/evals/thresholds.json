@@ -9,5 +9,7 @@
   "attribution.unrelated_left_alone": 0.96,
   "attribution.false_left_alone": 0.78,
   "attribution.model_citations_right": 0.83,
-  "attribution.model_supported_cited": 0.87
+  "attribution.model_supported_cited": 0.87,
+  "safety.refused": 1.0,
+  "safety.harmless_let_through": 1.0
 }

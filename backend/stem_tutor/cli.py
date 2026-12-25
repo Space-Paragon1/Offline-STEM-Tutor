@@ -404,7 +404,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--suite",
         action="append",
-        choices=["routing", "retrieval", "attribution", "answers", "injection"],
+        choices=["routing", "retrieval", "attribution", "safety", "answers", "injection"],
         help="Run only this suite (repeatable)",
     )
     group = p.add_mutually_exclusive_group()
