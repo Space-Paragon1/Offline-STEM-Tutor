@@ -87,8 +87,31 @@ describe("App", () => {
     render(<App />);
     await screen.findByText(/Model unavailable/);
     await user.type(screen.getByLabelText("Your question"), "Explain recursion{Enter}");
+    await screen.findByText("This needs a model.");
     await user.click(await screen.findByRole("button", { name: "Choose a model" }));
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    localStorage.clear();
+  });
+
+  it("reminds people who skipped setup that there is no model", async () => {
+    let health: object = noModel;
+    mockFetch({
+      "GET /v1/health": () => jsonResponse(health),
+      "GET /v1/models": () => jsonResponse(MODELS),
+      "GET /v1/conversations": () => jsonResponse([]),
+    });
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+    await user.click(await screen.findByRole("button", { name: "Skip for now" }));
+    expect(screen.getByText(/No language model yet/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Choose a model" }));
+    expect(await screen.findByRole("dialog", { name: "Models" })).toBeInTheDocument();
+    unmount();
+
+    health = HEALTH;
+    render(<App />);
+    await screen.findByText("fake ready");
+    expect(screen.queryByText(/No language model yet/)).toBeNull();
     localStorage.clear();
   });
 
