@@ -248,6 +248,7 @@ textarea {
 }
 
 .statusDot {
+  flex-shrink: 0;
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -1516,6 +1517,19 @@ progress {
   border-radius: 8px;
   background: var(--surface-2);
   font-size: 14px;
+}
+.modelReminder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  max-width: 460px;
+  margin: 16px auto 0;
+  text-align: left;
+}
+.modelReminder span {
+  flex: 1 1 220px;
 }
 .downloadBox {
   margin: 16px 0;

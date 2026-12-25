@@ -38,7 +38,7 @@ You need [Python](https://www.python.org/downloads/) 3.10 or newer.
 !!! note
     The packaged app described here starts with version 0.9.0. For older versions, or to
     work on the code, use the steps in the
-    [README](https://github.com/Space-Paragon1/Offline-STEM-Tutor#quick-start).
+    [README](https://github.com/Space-Paragon1/Offline-STEM-Tutor#run-it-from-source).
 
 ```bash
 python3 -m venv tutor

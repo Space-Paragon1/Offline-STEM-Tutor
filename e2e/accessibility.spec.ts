@@ -157,6 +157,9 @@ for (const colorScheme of ["light", "dark"] as const) {
       await page.goto("/");
       await expect(page.getByRole("button", { name: "Download Small model" })).toBeVisible();
       await check(page, "setup");
+      await page.getByRole("button", { name: "Skip for now" }).click();
+      await expect(page.getByText(/No language model yet/)).toBeVisible();
+      await check(page, "model reminder");
     });
   });
 }

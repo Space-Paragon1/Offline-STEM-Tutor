@@ -406,6 +406,16 @@ export default function App() {
                           </button>
                         ))}
                       </div>
+                      {needsModel ? (
+                        <div className="notice modelReminder">
+                          <span>
+                            No language model yet. Exact answers work, but open questions need one.
+                          </span>
+                          <button className="button" onClick={() => setModelsOpen(true)}>
+                            Choose a model
+                          </button>
+                        </div>
+                      ) : null}
                     </div>
                   ) : (
                     messages.map((m) => <MessageBubble key={m.key} message={m} />)
