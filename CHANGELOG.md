@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- The status dot at the top keeps its round shape in a narrow window.
+
 ## [0.9.1] — Physics, updates and a teacher's page
 
 ### Added

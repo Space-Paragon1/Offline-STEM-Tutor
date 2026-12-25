@@ -7,6 +7,26 @@
 An AI tutor for **Computer Science**, **Chemistry**, **Math** and **Physics** that runs entirely on a
 student's laptop. No cloud APIs, no internet, no data leaving the device.
 
+![Demo: the tutor works out a force, balances an equation, finds an integral and marks a practice question](docs/images/demo.gif)
+
+*Recorded without a language model: exact tools answer these questions, with their working.*
+
+## Download
+
+| System | How |
+|---|---|
+| Windows, macOS (Apple Silicon), Debian or Ubuntu | Get the installer from the [latest release](https://github.com/Space-Paragon1/Offline-STEM-Tutor/releases/latest). Nothing else to install. |
+| Any, with Python 3.10+ | `pip install stem-tutor`, then `stem-tutor serve` and open the address it shows |
+
+The installers aren't signed yet, so Windows and macOS warn you the first time. The
+[quick start](docs/quick-start.md) shows how to open the app anyway, and how to add a language model.
+
+| Draws molecules and names their groups | Tracks what you know, and what to review |
+|---|---|
+| ![Aspirin's structure with its functional groups, in dark mode](docs/images/molecule.png) | ![Progress page with mastery for five physics skills and a suggested next one](docs/images/progress.png) |
+
+## What it does
+
 - **Local LLM** through llama.cpp (any GGUF model) or Ollama; tested with Phi-3 Mini 3.8B on an 8 GB CPU-only laptop
 - **Streams answers token by token** over Server-Sent Events, with a Stop button that frees the model immediately
 - **Model manager**: the app recommends a model for your computer, downloads it with a checksum, and switches models without a restart
@@ -32,8 +52,8 @@ student's laptop. No cloud APIs, no internet, no data leaving the device.
 - **Classroom server**: `docker compose up` on one computer, and students use it from any browser on the network, each with their own chats and progress ([guide](docs/CLASSROOM.md))
 - **Progress dashboard** with mastery per skill, streaks, reviews due and a suggested next step
 
-> **Status:** Phases 1–4 of the [roadmap](docs/ROADMAP.md) are built, most of Phase 5
-> (evaluation), and most of Phase 6 (distribution). Next: signed installers, automatic updates and the launch.
+> **Status:** version 0.9.1 is out, and installed apps can update themselves. Next on the
+> [roadmap](docs/ROADMAP.md): answer quality with real models, signed installers and the launch.
 
 ## How it works
 
@@ -50,7 +70,7 @@ flowchart LR
 Every answer is labelled with where it came from (`tool:molar_mass`, `llm`) and
 how long it took. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for details.
 
-## Quick start
+## Run it from source
 
 Requires Python 3.10+ and Node.js 22+.
 
