@@ -1,0 +1,215 @@
+/* The colours of the app, on every page. */
+:root,
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #2f6b4f;
+  --md-primary-fg-color--light: #47896a;
+  --md-primary-fg-color--dark: #214d38;
+  --md-accent-fg-color: #1f5a3f;
+  --md-typeset-a-color: #2a6248;
+  --paper: #fdfefe;
+  --square: #d5e3ee;
+  --margin: #d9606a;
+  --ink: #1b2a4a;
+}
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #214d38;
+  --md-accent-fg-color: #a3dcbd;
+  --md-typeset-a-color: #85cda7;
+  --paper: #1a2334;
+  --square: #2a374e;
+  --margin: #b9515c;
+  --ink: #dfe8f7;
+}
+
+/* The home page. */
+.home section {
+  margin: 0 0 4rem;
+}
+.md-typeset .home h1 {
+  margin: 0 0 1rem;
+  color: inherit;
+  font-size: clamp(1.7rem, 1.1rem + 2.4vw, 2.6rem);
+  font-weight: 750;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.md-typeset .home h2 {
+  margin: 0 0 0.7rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.home .headerlink {
+  display: none;
+}
+.home p {
+  max-width: 34rem;
+}
+.home p a:not(.home-button) {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.home img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 6px;
+}
+.home-hero {
+  display: grid;
+  gap: 2rem 3rem;
+  align-items: center;
+  padding-top: 1rem;
+}
+.home-pitch {
+  font-size: 0.9rem;
+}
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.4rem;
+  align-items: center;
+}
+.md-typeset .home-button,
+.home-demo button {
+  padding: 0.65rem 1.2rem;
+  border-radius: 6px;
+  background: #2f6b4f;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.md-typeset .home-button:hover,
+.home-demo button:hover {
+  background: #214d38;
+  color: #fff;
+}
+.home a:focus-visible,
+.home button:focus-visible {
+  outline: 3px solid var(--md-accent-fg-color);
+  outline-offset: 3px;
+}
+
+/* A page of an exercise book: each line of text is two squares high. */
+.md-typeset .home-sheet {
+  --unit: 0.7rem;
+  width: auto;
+  margin: 0;
+  text-align: left;
+}
+.home-working {
+  position: relative;
+  padding: calc(var(--unit) * 2) var(--unit) calc(var(--unit) * 2) calc(var(--unit) * 5);
+  border: 1px solid var(--square);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--square) 1px, transparent 1px),
+    linear-gradient(90deg, var(--square) 1px, transparent 1px);
+  background-size: var(--unit) var(--unit);
+  color: var(--ink);
+  font-family: "STIX Two Text", Cambria, "Times New Roman", serif;
+  font-size: 0.95rem;
+  line-height: calc(var(--unit) * 2);
+}
+.home-working::before {
+  position: absolute;
+  inset: 0 auto 0 calc(var(--unit) * 4);
+  border-left: 2px solid var(--margin);
+  content: "";
+}
+.md-typeset .home-working p {
+  max-width: none;
+  margin: 0 0 calc(var(--unit) * 2);
+}
+.md-typeset .home-working .home-answer {
+  display: inline-block;
+  margin: 0;
+  box-shadow:
+    0 2px 0 var(--ink),
+    0 5px 0 var(--paper),
+    0 6px 0 var(--ink);
+  font-weight: 700;
+}
+.md-typeset .home-sheet figcaption {
+  max-width: none;
+  margin: 0.6rem 0 0;
+  font-style: normal;
+}
+
+.md-typeset ul.home-downloads:not([hidden]) {
+  display: grid;
+  gap: 0.8rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+.md-typeset ul.home-downloads:not([hidden]) li {
+  position: relative;
+  margin: 0;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--md-default-fg-color--lighter);
+  border-radius: 6px;
+}
+.md-typeset ul.home-downloads:not([hidden]) li:hover,
+.md-typeset ul.home-downloads:not([hidden]) li.home-yours {
+  border-color: var(--md-typeset-a-color);
+  box-shadow: inset 0 0 0 1px var(--md-typeset-a-color);
+}
+.home-downloads a {
+  display: block;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.home-downloads a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+.home-downloads span {
+  color: var(--md-default-fg-color--light);
+}
+.md-typeset .home-demo {
+  width: auto;
+  max-width: 46rem;
+  margin: 0;
+  text-align: left;
+}
+.home-demo button {
+  margin-top: 0.8rem;
+}
+.md-typeset .home-demo figcaption {
+  max-width: none;
+  margin: 0.6rem 0 0;
+  font-style: normal;
+}
+.home-pair,
+.home-more {
+  display: grid;
+  gap: 1.5rem 3rem;
+}
+.home-pair {
+  align-items: center;
+}
+
+@media (min-width: 60em) {
+  .home-hero {
+    grid-template-columns: 1fr 1.05fr;
+  }
+  .md-typeset ul.home-downloads:not([hidden]) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .home-pair {
+    grid-template-columns: 2fr 3fr;
+  }
+  .home-pair-reversed {
+    grid-template-columns: 3fr 2fr;
+  }
+  .home-pair-reversed > div {
+    order: 1;
+  }
+  .home-more {
+    grid-template-columns: 1fr 1fr;
+  }
+}

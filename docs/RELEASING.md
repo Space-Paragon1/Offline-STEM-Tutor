@@ -40,7 +40,8 @@ The workflow appears in the Actions tab once it is on the default branch.
 3. *Desktop app* builds the installers, installs and tests each one, and puts them in a
    **draft** release with the notes from the changelog. Try one yourself, then publish the
    draft on the releases page. Installed apps offer the update from then on.
-4. Run *Publish to PyPI* with `testpypi`, and check the page it creates. Run it again with
+4. Run *Publish documentation*, so the download links on the home page lead to the new version.
+5. Run *Publish to PyPI* with `testpypi`, and check the page it creates. Run it again with
    `pypi`.
 
 Publish `stem-tutor` before `stem-tutor-half-life`, which depends on it. A version number can

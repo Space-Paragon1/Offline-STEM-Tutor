@@ -6,21 +6,27 @@ edit_uri: edit/NASA/docs/
 
 theme:
   name: material
+  custom_dir: overrides
   font: false # no requests to Google Fonts
   icon:
     logo: material/sigma
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: teal
-      accent: teal
+      primary: custom
+      accent: custom
       toggle: { icon: material/weather-night, name: Switch to dark mode }
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: teal
-      accent: teal
+      primary: custom
+      accent: custom
       toggle: { icon: material/weather-sunny, name: Switch to light mode }
   features: [navigation.sections, navigation.footer, content.code.copy, search.suggest]
+
+extra_css: [assets/home.css]
+extra_javascript: [assets/home.js]
+extra:
+  release: 0.9.1 # for the download links; the published site uses the latest release
 
 nav:
   - Home: index.md
@@ -49,6 +55,7 @@ validation:
 
 markdown_extensions:
   - admonition
+  - md_in_html
   - tables
   - pymdownx.tasklist
   - pymdownx.superfences:
