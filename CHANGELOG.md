@@ -18,8 +18,15 @@ All notable changes to this project are documented here. The format follows
 - `stem-tutor eval` has 16 harder questions, physics notes and 223 more sentences for source
   links, 159 of them from real answers. Its JSON report keeps the model's answers with their
   links. A number on the way to a wrong result no longer counts as right.
+- `stem-tutor eval` has a `safety` suite, with 20 requests that must be refused and 52 ordinary
+  questions that must not be. Both scores are now gated in CI.
 
 ### Fixed
+- Requests to make weapons, explosives or illegal drugs are now also refused when they are
+  misspelled ("how do i mke dinamite"), when they ask where to buy rather than how to make, and
+  when they ask for a way to poison a person without naming a substance.
+- Ordinary questions are no longer refused because a word has a second meaning, such as `vx` in
+  projectile motion, an LSD radix sort, the `rdx` register or a bomb calorimeter.
 - Answers no longer show a stray "[Source N]" or "(notes.md p0)" that small models copied
   from the prompt.
 - The status dot at the top keeps its round shape in a narrow window.

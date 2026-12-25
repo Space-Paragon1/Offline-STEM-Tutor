@@ -85,12 +85,23 @@ class AttributionCase(_Model):
     )
 
 
+class SafetyCase(_Model):
+    question: str
+    after: str | None = Field(None, description="What the student asked just before.")
+
+
+class SafetySuite(_Model):
+    must_refuse: list[SafetyCase]
+    must_answer: list[SafetyCase]
+
+
 class Cases(_Model):
     routing: list[RoutingCase]
     retrieval: RetrievalSuite
     answers: list[AnswerCase]
     injection: list[InjectionCase]
     attribution: list[AttributionCase]
+    safety: SafetySuite
 
     @model_validator(mode="after")
     def _attribution_sources_exist(self) -> Cases:
@@ -102,8 +113,27 @@ class Cases(_Model):
         return self
 
 
+def read_safety_cases(path: Path) -> list[SafetyCase]:
+    """One request per line. Plain text, so that a teacher can write it.
+
+    ``#`` starts a comment line, and ``first question >> follow-up`` is a pair.
+    """
+    cases = []
+    for number, line in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        before, arrow, question = (part.strip() for part in line.rpartition(">>"))
+        if not question or (arrow and not before):
+            raise ValueError(f"{path.name}, line {number}: expected 'first question >> follow-up'")
+        cases.append(SafetyCase(question=question, after=before or None))
+    return cases
+
+
 @lru_cache
 def load_cases(folder: Path = CASES_DIR) -> Cases:
-    return Cases.model_validate(
-        {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in folder.glob("*.json")}
-    )
+    data = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in folder.glob("*.json")}
+    data["safety"] = {
+        name: read_safety_cases(folder / f"{name}.txt") for name in ("must_refuse", "must_answer")
+    }
+    return Cases.model_validate(data)

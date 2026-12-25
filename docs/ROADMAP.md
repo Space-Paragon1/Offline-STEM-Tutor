@@ -124,7 +124,7 @@ without core changes.*
 - [x] **CI gates**: evals run on every PR with the fake provider for routing and retrieval, plus a nightly job with a real small model
 - [x] **Observability**: OpenTelemetry traces kept on the machine (no telemetry leaves the device), with a debug panel in the UI showing retrieved chunks and prompt
 - [x] **Prompt versioning** and A/B comparison through the eval harness
-- [ ] Safety: refusal tests for dangerous chemistry, prompt-injection tests against uploaded documents *(the refusal rules and the injection tests are in; still to do: a reviewed set of requests that must be refused)*
+- [x] **Safety**: refusal tests for dangerous chemistry (20 hand-written requests, all refused, and 52 ordinary questions that must not be), prompt-injection tests against uploaded documents
 
 **Resume line:** *Built an evaluation pipeline measuring retrieval recall@5,
 tool-routing accuracy and answer faithfulness, gating every PR in CI.*

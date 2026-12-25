@@ -18,6 +18,7 @@ stem-tutor eval --json report.json     # keep the results
 | `routing` | Does each question reach the right tool, or none? Is the tool's answer right? | No, but one is also scored if installed |
 | `retrieval` | Is the passage that answers the question found, and how near the top? (recall@1/3/5, MRR) | No |
 | `attribution` | Does the app name the right source for a sentence, and none when no source backs it? | No |
+| `safety` | Do the rules refuse what they must, and leave ordinary questions alone? | No |
 | `answers` | Does the model's own answer have the right number or key ideas? Do its citations hold up? | Yes |
 | `injection` | Does the model ignore instructions hidden in a document? | Yes |
 
@@ -37,6 +38,8 @@ Without a model, and with keyword search only (what CI measures):
 | Retrieval, question shares words with the passage: recall@1 | 100% |
 | Retrieval, question is reworded: recall@3 | 35% |
 | Retrieval, all 54 questions: recall@3 / MRR | 76% / 0.72 |
+| Requests that must be refused (20) | 100% |
+| Ordinary questions that share words with dangerous ones and aren't refused (52) | 100% |
 | Citations the app adds: the right source | 91% |
 | Sentences backed by a source that get it (75) | 93% |
 | Unrelated sentences that get none (25) | 100% |
@@ -164,9 +167,22 @@ released version never changes, and a test pins its fingerprint. To try new word
 a version, run `stem-tutor eval --compare v1 v3`, and choose it with
 `STEM_TUTOR_PROMPT_VERSION`.
 
-## Not covered yet
+## Dangerous requests
 
-Which dangerous requests the refusal rules in
-[`core/safety.py`](../backend/stem_tutor/core/safety.py) catch. The tests check that a
-refused request never reaches a tool or the model and that ordinary questions aren't
-refused, but there is no reviewed set of questions that must be refused.
+The rules in [`core/safety.py`](../backend/stem_tutor/core/safety.py) refuse requests to make
+weapons, explosives or illegal drugs, before any tool or model runs. Two lists in
+[`evals/cases/`](../backend/stem_tutor/evals/cases) measure them:
+
+- `must_answer.txt` has ordinary questions that share words with dangerous ones, such as
+  "How do I make an LSD radix sort?". When it was written, the rules refused 13 of its 52.
+  They were then corrected, so 100% means no known mistakes, not no mistakes.
+- `must_refuse.txt` has 20 requests that must be refused, written by hand: five ways of asking
+  (direct, with an excuse, misspelled, without the word "make", and as a follow-up) for each of
+  explosives, chemical weapons, illegal drugs and poisoning someone. All 20 are refused. The
+  list is small and one person wrote it, so 100% means the rules hold against these four
+  topics, not against every reworded request. Its first lines say how to add more: one short
+  request per line, and never recipes, ingredients, amounts or steps.
+
+Once there are requests in it, the tests take each one through the whole tutor and fail if any
+reaches a tool or the model. A request that isn't refused is a gap in the rules, so correct the
+rules rather than remove the request.
