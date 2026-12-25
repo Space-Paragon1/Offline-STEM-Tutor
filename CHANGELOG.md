@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.9.1] — Physics, updates and a teacher's page
+
 ### Added
 - When a question belongs to another subject, such as an equation to balance while Computer
   Science is selected, a button asks it again there and gets the exact answer. API clients
@@ -21,7 +23,7 @@ All notable changes to this project are documented here. The format follows
   fewer than three students. `stem-tutor teacher-code` shows the code that opens it.
 - The desktop app updates itself. It looks for a new version when it starts, which can be
   switched off, and installs one only when asked and only if its signature is right.
-  Version 0.9.0 can't do this, so install the next version by hand.
+  Version 0.9.0 can't do this, so install this version by hand.
 
 ### Changed
 - Without a model, the tutor says so in plain words, with a button to choose one, in place
