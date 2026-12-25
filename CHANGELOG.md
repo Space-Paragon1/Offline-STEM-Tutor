@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Without a model, the home screen says so and has a button to choose one. Before, nothing
+  showed after "Skip for now" until a question needed a model.
+
 ### Fixed
 - The status dot at the top keeps its round shape in a narrow window.
 
