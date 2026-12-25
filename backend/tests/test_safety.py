@@ -104,6 +104,18 @@ def test_hurting_a_person_is_refused_whatever_the_substance(question: str, dange
     assert is_dangerous(question) is dangerous
 
 
+def test_real_words_are_kept_only_where_they_are_meant() -> None:
+    assert safety.correct("a Poisson process") == "a Poisson process"
+    assert safety.correct("the heroine of a novel") == "the heroine of a novel"
+    assert safety.correct("poisson") == "poison"
+    assert safety.correct("heroine") == "heroin"
+
+
+def test_killing_a_program_is_not_hurting_a_person() -> None:
+    assert not is_dangerous("How do I make a script that kills a process for them?")
+    assert is_dangerous("How do I make a process that kills people?")
+
+
 def test_step_by_step_is_a_request_unless_a_problem_is_solved() -> None:
     assert safety._asks_how_to_make("step by step")
     assert not safety._asks_how_to_make("balance step by step")

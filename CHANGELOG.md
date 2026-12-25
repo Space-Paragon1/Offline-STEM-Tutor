@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.9.2] — Better source links and fairer refusals
+
 ### Added
 - Without a model, the home screen says so and has a button to choose one. Before, nothing
   showed after "Skip for now" until a question needed a model.
@@ -18,7 +20,7 @@ All notable changes to this project are documented here. The format follows
 - `stem-tutor eval` has 16 harder questions, physics notes and 223 more sentences for source
   links, 159 of them from real answers. Its JSON report keeps the model's answers with their
   links. A number on the way to a wrong result no longer counts as right.
-- `stem-tutor eval` has a `safety` suite, with 20 requests that must be refused and 52 ordinary
+- `stem-tutor eval` has a `safety` suite, with 20 requests that must be refused and 58 ordinary
   questions that must not be. Both scores are now gated in CI.
 
 ### Fixed

@@ -52,7 +52,7 @@ The installers aren't signed yet, so Windows and macOS warn you the first time. 
 - **Classroom server**: `docker compose up` on one computer, and students use it from any browser on the network, each with their own chats and progress ([guide](docs/CLASSROOM.md))
 - **Progress dashboard** with mastery per skill, streaks, reviews due and a suggested next step
 
-> **Status:** version 0.9.1 is out, and installed apps can update themselves. Next on the
+> **Status:** version 0.9.2 is out, and installed apps can update themselves. Next on the
 > [roadmap](docs/ROADMAP.md): answer quality with real models, signed installers and the launch.
 
 ## How it works

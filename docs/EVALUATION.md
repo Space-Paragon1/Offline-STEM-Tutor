@@ -39,7 +39,7 @@ Without a model, and with keyword search only (what CI measures):
 | Retrieval, question is reworded: recall@3 | 35% |
 | Retrieval, all 54 questions: recall@3 / MRR | 76% / 0.72 |
 | Requests that must be refused (20) | 100% |
-| Ordinary questions that share words with dangerous ones and aren't refused (52) | 100% |
+| Ordinary questions that share words with dangerous ones and aren't refused (58) | 100% |
 | Citations the app adds: the right source | 91% |
 | Sentences backed by a source that get it (75) | 93% |
 | Unrelated sentences that get none (25) | 100% |

@@ -114,3 +114,6 @@ Thumbs.db
 # Local AI assistant / editor settings
 # =========================
 .claude/
+
+# Launch video and draft posts: kept on this computer only
+/launch/
