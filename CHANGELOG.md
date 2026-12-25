@@ -10,6 +10,9 @@ All notable changes to this project are documented here. The format follows
 - Without a model, the home screen says so and has a button to choose one. Before, nothing
   showed after "Skip for now" until a question needed a model.
 
+### Fixed
+- The status dot at the top keeps its round shape in a narrow window.
+
 ## [0.9.1] — Physics, updates and a teacher's page
 
 ### Added
