@@ -37,12 +37,22 @@ SUITES = ("routing", "retrieval", "attribution", "answers", "injection")
 THRESHOLDS_PATH = Path(__file__).with_name("thresholds.json")
 
 
+@dataclass(frozen=True)
+class ModelAnswer:
+    question: str
+    level: str
+    correct: bool
+    answer: str  # with the source links that a student sees
+    sources: list[str]  # what the numbers in those links stand for
+
+
 @dataclass
 class SuiteReport:
     cases: int = 0
     metrics: dict[str, float] = field(default_factory=dict)
     failures: list[str] = field(default_factory=list)
     skipped: str | None = None
+    answers: list[ModelAnswer] = field(default_factory=list)  # to read, in the JSON report
 
 
 Report = dict[str, SuiteReport]
@@ -181,7 +191,7 @@ def _answers(
 ) -> SuiteReport:
     """Are the model's own answers right, and do their citations hold up?"""
     report = SuiteReport(cases=len(cases.answers))
-    correct: list[float] = []
+    correct: dict[str, list[float]] = {"basic": [], "hard": []}
     scores: list[float] = []
     cited = valid = supported = answers_citing = matched = 0
     with _library(settings, cases.retrieval.documents, encoder) as (s, retriever):
@@ -191,8 +201,9 @@ def _answers(
         for case in cases.answers:
             result: TutorAnswer = tutor.ask(case.question, case.subject)
             right, partial = grade_answer(case, result.answer)
-            correct.append(right)
-            scores.append(partial)
+            correct[case.level].append(right)
+            if case.level == "basic":
+                scores.append(partial)
             if not right:
                 report.failures.append(f"{case.question!r}: {result.answer[:160]!r}")
             sources = {c.chunk_id: c for c in result.citations}
@@ -205,9 +216,19 @@ def _answers(
             answers_citing += check.cited > 0
             final = add_citations(result.answer, passages, case.question)
             matched += check_citations(final, passages).cited > 0
+            report.answers.append(
+                ModelAnswer(
+                    question=case.question,
+                    level=case.level,
+                    correct=right,
+                    answer=final,
+                    sources=[c.source for c in sources.values()],
+                )
+            )
     report.metrics = {
-        "correct": mean(correct) or 0.0,
+        "correct": mean(correct["basic"]) or 0.0,
         "rubric_score": mean(scores) or 0.0,
+        "hard_correct": mean(correct["hard"]) or 0.0,
         "answers_with_citations": answers_citing / len(cases.answers),
         "answers_with_app_citations": matched / len(cases.answers),
     }

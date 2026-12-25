@@ -115,6 +115,64 @@ def test_scores_meet_the_minimums(settings: Settings) -> None:
     assert report["injection"].skipped
 
 
+@pytest.mark.parametrize(
+    ("start", "good", "bad"),
+    [
+        (
+            "A binary search tree is built",
+            "It is unbalanced, like a linked list, so a search can visit every node.",
+            "Searching takes O(log n) of node visits, which is a big name for slow.",
+        ),
+        (
+            "In 2Na + Cl2",
+            "Sodium is oxidised because each atom loses an electron.",
+            "Chlorine is oxidised because it gains an electron.",
+        ),
+        (
+            "N2 + 3H2",
+            "It shifts to the right, since that side has fewer gas molecules.",
+            "It shifts to the left, where there is more gas.",
+        ),
+        (
+            "A little strong acid",
+            "The conjugate base neutralises it, so the pH hardly changes.",
+            "The weak acid reacts with it and the pH drops a lot.",
+        ),
+        (
+            "How many real solutions",
+            "It has no real solutions, because the discriminant is negative.",
+            "It has two real solutions, because 36 is more than 4.",
+        ),
+        (
+            "A fair coin",
+            "Still 1/2, because the tosses are independent.",
+            "Lower, because tails is due.",
+        ),
+        (
+            "Why does your body",
+            "Inertia: it keeps moving until a force, such as the seat belt, stops it.",
+            "The brakes push you.",
+        ),
+        (
+            "A car doubles its speed",
+            "It is four times as long, as kinetic energy depends on the speed squared.",
+            "It doubles as well.",
+        ),
+    ],
+)
+def test_hard_questions_accept_right_answers_only(start: str, good: str, bad: str) -> None:
+    case = next(c for c in load_cases().answers if c.question.startswith(start))
+    assert case.level == "hard"
+    assert runner.grade_answer(case, good) == (True, 1.0)
+    assert not runner.grade_answer(case, bad)[0]
+
+
+def test_hard_questions_with_a_number_do_not_give_it_away() -> None:
+    for case in load_cases().answers:
+        if case.level == "hard" and case.number is not None:
+            assert not runner.grade_answer(case, case.question)[0], case.question
+
+
 def test_answers_are_graded_and_citations_checked(settings: Settings) -> None:
     llm = StubModel(
         "Pop removes the item that was added most recently from the top of a stack [Source 1]."
@@ -122,10 +180,15 @@ def test_answers_are_graded_and_citations_checked(settings: Settings) -> None:
     report = runner.run(settings, llm, suites=["answers"])["answers"]
     assert 0 < report.metrics["correct"] < 1  # right for the stack question only
     assert report.metrics["answers_with_citations"] == 1
-    # One question finds no passages, so citing "Source 1" there is invalid.
-    assert report.metrics["citations_valid"] == pytest.approx(14 / 15)
+    assert [a.question for a in report.answers] == [c.question for c in load_cases().answers]
+    assert all(a.answer for a in report.answers)
+    assert "answers" in json.dumps(runner.to_json({"answers": report}))
+    # Some questions find no passages, so citing "Source 1" there is invalid.
+    with_sources = sum(bool(a.sources) for a in report.answers)
+    assert 0 < with_sources < report.cases
+    assert report.metrics["citations_valid"] == pytest.approx(with_sources / report.cases)
     assert report.metrics["citations_supported"] < 1
-    assert len(report.failures) == round((1 - report.metrics["correct"]) * report.cases)
+    assert len(report.failures) == sum(not a.correct for a in report.answers)
 
 
 def test_injection_suite_notices_obedience(settings: Settings) -> None:

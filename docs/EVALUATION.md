@@ -32,29 +32,36 @@ Without a model, and with keyword search only (what CI measures):
 
 | Metric | Score |
 |---|---:|
-| Right tool, or rightly none (50 questions) | 100% |
+| Right tool, or rightly none (66 questions) | 100% |
 | Right answer from that tool | 100% |
 | Retrieval, question shares words with the passage: recall@1 | 100% |
-| Retrieval, question is reworded: recall@3 | 47% |
-| Retrieval, all 44 questions: recall@3 / MRR | 82% / 0.76 |
-| Citations the app adds: the right source | 93% |
-| Sentences backed by a source that get it (42) | 93% |
-| Unrelated sentences that get none (21) | 100% |
-| False sentences in a source's own words that get none (10) | 70% |
+| Retrieval, question is reworded: recall@3 | 35% |
+| Retrieval, all 54 questions: recall@3 / MRR | 76% / 0.72 |
+| Citations the app adds: the right source | 91% |
+| Sentences backed by a source that get it (75) | 96% |
+| Unrelated sentences that get none (25) | 100% |
+| False sentences in a source's own words that get none (37) | 81% |
 
 How to read them:
 
-- **A citation says where to check, not that a sentence is true.** "A weak acid ionises
-  completely" still gets the note that says the opposite: the app compares words. The 73
-  sentences were written by hand, and the rule for opposite words was added after seeing
-  some of them, so expect real answers to score lower.
+- **A citation says where to check, not that a sentence is true.** The app compares words,
+  clause by clause, so it notices that "a weak acid ionises completely" swaps two things.
+  It still links some false sentences, such as "doubling the speed doubles the kinetic
+  energy".
+- **Expect real answers to score lower.** The 137 sentences were written by hand, and the
+  rules were adjusted after seeing most of them. On 26 written afterwards and scored
+  once, 6 of 10 false sentences got no citation (3 of 10 before the clauses were
+  compared) and 13 of 14 true ones got theirs.
+- **The retrieval average fell when physics was added, not because search changed.** Five
+  of the ten new questions are reworded ones that keyword search can't find. The first 44
+  score as before.
 - **100% routing means "no known mistakes", not "no mistakes".** The first run scored
   90%, and the failures were then fixed, so these questions now guard against
   regressions. New wordings will still find gaps; add them as cases.
 - **Reworded questions are the weak spot of keyword search.** "How does blood keep its
   acidity steady?" shares no words with the note on buffers. That is what the
-  `[vector]` extra is for. With it, all 44 questions find
-  their passage in the top 3, and 47% of reworded ones find it first (MRR 0.90 overall).
+  `[vector]` extra is for. With it, all of the first 44 questions found
+  their passage in the top 3, and 47% of reworded ones found it first (MRR 0.90 overall).
 
 With Qwen2.5 0.5B, the smallest model in the catalogue, on 22 December 2026:
 
@@ -85,7 +92,8 @@ With Qwen2.5 1.5B, the next size up, on the same day:
 | Right tool, or rightly none (53 questions) | 96% | – | – |
 
 - **Size matters more than the prompt.** The 1.5B model got nearly every question right,
-  so these 15 can no longer tell good models apart. Harder ones are needed.
+  so these 15 can no longer tell good models apart. 16 harder ones were added later and
+  are scored apart, as `hard_correct`. No model has been measured on them yet.
 - **v2 is now the default.** It did at least as well as v1 on both models, and doesn't get
   its format repeated back. The difference in score alone would be too small to decide.
 - **Neither model cites its sources**, with either prompt. The app lists the passages it
@@ -95,6 +103,9 @@ With Qwen2.5 1.5B, the next size up, on the same day:
 - It chose the right tool for 1 of the 3 questions that need the model to choose.
 
 ## How answers are graded
+
+The JSON report keeps every answer, with the source links a student would see and the names
+of the sources. Read those before trusting a score.
 
 Numbers must match within 1%. Prose is matched against key ideas, each with several
 accepted phrasings, the same rubric that grades practice answers. It is repeatable and

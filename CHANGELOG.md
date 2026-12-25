@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- Source links are given more carefully. Sentences are compared clause by clause, so "a weak
+  acid ionises completely" is no longer linked to a source that says it of a strong acid.
+- `stem-tutor eval` has 16 harder questions, physics notes and 64 more sentences for source
+  links. Its JSON report keeps the model's answers with their links.
+
 ## [0.9.1] — Physics, updates and a teacher's page
 
 ### Added

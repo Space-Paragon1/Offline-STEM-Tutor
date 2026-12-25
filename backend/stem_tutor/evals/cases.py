@@ -51,6 +51,9 @@ class AnswerCase(_Model):
     ideas: list[list[str]] = Field(
         default_factory=list, description="Each idea is a list of phrases; any one will do."
     )
+    level: Literal["basic", "hard"] = Field(
+        "basic", description="Hard ones need a step beyond the notes, and are scored apart."
+    )
 
     @model_validator(mode="after")
     def _gradable(self) -> AnswerCase:

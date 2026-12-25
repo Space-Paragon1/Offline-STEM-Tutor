@@ -198,5 +198,214 @@
     "question": "What is 15 percent of 80?",
     "subject": "math",
     "number": 12
+  },
+  {
+    "question": "Binary search looks for a value in a sorted array of 1,000,000 items. About how many steps does it need at most?",
+    "subject": "cs",
+    "number": 20,
+    "level": "hard"
+  },
+  {
+    "question": "A hash table with 10 slots uses the key modulo 10 as the index. Which index does the key 47 get?",
+    "subject": "cs",
+    "number": 7,
+    "level": "hard"
+  },
+  {
+    "question": "A recursive function f(n) returns n + f(n - 1), and f(0) returns 0. What does f(6) return?",
+    "subject": "cs",
+    "number": 21,
+    "level": "hard"
+  },
+  {
+    "question": "A binary search tree is built by inserting 1, 2, 3, 4 and 5 in that order. Why is searching it slow?",
+    "subject": "cs",
+    "ideas": [
+      [
+        "unbalanced",
+        "not balanced",
+        "linked list",
+        "one side",
+        "chain",
+        "skewed"
+      ],
+      [
+        "linear",
+        "every node",
+        "each node",
+        "all the nodes",
+        "all nodes"
+      ]
+    ],
+    "level": "hard"
+  },
+  {
+    "question": "In 2Na + Cl2 → 2NaCl, which element is oxidised, and why?",
+    "subject": "chem",
+    "ideas": [
+      [
+        "sodium"
+      ],
+      [
+        "loses",
+        "lost",
+        "loss",
+        "losing",
+        "gives up",
+        "donates"
+      ]
+    ],
+    "level": "hard"
+  },
+  {
+    "question": "N2 + 3H2 ⇌ 2NH3. Which way does the equilibrium shift if the pressure is raised, and why?",
+    "subject": "chem",
+    "ideas": [
+      [
+        "right",
+        "product",
+        "ammonia",
+        "forward",
+        "NH3"
+      ],
+      [
+        "fewer",
+        "less gas",
+        "smaller number",
+        "fewer moles",
+        "less moles"
+      ]
+    ],
+    "level": "hard"
+  },
+  {
+    "question": "A gas fills 2 litres at 300 K. What volume does it fill at 600 K and the same pressure?",
+    "subject": "chem",
+    "number": 4,
+    "level": "hard"
+  },
+  {
+    "question": "A little strong acid is added to a buffer. Which part of the buffer reacts with it, and what happens to the pH?",
+    "subject": "chem",
+    "ideas": [
+      [
+        "conjugate base"
+      ],
+      [
+        "hardly",
+        "barely",
+        "slightly",
+        "little",
+        "resist",
+        "almost",
+        "small",
+        "stays",
+        "remains",
+        "constant",
+        "stable"
+      ]
+    ],
+    "level": "hard"
+  },
+  {
+    "question": "How many real solutions does x^2 - 6x + 10 = 0 have, and why?",
+    "subject": "math",
+    "ideas": [
+      [
+        "no real",
+        "zero real",
+        "none",
+        "0 real"
+      ],
+      [
+        "negative",
+        "less than zero",
+        "less than 0",
+        "below zero"
+      ]
+    ],
+    "level": "hard"
+  },
+  {
+    "question": "What is the derivative of (3x + 1)^2 at x = 1?",
+    "subject": "math",
+    "number": 24,
+    "level": "hard"
+  },
+  {
+    "question": "A fair coin has landed heads three times in a row. What is the probability of heads on the next toss, and why?",
+    "subject": "math",
+    "ideas": [
+      [
+        "1/2",
+        "0.5",
+        "50%",
+        "half",
+        "50 percent"
+      ],
+      [
+        "independent",
+        "not affect",
+        "not change",
+        "no effect",
+        "not influence"
+      ]
+    ],
+    "level": "hard"
+  },
+  {
+    "question": "A 2 × 3 matrix is multiplied by a 3 × 4 matrix. How many entries does the result have?",
+    "subject": "math",
+    "number": 8,
+    "level": "hard"
+  },
+  {
+    "question": "Why does your body move forward when a car brakes suddenly?",
+    "subject": "physics",
+    "ideas": [
+      [
+        "inertia",
+        "first law",
+        "keeps moving",
+        "continue",
+        "keep moving",
+        "constant velocity"
+      ],
+      [
+        "force",
+        "seat belt",
+        "seatbelt",
+        "stop"
+      ]
+    ],
+    "level": "hard"
+  },
+  {
+    "question": "A car doubles its speed. What happens to its braking distance, and why?",
+    "subject": "physics",
+    "ideas": [
+      [
+        "four",
+        "4 times",
+        "quadruple"
+      ],
+      [
+        "kinetic energy",
+        "square"
+      ]
+    ],
+    "level": "hard"
+  },
+  {
+    "question": "An object has a mass of 5 kg. What does it weigh on the Moon, where g is 1.6 N/kg?",
+    "subject": "physics",
+    "number": 8,
+    "level": "hard"
+  },
+  {
+    "question": "Two 6 Ω resistors are connected in parallel to a 12 V battery. What is the total current from the battery?",
+    "subject": "physics",
+    "number": 4,
+    "level": "hard"
   }
 ]
