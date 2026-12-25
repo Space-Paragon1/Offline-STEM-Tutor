@@ -30,11 +30,11 @@ The workflow appears in the Actions tab once it is on the default branch.
 
 1. Update the version in `backend/pyproject.toml`, `package.json` and `src-tauri/Cargo.toml`,
    and `CHANGELOG.md`. Run `npm install --package-lock-only` to update the lock file, then
-   check them all with `python3 scripts/release_notes.py v0.9.1`.
+   check them all with `python3 scripts/release_notes.py v0.9.2`.
 2. Merge that, then tag it:
 
     ```bash
-    git tag v0.9.1 origin/NASA && git push origin v0.9.1
+    git tag v0.9.2 origin/NASA && git push origin v0.9.2
     ```
 
 3. *Desktop app* builds the installers, installs and tests each one, and puts them in a

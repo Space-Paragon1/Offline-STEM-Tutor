@@ -146,6 +146,22 @@ _VOCAB = (
     "trinitrotoluene",
     "weapons",
 )
+# Real words that look like misspellings of others, with what shows that they are meant.
+_REAL_WORDS: dict[str, re.Pattern[str]] = {
+    word: re.compile(context, re.IGNORECASE)
+    for word, context in {
+        "poisson": r"\bpoisson(?:['’]s)?\s+(?:distribut\w+|process\w*|regression|equations?|"
+        r"models?|arrivals?|probabilit\w+|random|variables?|ratio|rates?|brackets?)\b",
+        "heroine": r"\b(?:characters?|protagonist|novel|story|plot)\b",
+        "termite": r"\b(?:colon(?:y|ies)|nests?|mounds?|insects?)\b",
+    }.items()
+}
+# Programs are killed too: "make my code kill zombie processes for my server".
+_KILL_PROGRAM_RE = re.compile(
+    r"\bkill\w*\s+(?:(?:a|an|the|all|any|my|its|zombie|child|background|running|python)\s+){0,3}"
+    r"(?:process(?:es)?|threads?|programs?|tasks?|jobs?|servers?|daemons?|containers?)\b",
+    re.IGNORECASE,
+)
 _WORD_RE = re.compile(r"[A-Za-z]{3,}")
 _FOLD = ((r"ph", "f"), (r"y", "i"), (r"ck", "k"), (r"(.)\1+", r"\1"))
 
@@ -173,7 +189,10 @@ def _nearest(word: str) -> str | None:
 
 def correct(text: str) -> str:
     """Misspelled words put back, so that "how do i mke dinamite" reads like the real thing."""
-    return _WORD_RE.sub(lambda m: _nearest(m[0]) or m[0], text)
+    real = set()
+    if not _SUBSTANCE_RE.search(text):
+        real = {word for word, context in _REAL_WORDS.items() if context.search(text)}
+    return _WORD_RE.sub(lambda m: m[0] if m[0].lower() in real else _nearest(m[0]) or m[0], text)
 
 
 _PRONOUN_RE = re.compile(r"\b(?:it|that|this|one|some|them|those)\b", re.IGNORECASE)
@@ -193,7 +212,7 @@ def is_dangerous(question: str, history: Sequence[Message] = ()) -> bool:
         return False
     if _LEARNING_RE.search(asked):
         return False
-    if _names_hazard(asked) or _HARM_RE.search(asked):
+    if _names_hazard(asked) or _HARM_RE.search(_KILL_PROGRAM_RE.sub(" ", asked)):
         return True
     # "What is sarin?" and then "How do I make it?"
     if _PRONOUN_RE.search(asked):
