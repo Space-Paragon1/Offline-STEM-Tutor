@@ -166,7 +166,7 @@ want is built.
 - [ ] **Answer quality**: check the source links with a real model, using the nightly evaluation, and improve the matching
 - [ ] **Signing certificates**: pay for an [Apple Developer](https://developer.apple.com/programs/) membership and a Windows code signing certificate, so nobody sees a warning when installing *(Alex; then follow [RELEASING.md](RELEASING.md#signing-the-installers))*
 - [x] **README showcase**: screenshots and a short demo GIF
-- [ ] **Landing page**: turn the documentation home page into one with download links for each system
+- [x] **Landing page**: turn the documentation home page into one with download links for each system
 - [ ] **Launch video**
 - [ ] **Launch post**: a write-up, then Show HN and Reddit
 

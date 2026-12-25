@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 from typing import Any
 
@@ -16,8 +17,14 @@ def on_files(files: Files, config: Any) -> Files:
 
 
 def on_page_markdown(markdown: str, config: Any, **_: Any) -> str:
-    """``../backend/x.py`` works on GitHub, but the site only has the docs folder."""
-    return _SOURCE_LINK_RE.sub(rf"]({config.repo_url}/blob/NASA/\1)", markdown)
+    """Make links to source files work, and fill in the release to download.
+
+    ``../backend/x.py`` works on GitHub, but the site only has the docs folder.
+    """
+    markdown = _SOURCE_LINK_RE.sub(rf"]({config.repo_url}/blob/NASA/\1)", markdown)
+    release = os.environ.get("RELEASE_TAG", "").removeprefix("v") or config.extra["release"]
+    download = f"{config.repo_url}/releases/download/v{release}"
+    return markdown.replace("{{ release }}", release).replace("{{ download }}", download)
 
 
 def _type(schema: dict[str, Any]) -> str:
