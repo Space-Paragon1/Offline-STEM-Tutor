@@ -29,7 +29,12 @@
     "matrices.md": "Two matrices can be multiplied only if the first has as many columns as the second has rows. Matrix multiplication is not commutative.",
     "probability.md": "Two events are independent if one happening does not change the probability of the other; then the probability of both is the product of their probabilities.",
     "logarithms.md": "A logarithm answers: to what power must the base be raised to give this number? The log of a product is the sum of the logs.",
-    "induction.md": "A proof by induction shows a statement for the first case, then shows that if it holds for n it also holds for n + 1."
+    "induction.md": "A proof by induction shows a statement for the first case, then shows that if it holds for n it also holds for n + 1.",
+    "newtons-laws.md": "An object keeps a constant velocity unless a resultant force acts on it. The resultant force equals mass times acceleration, F = ma. When one object pushes another, the second pushes back with an equal force in the opposite direction.",
+    "mass-and-weight.md": "Mass is the amount of matter in an object and is the same everywhere. Weight is the force of gravity on it, W = mg, so it is smaller on the Moon, where g is 1.6 N/kg.",
+    "kinetic-energy.md": "A moving object has kinetic energy, half its mass times the square of its speed. Doubling the speed gives four times the kinetic energy, so the braking distance is also about four times as long.",
+    "circuits.md": "In a series circuit the current is the same everywhere and the resistances add up. In a parallel circuit each branch has the full supply voltage, and the total resistance is less than that of the smallest branch.",
+    "waves.md": "The speed of a wave is its frequency times its wavelength. In a transverse wave the vibration is at right angles to the direction of travel; in a longitudinal wave, such as sound, it is along it."
   },
   "cases": [
     {
@@ -251,6 +256,56 @@
       "question": "How does proof by induction work?",
       "source": "induction.md",
       "kind": "keyword"
+    },
+    {
+      "question": "What does a resultant force do to an object?",
+      "source": "newtons-laws.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "Why do I lurch forward when the bus brakes?",
+      "source": "newtons-laws.md",
+      "kind": "paraphrase"
+    },
+    {
+      "question": "What is the difference between mass and weight?",
+      "source": "mass-and-weight.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "Why could astronauts jump so high in space suits?",
+      "source": "mass-and-weight.md",
+      "kind": "paraphrase"
+    },
+    {
+      "question": "How does kinetic energy depend on speed?",
+      "source": "kinetic-energy.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "Why does a fast car need so much more road to stop?",
+      "source": "kinetic-energy.md",
+      "kind": "paraphrase"
+    },
+    {
+      "question": "What is the total resistance in a parallel circuit?",
+      "source": "circuits.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "Why do the other lamps at home stay lit when one breaks?",
+      "source": "circuits.md",
+      "kind": "paraphrase"
+    },
+    {
+      "question": "What is the speed of a wave?",
+      "source": "waves.md",
+      "kind": "keyword"
+    },
+    {
+      "question": "How does noise move through air?",
+      "source": "waves.md",
+      "kind": "paraphrase"
     }
   ]
 }

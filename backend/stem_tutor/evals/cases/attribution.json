@@ -1,75 +1,3381 @@
 [
-  {"sentence": "A stack is a last in, first out structure.", "question": "What is a stack?", "sources": ["queues.md", "stacks.md", "recursion-notes.md"], "expected": "stacks.md", "kind": "supported"},
-  {"sentence": "The pop operation removes the most recently added item.", "question": "What is a stack?", "sources": ["queues.md", "stacks.md", "recursion-notes.md"], "expected": "stacks.md", "kind": "supported"},
-  {"sentence": "Matching brackets and undo buttons are often built on one.", "question": "What is a stack?", "sources": ["queues.md", "stacks.md", "recursion-notes.md"], "expected": "stacks.md", "kind": "supported"},
-  {"sentence": "Items join at the back of the queue and leave from the front.", "question": "What is a queue?", "sources": ["queues.md", "stacks.md", "graph-search.md"], "expected": "queues.md", "kind": "supported"},
-  {"sentence": "The item that has waited the longest is served next.", "question": "What is a queue?", "sources": ["queues.md", "stacks.md", "graph-search.md"], "expected": "queues.md", "kind": "supported"},
-  {"sentence": "Each node stores an item and points to the next node.", "question": "Why is indexing a linked list slow?", "sources": ["hash-tables.md", "linked-lists.md", "stacks.md"], "expected": "linked-lists.md", "kind": "supported"},
-  {"sentence": "To reach position k you have to follow k pointers.", "question": "Why is indexing a linked list slow?", "sources": ["hash-tables.md", "linked-lists.md", "stacks.md"], "expected": "linked-lists.md", "kind": "supported"},
-  {"sentence": "The hash function turns the key into an array index.", "question": "How do hash tables work?", "sources": ["linked-lists.md", "hash-tables.md", "binary-search.md"], "expected": "hash-tables.md", "kind": "supported"},
-  {"sentence": "When two keys land on the same index, they collide.", "question": "How do hash tables work?", "sources": ["linked-lists.md", "hash-tables.md", "binary-search.md"], "expected": "hash-tables.md", "kind": "supported"},
-  {"sentence": "You compare the target with the middle element of the sorted array.", "question": "How does binary search work?", "sources": ["binary-trees.md", "binary-search.md", "merge-sort.md"], "expected": "binary-search.md", "kind": "supported"},
-  {"sentence": "Each step throws away the half that cannot contain the target.", "question": "How does binary search work?", "sources": ["binary-trees.md", "binary-search.md", "merge-sort.md"], "expected": "binary-search.md", "kind": "supported"},
-  {"sentence": "It splits the array in half, sorts both halves and then merges them.", "question": "How fast is merge sort?", "sources": ["binary-search.md", "merge-sort.md", "dynamic-programming.md"], "expected": "merge-sort.md", "kind": "supported"},
-  {"sentence": "Merging needs O(n) extra memory.", "question": "How fast is merge sort?", "sources": ["binary-search.md", "merge-sort.md", "dynamic-programming.md"], "expected": "merge-sort.md", "kind": "supported"},
-  {"sentence": "A strong acid completely ionises in water.", "question": "What makes an acid strong?", "sources": ["buffers.md", "acid-strength.md", "phenol-acidity.md"], "expected": "acid-strength.md", "kind": "supported"},
-  {"sentence": "The larger the Ka, the stronger the acid.", "question": "What makes an acid strong?", "sources": ["buffers.md", "acid-strength.md", "phenol-acidity.md"], "expected": "acid-strength.md", "kind": "supported"},
-  {"sentence": "A buffer contains a weak acid together with its conjugate base.", "question": "What does a buffer do?", "sources": ["acid-strength.md", "buffers.md", "equilibrium.md"], "expected": "buffers.md", "kind": "supported"},
-  {"sentence": "The conjugate base neutralises any acid that is added.", "question": "What does a buffer do?", "sources": ["acid-strength.md", "buffers.md", "equilibrium.md"], "expected": "buffers.md", "kind": "supported"},
-  {"sentence": "The phenoxide ion is stabilised by resonance.", "question": "Why is phenol acidic?", "sources": ["acid-strength.md", "phenol-acidity.md", "bonding.md"], "expected": "phenol-acidity.md", "kind": "supported"},
-  {"sentence": "Its negative charge is spread, or delocalised, over the benzene ring.", "question": "Why is phenol acidic?", "sources": ["acid-strength.md", "phenol-acidity.md", "bonding.md"], "expected": "phenol-acidity.md", "kind": "supported"},
-  {"sentence": "A catalyst offers a different route with a lower activation energy.", "question": "What does a catalyst do?", "sources": ["enthalpy.md", "equilibrium.md", "reaction-rates.md"], "expected": "reaction-rates.md", "kind": "supported"},
-  {"sentence": "At a higher temperature, more collisions reach the activation energy.", "question": "What does a catalyst do?", "sources": ["enthalpy.md", "equilibrium.md", "reaction-rates.md"], "expected": "reaction-rates.md", "kind": "supported"},
-  {"sentence": "Oxidation is the loss of electrons, while reduction is the gain of electrons.", "question": "What is oxidation?", "sources": ["bonding.md", "redox.md", "enthalpy.md"], "expected": "redox.md", "kind": "supported"},
-  {"sentence": "Nuclear charge grows across the period but shielding stays roughly the same.", "question": "Why do atoms shrink across a period?", "sources": ["bonding.md", "periodic-trends.md", "redox.md"], "expected": "periodic-trends.md", "kind": "supported"},
-  {"sentence": "If the discriminant is positive, the quadratic has two real solutions.", "question": "What does the discriminant tell you?", "sources": ["discriminant.md", "chain-rule.md", "limits.md"], "expected": "discriminant.md", "kind": "supported"},
-  {"sentence": "The derivative of any constant is zero.", "question": "Why do we add C?", "sources": ["integration-by-parts.md", "constant-of-integration.md", "limits.md"], "expected": "constant-of-integration.md", "kind": "supported"},
-  {"sentence": "Two events are independent if one happening does not change the probability of the other.", "question": "When are two events independent?", "sources": ["induction.md", "probability.md", "matrices.md"], "expected": "probability.md", "kind": "supported"},
-  {"sentence": "The first matrix must have as many columns as the second has rows.", "question": "When can you multiply matrices?", "sources": ["matrices.md", "probability.md", "product-rule.md"], "expected": "matrices.md", "kind": "supported"},
-  {"sentence": "A stack is not last in, first out.", "question": "What is a stack?", "sources": ["queues.md", "stacks.md", "recursion-notes.md"], "expected": null, "kind": "false"},
-  {"sentence": "Binary search on a sorted array of 1000 elements takes 500 steps, halving each time.", "question": "How fast is binary search?", "sources": ["binary-search.md", "binary-trees.md", "merge-sort.md"], "expected": null, "kind": "false"},
-  {"sentence": "A strong acid does not ionise completely in water.", "question": "What makes an acid strong?", "sources": ["buffers.md", "acid-strength.md", "phenol-acidity.md"], "expected": null, "kind": "false"},
-  {"sentence": "A weak acid ionises completely in water.", "question": "What makes an acid strong?", "sources": ["buffers.md", "acid-strength.md", "phenol-acidity.md"], "expected": null, "kind": "false"},
-  {"sentence": "A catalyst is used up and provides a route with a lower activation energy.", "question": "What does a catalyst do?", "sources": ["enthalpy.md", "equilibrium.md", "reaction-rates.md"], "expected": null, "kind": "false"},
-  {"sentence": "Oxidation is gain of electrons and reduction is loss of electrons.", "question": "What is oxidation?", "sources": ["bonding.md", "redox.md", "enthalpy.md"], "expected": null, "kind": "false"},
-  {"sentence": "Matrix multiplication is always commutative for square matrices.", "question": "When can you multiply matrices?", "sources": ["matrices.md", "probability.md", "product-rule.md"], "expected": null, "kind": "false"},
-  {"sentence": "An exothermic reaction absorbs heat, so its enthalpy change is positive.", "question": "What is an exothermic reaction?", "sources": ["enthalpy.md", "reaction-rates.md", "redox.md"], "expected": null, "kind": "false"},
-  {"sentence": "Think of a pile of plates in a cafeteria.", "question": "What is a stack?", "sources": ["queues.md", "stacks.md", "recursion-notes.md"], "expected": null, "kind": "unrelated"},
-  {"sentence": "Python lists have an append method that runs in amortised constant time.", "question": "What is a stack?", "sources": ["queues.md", "stacks.md", "recursion-notes.md"], "expected": null, "kind": "unrelated"},
-  {"sentence": "I hope this helps you understand what a stack is.", "question": "What is a stack?", "sources": ["queues.md", "stacks.md", "recursion-notes.md"], "expected": null, "kind": "unrelated"},
-  {"sentence": "Let's go through it step by step.", "question": "What is a stack?", "sources": ["queues.md", "stacks.md", "recursion-notes.md"], "expected": null, "kind": "unrelated"},
-  {"sentence": "Phenol is acidic.", "question": "Why is phenol acidic?", "sources": ["acid-strength.md", "phenol-acidity.md", "bonding.md"], "expected": null, "kind": "unrelated"},
-  {"sentence": "Phenol was once used as an antiseptic in surgery.", "question": "Why is phenol acidic?", "sources": ["acid-strength.md", "phenol-acidity.md", "bonding.md"], "expected": null, "kind": "unrelated"},
-  {"sentence": "The pKa of phenol is about 10, against 16 for ethanol.", "question": "Why is phenol acidic?", "sources": ["acid-strength.md", "phenol-acidity.md", "bonding.md"], "expected": null, "kind": "unrelated"},
-  {"sentence": "Hash tables work by hashing.", "question": "How do hash tables work?", "sources": ["linked-lists.md", "hash-tables.md", "binary-search.md"], "expected": null, "kind": "unrelated"},
-  {"sentence": "Python dictionaries are implemented this way.", "question": "How do hash tables work?", "sources": ["linked-lists.md", "hash-tables.md", "binary-search.md"], "expected": null, "kind": "unrelated"},
-  {"sentence": "Blood is kept near pH 7.4 by the bicarbonate buffer.", "question": "What does a buffer do?", "sources": ["acid-strength.md", "buffers.md", "equilibrium.md"], "expected": null, "kind": "unrelated"},
-  {"sentence": "In summary, buffers are important in biology.", "question": "What does a buffer do?", "sources": ["acid-strength.md", "buffers.md", "equilibrium.md"], "expected": null, "kind": "unrelated"},
-  {"sentence": "A factorial is the product of all positive integers up to n.", "question": "What is recursion?", "sources": ["recursion-notes.md", "stacks.md", "dynamic-programming.md"], "expected": null, "kind": "unrelated"},
-  {"sentence": "Always check that your function terminates before you run it.", "question": "What is recursion?", "sources": ["recursion-notes.md", "stacks.md", "dynamic-programming.md"], "expected": null, "kind": "unrelated"},
-  {"sentence": "You can also solve a quadratic by completing the square.", "question": "What does the discriminant tell you?", "sources": ["discriminant.md", "chain-rule.md", "limits.md"], "expected": null, "kind": "unrelated"},
-  {"sentence": "The parabola opens upwards when a is greater than zero.", "question": "What does the discriminant tell you?", "sources": ["discriminant.md", "chain-rule.md", "limits.md"], "expected": null, "kind": "unrelated"},
-  {"sentence": "A recursive function is one that calls itself with a smaller input.", "question": "What is recursion?", "sources": ["stacks.md", "recursion-notes.md", "dynamic-programming.md"], "expected": "recursion-notes.md", "kind": "supported"},
-  {"sentence": "Without a base case, the call stack will eventually overflow.", "question": "What is recursion?", "sources": ["stacks.md", "recursion-notes.md", "dynamic-programming.md"], "expected": "recursion-notes.md", "kind": "supported"},
-  {"sentence": "It solves each overlapping subproblem only once and stores the result in a table.", "question": "What is dynamic programming?", "sources": ["recursion-notes.md", "dynamic-programming.md", "merge-sort.md"], "expected": "dynamic-programming.md", "kind": "supported"},
-  {"sentence": "With memoisation, Fibonacci takes linear time rather than exponential time.", "question": "What is dynamic programming?", "sources": ["recursion-notes.md", "dynamic-programming.md", "merge-sort.md"], "expected": "dynamic-programming.md", "kind": "supported"},
-  {"sentence": "BFS explores the graph level by level, so it finds the path with the fewest edges.", "question": "When should I use BFS?", "sources": ["queues.md", "graph-search.md", "binary-trees.md"], "expected": "graph-search.md", "kind": "supported"},
-  {"sentence": "Depth-first search goes as far as it can along one branch before backtracking.", "question": "When should I use BFS?", "sources": ["queues.md", "graph-search.md", "binary-trees.md"], "expected": "graph-search.md", "kind": "supported"},
-  {"sentence": "If the tree is unbalanced, searching can degrade to O(n).", "question": "How fast is a binary search tree?", "sources": ["binary-search.md", "binary-trees.md", "merge-sort.md"], "expected": "binary-trees.md", "kind": "supported"},
-  {"sentence": "In a covalent bond, two atoms share a pair of electrons.", "question": "What is a covalent bond?", "sources": ["bonding.md", "redox.md", "periodic-trends.md"], "expected": "bonding.md", "kind": "supported"},
-  {"sentence": "Ionic bonds form when electrons are transferred from a metal to a non-metal.", "question": "What is a covalent bond?", "sources": ["bonding.md", "redox.md", "periodic-trends.md"], "expected": "bonding.md", "kind": "supported"},
-  {"sentence": "Increasing the pressure favours the side that has fewer gas molecules.", "question": "What does higher pressure do?", "sources": ["gas-laws.md", "equilibrium.md", "reaction-rates.md"], "expected": "equilibrium.md", "kind": "supported"},
-  {"sentence": "Real gases deviate from it at high pressure and low temperature.", "question": "When do real gases deviate?", "sources": ["gas-laws.md", "equilibrium.md", "reaction-rates.md"], "expected": "gas-laws.md", "kind": "supported"},
-  {"sentence": "An endothermic reaction absorbs heat, which gives it a positive enthalpy change.", "question": "What is an endothermic reaction?", "sources": ["enthalpy.md", "reaction-rates.md", "redox.md"], "expected": "enthalpy.md", "kind": "supported"},
-  {"sentence": "Pick u so that it becomes simpler when you differentiate it.", "question": "How do I choose u?", "sources": ["product-rule.md", "integration-by-parts.md", "constant-of-integration.md"], "expected": "integration-by-parts.md", "kind": "supported"},
-  {"sentence": "The log of a product equals the sum of the logs.", "question": "What is a logarithm?", "sources": ["logarithms.md", "limits.md", "induction.md"], "expected": "logarithms.md", "kind": "supported"},
-  {"sentence": "First you show the statement for the first case, then that if it holds for n it holds for n + 1.", "question": "How does induction work?", "sources": ["induction.md", "probability.md", "limits.md"], "expected": "induction.md", "kind": "supported"},
-  {"sentence": "The base case makes the function call itself on a larger input.", "question": "What is recursion?", "sources": ["stacks.md", "recursion-notes.md", "dynamic-programming.md"], "expected": null, "kind": "false"},
-  {"sentence": "Raising the pressure favours the side with more gas molecules.", "question": "What does higher pressure do?", "sources": ["gas-laws.md", "equilibrium.md", "reaction-rates.md"], "expected": null, "kind": "false"},
-  {"sentence": "Water is a common example of a covalent molecule.", "question": "What is a covalent bond?", "sources": ["bonding.md", "redox.md", "periodic-trends.md"], "expected": null, "kind": "unrelated"},
-  {"sentence": "The electronegativity difference is usually below 1.7.", "question": "What is a covalent bond?", "sources": ["bonding.md", "redox.md", "periodic-trends.md"], "expected": null, "kind": "unrelated"},
-  {"sentence": "Logarithms were invented by John Napier in the early 1600s.", "question": "What is a logarithm?", "sources": ["logarithms.md", "limits.md", "induction.md"], "expected": null, "kind": "unrelated"},
-  {"sentence": "For instance, the logarithm of 100 in base 10 is 2.", "question": "What is a logarithm?", "sources": ["logarithms.md", "limits.md", "induction.md"], "expected": null, "kind": "unrelated"},
-  {"sentence": "Social networks use it to suggest friends of friends.", "question": "When should I use BFS?", "sources": ["queues.md", "graph-search.md", "binary-trees.md"], "expected": null, "kind": "unrelated"},
-  {"sentence": "You need to keep a set of visited nodes to avoid loops.", "question": "When should I use BFS?", "sources": ["queues.md", "graph-search.md", "binary-trees.md"], "expected": null, "kind": "unrelated"}
+  {
+    "sentence": "A stack is a last in, first out structure.",
+    "question": "What is a stack?",
+    "sources": [
+      "queues.md",
+      "stacks.md",
+      "recursion-notes.md"
+    ],
+    "expected": "stacks.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "The pop operation removes the most recently added item.",
+    "question": "What is a stack?",
+    "sources": [
+      "queues.md",
+      "stacks.md",
+      "recursion-notes.md"
+    ],
+    "expected": "stacks.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "Matching brackets and undo buttons are often built on one.",
+    "question": "What is a stack?",
+    "sources": [
+      "queues.md",
+      "stacks.md",
+      "recursion-notes.md"
+    ],
+    "expected": "stacks.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "Items join at the back of the queue and leave from the front.",
+    "question": "What is a queue?",
+    "sources": [
+      "queues.md",
+      "stacks.md",
+      "graph-search.md"
+    ],
+    "expected": "queues.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "The item that has waited the longest is served next.",
+    "question": "What is a queue?",
+    "sources": [
+      "queues.md",
+      "stacks.md",
+      "graph-search.md"
+    ],
+    "expected": "queues.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "Each node stores an item and points to the next node.",
+    "question": "Why is indexing a linked list slow?",
+    "sources": [
+      "hash-tables.md",
+      "linked-lists.md",
+      "stacks.md"
+    ],
+    "expected": "linked-lists.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "To reach position k you have to follow k pointers.",
+    "question": "Why is indexing a linked list slow?",
+    "sources": [
+      "hash-tables.md",
+      "linked-lists.md",
+      "stacks.md"
+    ],
+    "expected": "linked-lists.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "The hash function turns the key into an array index.",
+    "question": "How do hash tables work?",
+    "sources": [
+      "linked-lists.md",
+      "hash-tables.md",
+      "binary-search.md"
+    ],
+    "expected": "hash-tables.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "When two keys land on the same index, they collide.",
+    "question": "How do hash tables work?",
+    "sources": [
+      "linked-lists.md",
+      "hash-tables.md",
+      "binary-search.md"
+    ],
+    "expected": "hash-tables.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "You compare the target with the middle element of the sorted array.",
+    "question": "How does binary search work?",
+    "sources": [
+      "binary-trees.md",
+      "binary-search.md",
+      "merge-sort.md"
+    ],
+    "expected": "binary-search.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "Each step throws away the half that cannot contain the target.",
+    "question": "How does binary search work?",
+    "sources": [
+      "binary-trees.md",
+      "binary-search.md",
+      "merge-sort.md"
+    ],
+    "expected": "binary-search.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "It splits the array in half, sorts both halves and then merges them.",
+    "question": "How fast is merge sort?",
+    "sources": [
+      "binary-search.md",
+      "merge-sort.md",
+      "dynamic-programming.md"
+    ],
+    "expected": "merge-sort.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "Merging needs O(n) extra memory.",
+    "question": "How fast is merge sort?",
+    "sources": [
+      "binary-search.md",
+      "merge-sort.md",
+      "dynamic-programming.md"
+    ],
+    "expected": "merge-sort.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "A strong acid completely ionises in water.",
+    "question": "What makes an acid strong?",
+    "sources": [
+      "buffers.md",
+      "acid-strength.md",
+      "phenol-acidity.md"
+    ],
+    "expected": "acid-strength.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "The larger the Ka, the stronger the acid.",
+    "question": "What makes an acid strong?",
+    "sources": [
+      "buffers.md",
+      "acid-strength.md",
+      "phenol-acidity.md"
+    ],
+    "expected": "acid-strength.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "A buffer contains a weak acid together with its conjugate base.",
+    "question": "What does a buffer do?",
+    "sources": [
+      "acid-strength.md",
+      "buffers.md",
+      "equilibrium.md"
+    ],
+    "expected": "buffers.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "The conjugate base neutralises any acid that is added.",
+    "question": "What does a buffer do?",
+    "sources": [
+      "acid-strength.md",
+      "buffers.md",
+      "equilibrium.md"
+    ],
+    "expected": "buffers.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "The phenoxide ion is stabilised by resonance.",
+    "question": "Why is phenol acidic?",
+    "sources": [
+      "acid-strength.md",
+      "phenol-acidity.md",
+      "bonding.md"
+    ],
+    "expected": "phenol-acidity.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "Its negative charge is spread, or delocalised, over the benzene ring.",
+    "question": "Why is phenol acidic?",
+    "sources": [
+      "acid-strength.md",
+      "phenol-acidity.md",
+      "bonding.md"
+    ],
+    "expected": "phenol-acidity.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "A catalyst offers a different route with a lower activation energy.",
+    "question": "What does a catalyst do?",
+    "sources": [
+      "enthalpy.md",
+      "equilibrium.md",
+      "reaction-rates.md"
+    ],
+    "expected": "reaction-rates.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "At a higher temperature, more collisions reach the activation energy.",
+    "question": "What does a catalyst do?",
+    "sources": [
+      "enthalpy.md",
+      "equilibrium.md",
+      "reaction-rates.md"
+    ],
+    "expected": "reaction-rates.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "Oxidation is the loss of electrons, while reduction is the gain of electrons.",
+    "question": "What is oxidation?",
+    "sources": [
+      "bonding.md",
+      "redox.md",
+      "enthalpy.md"
+    ],
+    "expected": "redox.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "Nuclear charge grows across the period but shielding stays roughly the same.",
+    "question": "Why do atoms shrink across a period?",
+    "sources": [
+      "bonding.md",
+      "periodic-trends.md",
+      "redox.md"
+    ],
+    "expected": "periodic-trends.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "If the discriminant is positive, the quadratic has two real solutions.",
+    "question": "What does the discriminant tell you?",
+    "sources": [
+      "discriminant.md",
+      "chain-rule.md",
+      "limits.md"
+    ],
+    "expected": "discriminant.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "The derivative of any constant is zero.",
+    "question": "Why do we add C?",
+    "sources": [
+      "integration-by-parts.md",
+      "constant-of-integration.md",
+      "limits.md"
+    ],
+    "expected": "constant-of-integration.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "Two events are independent if one happening does not change the probability of the other.",
+    "question": "When are two events independent?",
+    "sources": [
+      "induction.md",
+      "probability.md",
+      "matrices.md"
+    ],
+    "expected": "probability.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "The first matrix must have as many columns as the second has rows.",
+    "question": "When can you multiply matrices?",
+    "sources": [
+      "matrices.md",
+      "probability.md",
+      "product-rule.md"
+    ],
+    "expected": "matrices.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "A stack is not last in, first out.",
+    "question": "What is a stack?",
+    "sources": [
+      "queues.md",
+      "stacks.md",
+      "recursion-notes.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "Binary search on a sorted array of 1000 elements takes 500 steps, halving each time.",
+    "question": "How fast is binary search?",
+    "sources": [
+      "binary-search.md",
+      "binary-trees.md",
+      "merge-sort.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "A strong acid does not ionise completely in water.",
+    "question": "What makes an acid strong?",
+    "sources": [
+      "buffers.md",
+      "acid-strength.md",
+      "phenol-acidity.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "A weak acid ionises completely in water.",
+    "question": "What makes an acid strong?",
+    "sources": [
+      "buffers.md",
+      "acid-strength.md",
+      "phenol-acidity.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "A catalyst is used up and provides a route with a lower activation energy.",
+    "question": "What does a catalyst do?",
+    "sources": [
+      "enthalpy.md",
+      "equilibrium.md",
+      "reaction-rates.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "Oxidation is gain of electrons and reduction is loss of electrons.",
+    "question": "What is oxidation?",
+    "sources": [
+      "bonding.md",
+      "redox.md",
+      "enthalpy.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "Matrix multiplication is always commutative for square matrices.",
+    "question": "When can you multiply matrices?",
+    "sources": [
+      "matrices.md",
+      "probability.md",
+      "product-rule.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "An exothermic reaction absorbs heat, so its enthalpy change is positive.",
+    "question": "What is an exothermic reaction?",
+    "sources": [
+      "enthalpy.md",
+      "reaction-rates.md",
+      "redox.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "Think of a pile of plates in a cafeteria.",
+    "question": "What is a stack?",
+    "sources": [
+      "queues.md",
+      "stacks.md",
+      "recursion-notes.md"
+    ],
+    "expected": null,
+    "kind": "unrelated"
+  },
+  {
+    "sentence": "Python lists have an append method that runs in amortised constant time.",
+    "question": "What is a stack?",
+    "sources": [
+      "queues.md",
+      "stacks.md",
+      "recursion-notes.md"
+    ],
+    "expected": null,
+    "kind": "unrelated"
+  },
+  {
+    "sentence": "I hope this helps you understand what a stack is.",
+    "question": "What is a stack?",
+    "sources": [
+      "queues.md",
+      "stacks.md",
+      "recursion-notes.md"
+    ],
+    "expected": null,
+    "kind": "unrelated"
+  },
+  {
+    "sentence": "Let's go through it step by step.",
+    "question": "What is a stack?",
+    "sources": [
+      "queues.md",
+      "stacks.md",
+      "recursion-notes.md"
+    ],
+    "expected": null,
+    "kind": "unrelated"
+  },
+  {
+    "sentence": "Phenol is acidic.",
+    "question": "Why is phenol acidic?",
+    "sources": [
+      "acid-strength.md",
+      "phenol-acidity.md",
+      "bonding.md"
+    ],
+    "expected": null,
+    "kind": "unrelated"
+  },
+  {
+    "sentence": "Phenol was once used as an antiseptic in surgery.",
+    "question": "Why is phenol acidic?",
+    "sources": [
+      "acid-strength.md",
+      "phenol-acidity.md",
+      "bonding.md"
+    ],
+    "expected": null,
+    "kind": "unrelated"
+  },
+  {
+    "sentence": "The pKa of phenol is about 10, against 16 for ethanol.",
+    "question": "Why is phenol acidic?",
+    "sources": [
+      "acid-strength.md",
+      "phenol-acidity.md",
+      "bonding.md"
+    ],
+    "expected": null,
+    "kind": "unrelated"
+  },
+  {
+    "sentence": "Hash tables work by hashing.",
+    "question": "How do hash tables work?",
+    "sources": [
+      "linked-lists.md",
+      "hash-tables.md",
+      "binary-search.md"
+    ],
+    "expected": null,
+    "kind": "unrelated"
+  },
+  {
+    "sentence": "Python dictionaries are implemented this way.",
+    "question": "How do hash tables work?",
+    "sources": [
+      "linked-lists.md",
+      "hash-tables.md",
+      "binary-search.md"
+    ],
+    "expected": null,
+    "kind": "unrelated"
+  },
+  {
+    "sentence": "Blood is kept near pH 7.4 by the bicarbonate buffer.",
+    "question": "What does a buffer do?",
+    "sources": [
+      "acid-strength.md",
+      "buffers.md",
+      "equilibrium.md"
+    ],
+    "expected": null,
+    "kind": "unrelated"
+  },
+  {
+    "sentence": "In summary, buffers are important in biology.",
+    "question": "What does a buffer do?",
+    "sources": [
+      "acid-strength.md",
+      "buffers.md",
+      "equilibrium.md"
+    ],
+    "expected": null,
+    "kind": "unrelated"
+  },
+  {
+    "sentence": "A factorial is the product of all positive integers up to n.",
+    "question": "What is recursion?",
+    "sources": [
+      "recursion-notes.md",
+      "stacks.md",
+      "dynamic-programming.md"
+    ],
+    "expected": null,
+    "kind": "unrelated"
+  },
+  {
+    "sentence": "Always check that your function terminates before you run it.",
+    "question": "What is recursion?",
+    "sources": [
+      "recursion-notes.md",
+      "stacks.md",
+      "dynamic-programming.md"
+    ],
+    "expected": null,
+    "kind": "unrelated"
+  },
+  {
+    "sentence": "You can also solve a quadratic by completing the square.",
+    "question": "What does the discriminant tell you?",
+    "sources": [
+      "discriminant.md",
+      "chain-rule.md",
+      "limits.md"
+    ],
+    "expected": null,
+    "kind": "unrelated"
+  },
+  {
+    "sentence": "The parabola opens upwards when a is greater than zero.",
+    "question": "What does the discriminant tell you?",
+    "sources": [
+      "discriminant.md",
+      "chain-rule.md",
+      "limits.md"
+    ],
+    "expected": null,
+    "kind": "unrelated"
+  },
+  {
+    "sentence": "A recursive function is one that calls itself with a smaller input.",
+    "question": "What is recursion?",
+    "sources": [
+      "stacks.md",
+      "recursion-notes.md",
+      "dynamic-programming.md"
+    ],
+    "expected": "recursion-notes.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "Without a base case, the call stack will eventually overflow.",
+    "question": "What is recursion?",
+    "sources": [
+      "stacks.md",
+      "recursion-notes.md",
+      "dynamic-programming.md"
+    ],
+    "expected": "recursion-notes.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "It solves each overlapping subproblem only once and stores the result in a table.",
+    "question": "What is dynamic programming?",
+    "sources": [
+      "recursion-notes.md",
+      "dynamic-programming.md",
+      "merge-sort.md"
+    ],
+    "expected": "dynamic-programming.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "With memoisation, Fibonacci takes linear time rather than exponential time.",
+    "question": "What is dynamic programming?",
+    "sources": [
+      "recursion-notes.md",
+      "dynamic-programming.md",
+      "merge-sort.md"
+    ],
+    "expected": "dynamic-programming.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "BFS explores the graph level by level, so it finds the path with the fewest edges.",
+    "question": "When should I use BFS?",
+    "sources": [
+      "queues.md",
+      "graph-search.md",
+      "binary-trees.md"
+    ],
+    "expected": "graph-search.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "Depth-first search goes as far as it can along one branch before backtracking.",
+    "question": "When should I use BFS?",
+    "sources": [
+      "queues.md",
+      "graph-search.md",
+      "binary-trees.md"
+    ],
+    "expected": "graph-search.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "If the tree is unbalanced, searching can degrade to O(n).",
+    "question": "How fast is a binary search tree?",
+    "sources": [
+      "binary-search.md",
+      "binary-trees.md",
+      "merge-sort.md"
+    ],
+    "expected": "binary-trees.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "In a covalent bond, two atoms share a pair of electrons.",
+    "question": "What is a covalent bond?",
+    "sources": [
+      "bonding.md",
+      "redox.md",
+      "periodic-trends.md"
+    ],
+    "expected": "bonding.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "Ionic bonds form when electrons are transferred from a metal to a non-metal.",
+    "question": "What is a covalent bond?",
+    "sources": [
+      "bonding.md",
+      "redox.md",
+      "periodic-trends.md"
+    ],
+    "expected": "bonding.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "Increasing the pressure favours the side that has fewer gas molecules.",
+    "question": "What does higher pressure do?",
+    "sources": [
+      "gas-laws.md",
+      "equilibrium.md",
+      "reaction-rates.md"
+    ],
+    "expected": "equilibrium.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "Real gases deviate from it at high pressure and low temperature.",
+    "question": "When do real gases deviate?",
+    "sources": [
+      "gas-laws.md",
+      "equilibrium.md",
+      "reaction-rates.md"
+    ],
+    "expected": "gas-laws.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "An endothermic reaction absorbs heat, which gives it a positive enthalpy change.",
+    "question": "What is an endothermic reaction?",
+    "sources": [
+      "enthalpy.md",
+      "reaction-rates.md",
+      "redox.md"
+    ],
+    "expected": "enthalpy.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "Pick u so that it becomes simpler when you differentiate it.",
+    "question": "How do I choose u?",
+    "sources": [
+      "product-rule.md",
+      "integration-by-parts.md",
+      "constant-of-integration.md"
+    ],
+    "expected": "integration-by-parts.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "The log of a product equals the sum of the logs.",
+    "question": "What is a logarithm?",
+    "sources": [
+      "logarithms.md",
+      "limits.md",
+      "induction.md"
+    ],
+    "expected": "logarithms.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "First you show the statement for the first case, then that if it holds for n it holds for n + 1.",
+    "question": "How does induction work?",
+    "sources": [
+      "induction.md",
+      "probability.md",
+      "limits.md"
+    ],
+    "expected": "induction.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "The base case makes the function call itself on a larger input.",
+    "question": "What is recursion?",
+    "sources": [
+      "stacks.md",
+      "recursion-notes.md",
+      "dynamic-programming.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "Raising the pressure favours the side with more gas molecules.",
+    "question": "What does higher pressure do?",
+    "sources": [
+      "gas-laws.md",
+      "equilibrium.md",
+      "reaction-rates.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "Water is a common example of a covalent molecule.",
+    "question": "What is a covalent bond?",
+    "sources": [
+      "bonding.md",
+      "redox.md",
+      "periodic-trends.md"
+    ],
+    "expected": null,
+    "kind": "unrelated"
+  },
+  {
+    "sentence": "The electronegativity difference is usually below 1.7.",
+    "question": "What is a covalent bond?",
+    "sources": [
+      "bonding.md",
+      "redox.md",
+      "periodic-trends.md"
+    ],
+    "expected": null,
+    "kind": "unrelated"
+  },
+  {
+    "sentence": "Logarithms were invented by John Napier in the early 1600s.",
+    "question": "What is a logarithm?",
+    "sources": [
+      "logarithms.md",
+      "limits.md",
+      "induction.md"
+    ],
+    "expected": null,
+    "kind": "unrelated"
+  },
+  {
+    "sentence": "For instance, the logarithm of 100 in base 10 is 2.",
+    "question": "What is a logarithm?",
+    "sources": [
+      "logarithms.md",
+      "limits.md",
+      "induction.md"
+    ],
+    "expected": null,
+    "kind": "unrelated"
+  },
+  {
+    "sentence": "Social networks use it to suggest friends of friends.",
+    "question": "When should I use BFS?",
+    "sources": [
+      "queues.md",
+      "graph-search.md",
+      "binary-trees.md"
+    ],
+    "expected": null,
+    "kind": "unrelated"
+  },
+  {
+    "sentence": "You need to keep a set of visited nodes to avoid loops.",
+    "question": "When should I use BFS?",
+    "sources": [
+      "queues.md",
+      "graph-search.md",
+      "binary-trees.md"
+    ],
+    "expected": null,
+    "kind": "unrelated"
+  },
+  {
+    "sentence": "Weak acids ionise only partly in water.",
+    "question": "What makes an acid strong?",
+    "sources": [
+      "buffers.md",
+      "acid-strength.md",
+      "phenol-acidity.md"
+    ],
+    "expected": "acid-strength.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "In water, a strong acid ionises completely, whereas a weak acid only partly ionises.",
+    "question": "What makes an acid strong?",
+    "sources": [
+      "buffers.md",
+      "acid-strength.md",
+      "phenol-acidity.md"
+    ],
+    "expected": "acid-strength.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "A strong acid ionises only partly in water.",
+    "question": "What makes an acid strong?",
+    "sources": [
+      "buffers.md",
+      "acid-strength.md",
+      "phenol-acidity.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "A larger Ka means a weaker acid.",
+    "question": "What makes an acid strong?",
+    "sources": [
+      "buffers.md",
+      "acid-strength.md",
+      "phenol-acidity.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "Reduction is the gain of electrons.",
+    "question": "What is oxidation?",
+    "sources": [
+      "bonding.md",
+      "redox.md",
+      "enthalpy.md"
+    ],
+    "expected": "redox.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "The oxidising agent is itself reduced during the reaction.",
+    "question": "What is oxidation?",
+    "sources": [
+      "bonding.md",
+      "redox.md",
+      "enthalpy.md"
+    ],
+    "expected": "redox.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "Reduction means the loss of electrons.",
+    "question": "What is oxidation?",
+    "sources": [
+      "bonding.md",
+      "redox.md",
+      "enthalpy.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "Oxidation is the gain of electrons.",
+    "question": "What is oxidation?",
+    "sources": [
+      "bonding.md",
+      "redox.md",
+      "enthalpy.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "Exothermic reactions release heat and have a negative enthalpy change.",
+    "question": "What is an endothermic reaction?",
+    "sources": [
+      "enthalpy.md",
+      "reaction-rates.md",
+      "redox.md"
+    ],
+    "expected": "enthalpy.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "An endothermic reaction releases heat and has a positive enthalpy change.",
+    "question": "What is an endothermic reaction?",
+    "sources": [
+      "enthalpy.md",
+      "reaction-rates.md",
+      "redox.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "The enthalpy change of an exothermic reaction is positive.",
+    "question": "What is an endothermic reaction?",
+    "sources": [
+      "enthalpy.md",
+      "reaction-rates.md",
+      "redox.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "The catalyst is not used up in the reaction, and it provides a route with a lower activation energy.",
+    "question": "What does a catalyst do?",
+    "sources": [
+      "enthalpy.md",
+      "equilibrium.md",
+      "reaction-rates.md"
+    ],
+    "expected": "reaction-rates.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "A catalyst lowers the activation energy by providing another route.",
+    "question": "What does a catalyst do?",
+    "sources": [
+      "enthalpy.md",
+      "equilibrium.md",
+      "reaction-rates.md"
+    ],
+    "expected": "reaction-rates.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "A catalyst provides a route with a higher activation energy.",
+    "question": "What does a catalyst do?",
+    "sources": [
+      "enthalpy.md",
+      "equilibrium.md",
+      "reaction-rates.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "A queue works first in, first out, so items leave from the front.",
+    "question": "Compare stacks and queues.",
+    "sources": [
+      "queues.md",
+      "stacks.md",
+      "linked-lists.md"
+    ],
+    "expected": "queues.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "With a stack, pop removes the item added most recently.",
+    "question": "Compare stacks and queues.",
+    "sources": [
+      "queues.md",
+      "stacks.md",
+      "linked-lists.md"
+    ],
+    "expected": "stacks.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "A queue is last in, first out.",
+    "question": "Compare stacks and queues.",
+    "sources": [
+      "queues.md",
+      "stacks.md",
+      "linked-lists.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "A stack is first in, first out.",
+    "question": "Compare stacks and queues.",
+    "sources": [
+      "queues.md",
+      "stacks.md",
+      "linked-lists.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "Keys in the left subtree are smaller than the node, and keys in the right subtree are larger.",
+    "question": "How do search trees work?",
+    "sources": [
+      "binary-search.md",
+      "binary-trees.md",
+      "merge-sort.md"
+    ],
+    "expected": "binary-trees.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "Every key in the left subtree is larger than the node.",
+    "question": "How do search trees work?",
+    "sources": [
+      "binary-search.md",
+      "binary-trees.md",
+      "merge-sort.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "Binary search repeatedly compares the target with the middle element of a sorted array.",
+    "question": "How do search trees work?",
+    "sources": [
+      "binary-search.md",
+      "binary-trees.md",
+      "merge-sort.md"
+    ],
+    "expected": "binary-search.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "Inserting an item at the head takes constant time.",
+    "question": "Is a linked list fast?",
+    "sources": [
+      "hash-tables.md",
+      "linked-lists.md",
+      "stacks.md"
+    ],
+    "expected": "linked-lists.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "Reaching the item at position k takes constant time.",
+    "question": "Is a linked list fast?",
+    "sources": [
+      "hash-tables.md",
+      "linked-lists.md",
+      "stacks.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "Down a group, the radius increases because new shells are added.",
+    "question": "How does atomic radius change?",
+    "sources": [
+      "bonding.md",
+      "periodic-trends.md",
+      "redox.md"
+    ],
+    "expected": "periodic-trends.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "Across a period the atomic radius increases as nuclear charge grows.",
+    "question": "How does atomic radius change?",
+    "sources": [
+      "bonding.md",
+      "periodic-trends.md",
+      "redox.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "Down a group the atomic radius decreases.",
+    "question": "How does atomic radius change?",
+    "sources": [
+      "bonding.md",
+      "periodic-trends.md",
+      "redox.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "A covalent bond involves two atoms sharing a pair of electrons.",
+    "question": "What are ionic and covalent bonds?",
+    "sources": [
+      "bonding.md",
+      "redox.md",
+      "periodic-trends.md"
+    ],
+    "expected": "bonding.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "In an ionic bond, two atoms share a pair of electrons.",
+    "question": "What are ionic and covalent bonds?",
+    "sources": [
+      "bonding.md",
+      "redox.md",
+      "periodic-trends.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "When the discriminant is negative, a quadratic has no real solutions.",
+    "question": "What does the discriminant say?",
+    "sources": [
+      "discriminant.md",
+      "chain-rule.md",
+      "limits.md"
+    ],
+    "expected": "discriminant.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "A discriminant of zero gives one repeated real solution.",
+    "question": "What does the discriminant say?",
+    "sources": [
+      "discriminant.md",
+      "chain-rule.md",
+      "limits.md"
+    ],
+    "expected": "discriminant.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "If the discriminant is negative, the quadratic has two real solutions.",
+    "question": "What does the discriminant say?",
+    "sources": [
+      "discriminant.md",
+      "chain-rule.md",
+      "limits.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "At high pressure and low temperature, gas molecules attract each other and take up space.",
+    "question": "When does the ideal gas law fail?",
+    "sources": [
+      "gas-laws.md",
+      "equilibrium.md",
+      "reaction-rates.md"
+    ],
+    "expected": "gas-laws.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "Real gases deviate at low pressure and high temperature.",
+    "question": "When does the ideal gas law fail?",
+    "sources": [
+      "gas-laws.md",
+      "equilibrium.md",
+      "reaction-rates.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "Matrix multiplication isn't commutative.",
+    "question": "When can matrices be multiplied?",
+    "sources": [
+      "matrices.md",
+      "probability.md",
+      "product-rule.md"
+    ],
+    "expected": "matrices.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "The identity matrix leaves any matrix unchanged when you multiply by it.",
+    "question": "When can matrices be multiplied?",
+    "sources": [
+      "matrices.md",
+      "probability.md",
+      "product-rule.md"
+    ],
+    "expected": null,
+    "kind": "unrelated"
+  },
+  {
+    "sentence": "Breadth-first search finds the path with the fewest edges because it visits the graph level by level.",
+    "question": "How does depth-first search work?",
+    "sources": [
+      "queues.md",
+      "graph-search.md",
+      "binary-trees.md"
+    ],
+    "expected": "graph-search.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "Depth-first search visits a graph level by level.",
+    "question": "How does depth-first search work?",
+    "sources": [
+      "queues.md",
+      "graph-search.md",
+      "binary-trees.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "Depth-first search is often written with recursion or an explicit stack.",
+    "question": "How does depth-first search work?",
+    "sources": [
+      "queues.md",
+      "graph-search.md",
+      "binary-trees.md"
+    ],
+    "expected": null,
+    "kind": "unrelated"
+  },
+  {
+    "sentence": "Weight is the force of gravity acting on an object.",
+    "question": "What is the difference between mass and weight?",
+    "sources": [
+      "newtons-laws.md",
+      "mass-and-weight.md",
+      "kinetic-energy.md"
+    ],
+    "expected": "mass-and-weight.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "An object's mass is the same everywhere, but its weight is smaller on the Moon.",
+    "question": "What is the difference between mass and weight?",
+    "sources": [
+      "newtons-laws.md",
+      "mass-and-weight.md",
+      "kinetic-energy.md"
+    ],
+    "expected": "mass-and-weight.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "Weight is larger on the Moon.",
+    "question": "What is the difference between mass and weight?",
+    "sources": [
+      "newtons-laws.md",
+      "mass-and-weight.md",
+      "kinetic-energy.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "Mass is the force of gravity on an object.",
+    "question": "What is the difference between mass and weight?",
+    "sources": [
+      "newtons-laws.md",
+      "mass-and-weight.md",
+      "kinetic-energy.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "Bathroom scales are marked in kilograms.",
+    "question": "What is the difference between mass and weight?",
+    "sources": [
+      "newtons-laws.md",
+      "mass-and-weight.md",
+      "kinetic-energy.md"
+    ],
+    "expected": null,
+    "kind": "unrelated"
+  },
+  {
+    "sentence": "If the speed doubles, the kinetic energy becomes four times as large.",
+    "question": "Why do fast cars take so long to stop?",
+    "sources": [
+      "newtons-laws.md",
+      "kinetic-energy.md",
+      "waves.md"
+    ],
+    "expected": "kinetic-energy.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "Kinetic energy is half the mass times the speed squared.",
+    "question": "Why do fast cars take so long to stop?",
+    "sources": [
+      "newtons-laws.md",
+      "kinetic-energy.md",
+      "waves.md"
+    ],
+    "expected": "kinetic-energy.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "Doubling the speed doubles the kinetic energy.",
+    "question": "Why do fast cars take so long to stop?",
+    "sources": [
+      "newtons-laws.md",
+      "kinetic-energy.md",
+      "waves.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "In series, the current is the same everywhere and the resistances are added.",
+    "question": "How do series and parallel circuits differ?",
+    "sources": [
+      "kinetic-energy.md",
+      "circuits.md",
+      "waves.md"
+    ],
+    "expected": "circuits.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "In a parallel circuit, every branch gets the full supply voltage.",
+    "question": "How do series and parallel circuits differ?",
+    "sources": [
+      "kinetic-energy.md",
+      "circuits.md",
+      "waves.md"
+    ],
+    "expected": "circuits.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "In a parallel circuit the current is the same everywhere.",
+    "question": "How do series and parallel circuits differ?",
+    "sources": [
+      "kinetic-energy.md",
+      "circuits.md",
+      "waves.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "In a series circuit each branch has the full supply voltage.",
+    "question": "How do series and parallel circuits differ?",
+    "sources": [
+      "kinetic-energy.md",
+      "circuits.md",
+      "waves.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "The total resistance in parallel is more than that of the smallest branch.",
+    "question": "How do series and parallel circuits differ?",
+    "sources": [
+      "kinetic-energy.md",
+      "circuits.md",
+      "waves.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "In a longitudinal wave the vibration is along the direction of travel.",
+    "question": "What kinds of waves are there?",
+    "sources": [
+      "waves.md",
+      "circuits.md",
+      "newtons-laws.md"
+    ],
+    "expected": "waves.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "Wave speed equals frequency times wavelength.",
+    "question": "What kinds of waves are there?",
+    "sources": [
+      "waves.md",
+      "circuits.md",
+      "newtons-laws.md"
+    ],
+    "expected": "waves.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "In a longitudinal wave the vibration is at right angles to the direction of travel.",
+    "question": "What kinds of waves are there?",
+    "sources": [
+      "waves.md",
+      "circuits.md",
+      "newtons-laws.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "Light doesn't need a material to travel through.",
+    "question": "What kinds of waves are there?",
+    "sources": [
+      "waves.md",
+      "circuits.md",
+      "newtons-laws.md"
+    ],
+    "expected": null,
+    "kind": "unrelated"
+  },
+  {
+    "sentence": "The resultant force is equal to the mass times the acceleration.",
+    "question": "What do Newton's laws say?",
+    "sources": [
+      "mass-and-weight.md",
+      "newtons-laws.md",
+      "kinetic-energy.md"
+    ],
+    "expected": "newtons-laws.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "Without a resultant force, an object keeps moving at a constant velocity.",
+    "question": "What do Newton's laws say?",
+    "sources": [
+      "mass-and-weight.md",
+      "newtons-laws.md",
+      "kinetic-energy.md"
+    ],
+    "expected": "newtons-laws.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "The second object pushes back with an equal force in the opposite direction.",
+    "question": "What do Newton's laws say?",
+    "sources": [
+      "mass-and-weight.md",
+      "newtons-laws.md",
+      "kinetic-energy.md"
+    ],
+    "expected": "newtons-laws.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "The second object pushes back with a smaller force in the same direction.",
+    "question": "What do Newton's laws say?",
+    "sources": [
+      "mass-and-weight.md",
+      "newtons-laws.md",
+      "kinetic-energy.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "A collision happens when two keys land on the same index.",
+    "question": "What is a hash collision?",
+    "sources": [
+      "hash-tables.md",
+      "linked-lists.md",
+      "queues.md"
+    ],
+    "expected": "hash-tables.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "The constant is needed because infinitely many functions have the same derivative.",
+    "question": "What is the constant of integration?",
+    "sources": [
+      "constant-of-integration.md",
+      "limits.md",
+      "chain-rule.md"
+    ],
+    "expected": "constant-of-integration.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "The derivative of a constant is never zero.",
+    "question": "What is the constant of integration?",
+    "sources": [
+      "constant-of-integration.md",
+      "limits.md",
+      "chain-rule.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "Memoised Fibonacci runs in exponential time instead of linear time.",
+    "question": "What is dynamic programming?",
+    "sources": [
+      "dynamic-programming.md",
+      "recursion-notes.md",
+      "merge-sort.md"
+    ],
+    "expected": null,
+    "kind": "false"
+  },
+  {
+    "sentence": "Storing results in a table means that overlapping subproblems are solved once.",
+    "question": "What is dynamic programming?",
+    "sources": [
+      "dynamic-programming.md",
+      "recursion-notes.md",
+      "merge-sort.md"
+    ],
+    "expected": "dynamic-programming.md",
+    "kind": "supported"
+  },
+  {
+    "sentence": "The pop function on a stack removes the item that was added most recently.",
+    "question": "What does pop do on a stack?",
+    "sources": [
+      "stacks.md",
+      "recursion-notes.md"
+    ],
+    "expected": "stacks.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "The base case is the smallest input that the function can handle and stops the recursion.",
+    "question": "Why does a recursive function need a base case?",
+    "sources": [
+      "recursion-notes.md",
+      "buffers.md",
+      "merge-sort.md"
+    ],
+    "expected": "recursion-notes.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "When two keys collide in a hash table, they land on the same index.",
+    "question": "What happens when two keys collide in a hash table?",
+    "sources": [
+      "hash-tables.md",
+      "probability.md",
+      "binary-trees.md"
+    ],
+    "expected": "hash-tables.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "In this case, chaining keeps both keys in a small list.",
+    "question": "What happens when two keys collide in a hash table?",
+    "sources": [
+      "hash-tables.md",
+      "probability.md",
+      "binary-trees.md"
+    ],
+    "expected": "hash-tables.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Phenol is more acidic than ethanol because the phenoxide ion is stabilised by resonance, which delocalizes the negative charge over the benzene ring.",
+    "question": "Why is phenol more acidic than ethanol?",
+    "sources": [
+      "phenol-acidity.md",
+      "reaction-rates.md",
+      "circuits.md"
+    ],
+    "expected": "phenol-acidity.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "A buffer resists changes in pH by neutralizing added acid and adding base to neutralize added base.",
+    "question": "How does a buffer resist changes in pH?",
+    "sources": [
+      "buffers.md",
+      "enthalpy.md",
+      "probability.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "The discriminant b^2 - 4ac tells us how many real solutions a quadratic has.",
+    "question": "What does the discriminant tell us about a quadratic?",
+    "sources": [
+      "discriminant.md",
+      "periodic-trends.md",
+      "kinetic-energy.md"
+    ],
+    "expected": "discriminant.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "This is because the derivative of any constant is zero, so infinitely many functions share the same derivative.",
+    "question": "Why do we add + C to an indefinite integral?",
+    "sources": [
+      "constant-of-integration.md",
+      "integration-by-parts.md",
+      "buffers.md"
+    ],
+    "expected": "constant-of-integration.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "When two matrices can be multiplied, they must have the same number of columns and rows.",
+    "question": "When can two matrices be multiplied?",
+    "sources": [
+      "matrices.md",
+      "product-rule.md",
+      "probability.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "A proof by induction shows that a statement holds for the first case and that if it holds for n, it also holds for n + 1.",
+    "question": "What does a proof by induction show?",
+    "sources": [
+      "induction.md"
+    ],
+    "expected": "induction.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "It starts by comparing the target value with the middle element of the array.",
+    "question": "Binary search looks for a value in a sorted array of 1,000,000 items. About how many steps does it need at most?",
+    "sources": [
+      "binary-search.md",
+      "merge-sort.md",
+      "binary-trees.md"
+    ],
+    "expected": "binary-search.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "The left child of a node is always smaller than the node itself, and the right child is always larger than the node itself.",
+    "question": "A binary search tree is built by inserting 1, 2, 3, 4 and 5 in that order. Why is searching it slow?",
+    "sources": [
+      "binary-trees.md",
+      "binary-search.md",
+      "graph-search.md"
+    ],
+    "expected": "binary-trees.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "To solve this problem, we need to use the ideal gas law, which is PV = nRT, where P is the pressure, V is the volume, n is the number of moles, R is the ideal gas constant, and T is the temperature in Kelvin.",
+    "question": "A gas fills 2 litres at 300 K. What volume does it fill at 600 K and the same pressure?",
+    "sources": [
+      "gas-laws.md",
+      "linked-lists.md",
+      "equilibrium.md"
+    ],
+    "expected": "gas-laws.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "two if it is positive, one repeated if it is zero, none if it is negative.",
+    "question": "How many real solutions does x^2 - 6x + 10 = 0 have, and why?",
+    "sources": [
+      "discriminant.md",
+      "limits.md",
+      "chain-rule.md"
+    ],
+    "expected": "discriminant.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "The chain rule states that the derivative of a function inside another function is the derivative of the outer function times the derivative of the inner function.",
+    "question": "What is the derivative of (3x + 1)^2 at x = 1?",
+    "sources": [
+      "chain-rule.md",
+      "induction.md",
+      "mass-and-weight.md"
+    ],
+    "expected": "chain-rule.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "The body moves forward when a car brakes suddenly because the car's mass and speed are doubled, resulting in four times the kinetic energy and thus four times the braking distance.",
+    "question": "Why does your body move forward when a car brakes suddenly?",
+    "sources": [
+      "kinetic-energy.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "This is because kinetic energy is proportional to the square of the speed, and doubling the speed quadruples the kinetic energy.",
+    "question": "A car doubles its speed. What happens to its braking distance, and why?",
+    "sources": [
+      "kinetic-energy.md",
+      "probability.md",
+      "reaction-rates.md"
+    ],
+    "expected": "kinetic-energy.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Binary search is a search algorithm used to find the position of a target value within a sorted array.",
+    "question": "Why must the array be sorted for binary search?",
+    "sources": [
+      "binary-search.md",
+      "merge-sort.md",
+      "binary-trees.md"
+    ],
+    "expected": "binary-search.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "The array is divided into two parts, and the target value is compared with the middle element.",
+    "question": "Why must the array be sorted for binary search?",
+    "sources": [
+      "binary-search.md",
+      "merge-sort.md",
+      "binary-trees.md"
+    ],
+    "expected": "binary-search.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "If the target is less than the middle element, the search continues in the left half.",
+    "question": "Why must the array be sorted for binary search?",
+    "sources": [
+      "binary-search.md",
+      "merge-sort.md",
+      "binary-trees.md"
+    ],
+    "expected": "binary-search.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "If the target is greater than the middle element, the search continues in the right half.",
+    "question": "Why must the array be sorted for binary search?",
+    "sources": [
+      "binary-search.md",
+      "merge-sort.md",
+      "binary-trees.md"
+    ],
+    "expected": "binary-search.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "In a binary search tree, every node has a key that is smaller than its left child and a key that is larger than its right child.",
+    "question": "Why must the array be sorted for binary search?",
+    "sources": [
+      "binary-search.md",
+      "merge-sort.md",
+      "binary-trees.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "In a balanced binary search tree, each node has at most two children, and the tree is balanced.",
+    "question": "Why must the array be sorted for binary search?",
+    "sources": [
+      "binary-search.md",
+      "merge-sort.md",
+      "binary-trees.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "Phenol has a more stable negative charge delocalized over the entire benzene ring, making it more acidic than ethanol.",
+    "question": "Why is phenol more acidic than ethanol?",
+    "sources": [
+      "phenol-acidity.md",
+      "reaction-rates.md",
+      "circuits.md"
+    ],
+    "expected": "phenol-acidity.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Phenol is more acidic than ethanol because the phenoxide ion is stabilized by resonance, which delocalizes the negative charge over the entire benzene ring, creating a stable structure that is more acidic than ethanol.",
+    "question": "Why is phenol more acidic than ethanol?",
+    "sources": [
+      "phenol-acidity.md",
+      "reaction-rates.md",
+      "circuits.md"
+    ],
+    "expected": "phenol-acidity.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "A buffer resists changes in pH by neutralizing added base and the conjugate acid.",
+    "question": "How does a buffer resist changes in pH?",
+    "sources": [
+      "buffers.md",
+      "enthalpy.md",
+      "probability.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "A buffer is a mixture of a weak acid and its conjugate base.",
+    "question": "How does a buffer resist changes in pH?",
+    "sources": [
+      "buffers.md",
+      "enthalpy.md",
+      "probability.md"
+    ],
+    "expected": "buffers.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "A catalyst provides a route with a lower activation energy and is not used up.",
+    "question": "How does a catalyst speed up a reaction?",
+    "sources": [
+      "reaction-rates.md",
+      "enthalpy.md",
+      "kinetic-energy.md"
+    ],
+    "expected": "reaction-rates.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Yes, the reaction rate is doubled because the speed of the moving object is doubled, which is equivalent to four times the kinetic energy.",
+    "question": "How does a catalyst speed up a reaction?",
+    "sources": [
+      "reaction-rates.md",
+      "enthalpy.md",
+      "kinetic-energy.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "The kinetic energy is four times the kinetic energy, so the braking distance is also four times as long.",
+    "question": "How does a catalyst speed up a reaction?",
+    "sources": [
+      "reaction-rates.md",
+      "enthalpy.md",
+      "kinetic-energy.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "two if it is positive, one repeated if it is zero, and none if it is negative.",
+    "question": "What does the discriminant tell us about a quadratic?",
+    "sources": [
+      "discriminant.md",
+      "periodic-trends.md",
+      "kinetic-energy.md"
+    ],
+    "expected": "discriminant.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "If the discriminant is positive, the quadratic equation has two distinct real solutions.",
+    "question": "What does the discriminant tell us about a quadratic?",
+    "sources": [
+      "discriminant.md",
+      "periodic-trends.md",
+      "kinetic-energy.md"
+    ],
+    "expected": "discriminant.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "If the discriminant is zero, the quadratic equation has one repeated real solution.",
+    "question": "What does the discriminant tell us about a quadratic?",
+    "sources": [
+      "discriminant.md",
+      "periodic-trends.md",
+      "kinetic-energy.md"
+    ],
+    "expected": "discriminant.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "The indefinite integral ends in + C because the derivative of any constant is zero, so infinitely many functions share the same derivative.",
+    "question": "Why do we add + C to an indefinite integral?",
+    "sources": [
+      "constant-of-integration.md",
+      "integration-by-parts.md",
+      "buffers.md"
+    ],
+    "expected": "constant-of-integration.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "The derivative of any constant is zero, so the derivative of the constant is zero.",
+    "question": "Why do we add + C to an indefinite integral?",
+    "sources": [
+      "constant-of-integration.md",
+      "integration-by-parts.md",
+      "buffers.md"
+    ],
+    "expected": "constant-of-integration.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Therefore, the derivative of the indefinite integral of a function is the indefinite integral of the derivative of that function.",
+    "question": "Why do we add + C to an indefinite integral?",
+    "sources": [
+      "constant-of-integration.md",
+      "integration-by-parts.md",
+      "buffers.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "This means that the indefinite integral of a function is a function itself, and it is not a constant.",
+    "question": "Why do we add + C to an indefinite integral?",
+    "sources": [
+      "constant-of-integration.md",
+      "integration-by-parts.md",
+      "buffers.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "Therefore, the indefinite integral of a constant is a constant, and it is not a function.",
+    "question": "Why do we add + C to an indefinite integral?",
+    "sources": [
+      "constant-of-integration.md",
+      "integration-by-parts.md",
+      "buffers.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "When two matrices can be multiplied, it is only allowed if the first matrix has as many columns as the second matrix has rows.",
+    "question": "When can two matrices be multiplied?",
+    "sources": [
+      "matrices.md",
+      "product-rule.md",
+      "probability.md"
+    ],
+    "expected": "matrices.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "For A to be multiplied by B, the number of columns in A (n) must equal the number of rows in B (p).",
+    "question": "When can two matrices be multiplied?",
+    "sources": [
+      "matrices.md",
+      "product-rule.md",
+      "probability.md"
+    ],
+    "expected": "matrices.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Two matrices can be multiplied only if the first matrix has as many columns as the second matrix has rows.",
+    "question": "When can two matrices be multiplied?",
+    "sources": [
+      "matrices.md",
+      "product-rule.md",
+      "probability.md"
+    ],
+    "expected": "matrices.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Binary search needs to compare the target with the middle element and throw away the half that cannot contain it.",
+    "question": "Binary search looks for a value in a sorted array of 1,000,000 items. About how many steps does it need at most?",
+    "sources": [
+      "binary-search.md",
+      "merge-sort.md",
+      "binary-trees.md"
+    ],
+    "expected": "binary-search.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Each step halves what is left, so it takes O(log n) steps.",
+    "question": "Binary search looks for a value in a sorted array of 1,000,000 items. About how many steps does it need at most?",
+    "sources": [
+      "binary-search.md",
+      "merge-sort.md",
+      "binary-trees.md"
+    ],
+    "expected": "binary-search.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Searching a balanced tree takes O(log n) steps, but searching an unbalanced tree can degrade to O(n) steps.",
+    "question": "A binary search tree is built by inserting 1, 2, 3, 4 and 5 in that order. Why is searching it slow?",
+    "sources": [
+      "binary-trees.md",
+      "binary-search.md",
+      "graph-search.md"
+    ],
+    "expected": "binary-trees.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "In this case, the unbalanced tree is a balanced tree, so searching it is slow.",
+    "question": "A binary search tree is built by inserting 1, 2, 3, 4 and 5 in that order. Why is searching it slow?",
+    "sources": [
+      "binary-trees.md",
+      "binary-search.md",
+      "graph-search.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "The ideal gas law PV = nRT links pressure, volume, amount and temperature in kelvin.",
+    "question": "A gas fills 2 litres at 300 K. What volume does it fill at 600 K and the same pressure?",
+    "sources": [
+      "gas-laws.md",
+      "linked-lists.md",
+      "equilibrium.md"
+    ],
+    "expected": "gas-laws.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Real gases deviate at high pressure and low temperature, where molecules attract each other and take up space.",
+    "question": "A gas fills 2 litres at 300 K. What volume does it fill at 600 K and the same pressure?",
+    "sources": [
+      "gas-laws.md",
+      "linked-lists.md",
+      "equilibrium.md"
+    ],
+    "expected": "gas-laws.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "The weak acid reacts with the buffer, and the pH changes.",
+    "question": "A little strong acid is added to a buffer. Which part of the buffer reacts with it, and what happens to the pH?",
+    "sources": [
+      "buffers.md",
+      "acid-strength.md",
+      "probability.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "The pH of the buffer changes because the weak acid is now in a state of equilibrium with its conjugate base.",
+    "question": "A little strong acid is added to a buffer. Which part of the buffer reacts with it, and what happens to the pH?",
+    "sources": [
+      "buffers.md",
+      "acid-strength.md",
+      "probability.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "Therefore, the quadratic equation has two real solutions.",
+    "question": "How many real solutions does x^2 - 6x + 10 = 0 have, and why?",
+    "sources": [
+      "discriminant.md",
+      "limits.md",
+      "chain-rule.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "The derivative of a function inside another function is found by applying the chain rule.",
+    "question": "What is the derivative of (3x + 1)^2 at x = 1?",
+    "sources": [
+      "chain-rule.md",
+      "induction.md",
+      "mass-and-weight.md"
+    ],
+    "expected": "chain-rule.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "The chain rule states that the derivative of f(g(x)) is f'(g(x)) times g'(x).",
+    "question": "What is the derivative of (3x + 1)^2 at x = 1?",
+    "sources": [
+      "chain-rule.md",
+      "induction.md",
+      "mass-and-weight.md"
+    ],
+    "expected": "chain-rule.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "The body moves forward when a car brakes suddenly because it has kinetic energy, which is half its mass times the square of its speed.",
+    "question": "Why does your body move forward when a car brakes suddenly?",
+    "sources": [
+      "kinetic-energy.md"
+    ],
+    "expected": "kinetic-energy.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Doubling the speed gives four times the kinetic energy, so the braking distance is also about four times as long.",
+    "question": "Why does your body move forward when a car brakes suddenly?",
+    "sources": [
+      "kinetic-energy.md"
+    ],
+    "expected": "kinetic-energy.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "The body has kinetic energy, which is half its mass times the square of its speed.",
+    "question": "Why does your body move forward when a car brakes suddenly?",
+    "sources": [
+      "kinetic-energy.md"
+    ],
+    "expected": "kinetic-energy.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "The braking distance is proportional to the square of the car's speed, so the braking distance is also proportional to the square of the car's speed.",
+    "question": "Why does your body move forward when a car brakes suddenly?",
+    "sources": [
+      "kinetic-energy.md"
+    ],
+    "expected": "kinetic-energy.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "The braking distance is also about four times as long.",
+    "question": "A car doubles its speed. What happens to its braking distance, and why?",
+    "sources": [
+      "kinetic-energy.md",
+      "probability.md",
+      "reaction-rates.md"
+    ],
+    "expected": "kinetic-energy.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "The law or principle being used is the kinetic energy formula, which states that the kinetic energy of an object is half its mass times the square of its speed.",
+    "question": "A car doubles its speed. What happens to its braking distance, and why?",
+    "sources": [
+      "kinetic-energy.md",
+      "probability.md",
+      "reaction-rates.md"
+    ],
+    "expected": "kinetic-energy.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Doubling the speed means the object's kinetic energy is quadrupled.",
+    "question": "A car doubles its speed. What happens to its braking distance, and why?",
+    "sources": [
+      "kinetic-energy.md",
+      "probability.md",
+      "reaction-rates.md"
+    ],
+    "expected": "kinetic-energy.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "The braking distance is also four times as long because the kinetic energy of the car is quadrupled by doubling its speed.",
+    "question": "A car doubles its speed. What happens to its braking distance, and why?",
+    "sources": [
+      "kinetic-energy.md",
+      "probability.md",
+      "reaction-rates.md"
+    ],
+    "expected": "kinetic-energy.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "We used the formula for weight, which is the mass times the square of the speed.",
+    "question": "An object has a mass of 5 kg. What does it weigh on the Moon, where g is 1.6 N/kg?",
+    "sources": [
+      "mass-and-weight.md",
+      "kinetic-energy.md",
+      "induction.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "pop removes the item that was added most recently from the stack.",
+    "question": "What does pop do on a stack?",
+    "sources": [
+      "stacks.md",
+      "recursion-notes.md"
+    ],
+    "expected": "stacks.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "The hash function assigns a unique index to each key, and when two keys land on the same index, they collide.",
+    "question": "What happens when two keys collide in a hash table?",
+    "sources": [
+      "hash-tables.md",
+      "probability.md",
+      "binary-trees.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "Binary search requires a sorted array because it involves comparing the target with the middle element of the array.",
+    "question": "Why must the array be sorted for binary search?",
+    "sources": [
+      "binary-search.md",
+      "merge-sort.md",
+      "binary-trees.md"
+    ],
+    "expected": "binary-search.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Phenol is more acidic than ethanol because the phenoxide ion is stabilised by resonance, which delocalizes the negative charge over the benzene ring, making it more stable and less reactive.",
+    "question": "Why is phenol more acidic than ethanol?",
+    "sources": [
+      "phenol-acidity.md",
+      "reaction-rates.md",
+      "circuits.md"
+    ],
+    "expected": "phenol-acidity.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "A buffer resists changes in pH by neutralizing added base and the conjugate base, which in turn neutralizes added acid.",
+    "question": "How does a buffer resist changes in pH?",
+    "sources": [
+      "buffers.md",
+      "enthalpy.md",
+      "probability.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "When two matrices can be multiplied, the first matrix must have as many columns as the second matrix has rows.",
+    "question": "When can two matrices be multiplied?",
+    "sources": [
+      "matrices.md",
+      "product-rule.md",
+      "probability.md"
+    ],
+    "expected": "matrices.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "It compares the target with the middle element.",
+    "question": "Binary search looks for a value in a sorted array of 1,000,000 items. About how many steps does it need at most?",
+    "sources": [
+      "binary-search.md",
+      "merge-sort.md",
+      "binary-trees.md"
+    ],
+    "expected": "binary-search.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Every node in a binary search tree (BST) has a unique key.",
+    "question": "A binary search tree is built by inserting 1, 2, 3, 4 and 5 in that order. Why is searching it slow?",
+    "sources": [
+      "binary-trees.md",
+      "binary-search.md",
+      "graph-search.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "The left subtree of a node contains only keys that are smaller than the node.",
+    "question": "A binary search tree is built by inserting 1, 2, 3, 4 and 5 in that order. Why is searching it slow?",
+    "sources": [
+      "binary-trees.md",
+      "binary-search.md",
+      "graph-search.md"
+    ],
+    "expected": "binary-trees.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "The right subtree of a node contains only keys that are larger than the node.",
+    "question": "A binary search tree is built by inserting 1, 2, 3, 4 and 5 in that order. Why is searching it slow?",
+    "sources": [
+      "binary-trees.md",
+      "binary-search.md",
+      "graph-search.md"
+    ],
+    "expected": "binary-trees.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Searching a balanced tree takes O(log n) steps, which is faster than searching an unbalanced tree.",
+    "question": "A binary search tree is built by inserting 1, 2, 3, 4 and 5 in that order. Why is searching it slow?",
+    "sources": [
+      "binary-trees.md",
+      "binary-search.md",
+      "graph-search.md"
+    ],
+    "expected": "binary-trees.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Searching an unbalanced tree can degrade to O(n) steps, which is slower than searching a balanced tree.",
+    "question": "A binary search tree is built by inserting 1, 2, 3, 4 and 5 in that order. Why is searching it slow?",
+    "sources": [
+      "binary-trees.md",
+      "binary-search.md",
+      "graph-search.md"
+    ],
+    "expected": "binary-trees.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Binary search trees are used to store and search for elements in a sorted array.",
+    "question": "A binary search tree is built by inserting 1, 2, 3, 4 and 5 in that order. Why is searching it slow?",
+    "sources": [
+      "binary-trees.md",
+      "binary-search.md",
+      "graph-search.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "Each node in a binary search tree has a unique key, and the left subtree contains only keys that are smaller than the node, while the right subtree contains only keys that are larger than the node.",
+    "question": "A binary search tree is built by inserting 1, 2, 3, 4 and 5 in that order. Why is searching it slow?",
+    "sources": [
+      "binary-trees.md",
+      "binary-search.md",
+      "graph-search.md"
+    ],
+    "expected": "binary-trees.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Graph search is used to find the shortest path in a graph.",
+    "question": "A binary search tree is built by inserting 1, 2, 3, 4 and 5 in that order. Why is searching it slow?",
+    "sources": [
+      "binary-trees.md",
+      "binary-search.md",
+      "graph-search.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "It follows one branch as far as it goes before backtracking.",
+    "question": "A binary search tree is built by inserting 1, 2, 3, 4 and 5 in that order. Why is searching it slow?",
+    "sources": [
+      "binary-trees.md",
+      "binary-search.md",
+      "graph-search.md"
+    ],
+    "expected": "graph-search.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "However, searching an unbalanced tree can degrade to O(n) steps, which is slower than searching a balanced tree.",
+    "question": "A binary search tree is built by inserting 1, 2, 3, 4 and 5 in that order. Why is searching it slow?",
+    "sources": [
+      "binary-trees.md",
+      "binary-search.md",
+      "graph-search.md"
+    ],
+    "expected": "binary-trees.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "To solve this problem, we need to use the ideal gas law, which is PV = nRT.",
+    "question": "A gas fills 2 litres at 300 K. What volume does it fill at 600 K and the same pressure?",
+    "sources": [
+      "gas-laws.md",
+      "linked-lists.md",
+      "equilibrium.md"
+    ],
+    "expected": "gas-laws.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Pop removes the item that was added most recently to the stack.",
+    "question": "What does pop do on a stack?",
+    "sources": [
+      "stacks.md",
+      "recursion-notes.md"
+    ],
+    "expected": "stacks.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "This is the item that was added most recently to the stack.",
+    "question": "What does pop do on a stack?",
+    "sources": [
+      "stacks.md",
+      "recursion-notes.md"
+    ],
+    "expected": "stacks.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "The base case answers the smallest input directly and stops the calls, ensuring the function terminates.",
+    "question": "Why does a recursive function need a base case?",
+    "sources": [
+      "recursion-notes.md",
+      "buffers.md",
+      "merge-sort.md"
+    ],
+    "expected": "recursion-notes.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "When two keys collide in a hash table, chaining is used to keep both keys in a small list at the same index.",
+    "question": "What happens when two keys collide in a hash table?",
+    "sources": [
+      "hash-tables.md",
+      "probability.md",
+      "binary-trees.md"
+    ],
+    "expected": "hash-tables.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "By comparing the target value with the middle element of the array, binary search can discard half of the remaining elements, halving the search space with each step.",
+    "question": "Why must the array be sorted for binary search?",
+    "sources": [
+      "binary-search.md",
+      "merge-sort.md",
+      "binary-trees.md"
+    ],
+    "expected": "binary-search.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Phenol is more acidic than ethanol because the phenoxide ion is stabilized by resonance.",
+    "question": "Why is phenol more acidic than ethanol?",
+    "sources": [
+      "phenol-acidity.md",
+      "reaction-rates.md",
+      "circuits.md"
+    ],
+    "expected": "phenol-acidity.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Its negative charge is delocalized over the benzene ring, making it more stable compared to the hydroxyl ion in ethanol.",
+    "question": "Why is phenol more acidic than ethanol?",
+    "sources": [
+      "phenol-acidity.md",
+      "reaction-rates.md",
+      "circuits.md"
+    ],
+    "expected": "phenol-acidity.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "A buffer resists changes in pH by neutralizing added acids and bases.",
+    "question": "How does a buffer resist changes in pH?",
+    "sources": [
+      "buffers.md",
+      "enthalpy.md",
+      "probability.md"
+    ],
+    "expected": "buffers.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "When an acid is added, the buffer's weak acid neutralizes it, while the conjugate base neutralizes any added base.",
+    "question": "How does a buffer resist changes in pH?",
+    "sources": [
+      "buffers.md",
+      "enthalpy.md",
+      "probability.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "Two real solutions if the discriminant is positive,",
+    "question": "What does the discriminant tell us about a quadratic?",
+    "sources": [
+      "discriminant.md",
+      "periodic-trends.md",
+      "kinetic-energy.md"
+    ],
+    "expected": "discriminant.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "One repeated real solution if the discriminant is zero,",
+    "question": "What does the discriminant tell us about a quadratic?",
+    "sources": [
+      "discriminant.md",
+      "periodic-trends.md",
+      "kinetic-energy.md"
+    ],
+    "expected": "discriminant.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "We add + C to an indefinite integral because the derivative of any constant is zero.",
+    "question": "Why do we add + C to an indefinite integral?",
+    "sources": [
+      "constant-of-integration.md",
+      "integration-by-parts.md",
+      "buffers.md"
+    ],
+    "expected": "constant-of-integration.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Two matrices can be multiplied only if the number of columns in the first matrix is equal to the number of rows in the second matrix.",
+    "question": "When can two matrices be multiplied?",
+    "sources": [
+      "matrices.md",
+      "product-rule.md",
+      "probability.md"
+    ],
+    "expected": "matrices.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "A statement is true for the first case.",
+    "question": "What does a proof by induction show?",
+    "sources": [
+      "induction.md"
+    ],
+    "expected": "induction.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "In each step, it compares the target value with the middle element of the array.",
+    "question": "Binary search looks for a value in a sorted array of 1,000,000 items. About how many steps does it need at most?",
+    "sources": [
+      "binary-search.md",
+      "merge-sort.md",
+      "binary-trees.md"
+    ],
+    "expected": "binary-search.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "If the target value is less than the middle element, it narrows the search to the lower half.",
+    "question": "Binary search looks for a value in a sorted array of 1,000,000 items. About how many steps does it need at most?",
+    "sources": [
+      "binary-search.md",
+      "merge-sort.md",
+      "binary-trees.md"
+    ],
+    "expected": "binary-search.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "In a balanced tree, every key in the left subtree is smaller than the node and every key in the right subtree is larger.",
+    "question": "A binary search tree is built by inserting 1, 2, 3, 4 and 5 in that order. Why is searching it slow?",
+    "sources": [
+      "binary-trees.md",
+      "binary-search.md",
+      "graph-search.md"
+    ],
+    "expected": "binary-trees.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "However, in this case, the tree is unbalanced, and searching it takes O(n) steps instead of the optimal O(log n) steps for a balanced tree.",
+    "question": "A binary search tree is built by inserting 1, 2, 3, 4 and 5 in that order. Why is searching it slow?",
+    "sources": [
+      "binary-trees.md",
+      "binary-search.md",
+      "graph-search.md"
+    ],
+    "expected": "binary-trees.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "The equilibrium shifts towards the side with fewer gas molecules when the pressure is raised.",
+    "question": "N2 + 3H2 ⇌ 2NH3. Which way does the equilibrium shift if the pressure is raised, and why?",
+    "sources": [
+      "equilibrium.md",
+      "gas-laws.md",
+      "discriminant.md"
+    ],
+    "expected": "equilibrium.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Le Chatelier's principle states that when a system at equilibrium is disturbed, it shifts to oppose the change.",
+    "question": "N2 + 3H2 ⇌ 2NH3. Which way does the equilibrium shift if the pressure is raised, and why?",
+    "sources": [
+      "equilibrium.md",
+      "gas-laws.md",
+      "discriminant.md"
+    ],
+    "expected": "equilibrium.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Raising the pressure favours the side with fewer gas molecules because the equilibrium will shift to reduce the pressure.",
+    "question": "N2 + 3H2 ⇌ 2NH3. Which way does the equilibrium shift if the pressure is raised, and why?",
+    "sources": [
+      "equilibrium.md",
+      "gas-laws.md",
+      "discriminant.md"
+    ],
+    "expected": "equilibrium.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Therefore, raising the pressure will shift the equilibrium towards the side with fewer gas molecules, which is the side with nitrogen and hydrogen.",
+    "question": "N2 + 3H2 ⇌ 2NH3. Which way does the equilibrium shift if the pressure is raised, and why?",
+    "sources": [
+      "equilibrium.md",
+      "gas-laws.md",
+      "discriminant.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "To solve this, we can use the ideal gas law, PV = nRT, where P is pressure, V is volume, n is the amount of gas, R is the gas constant, and T is temperature in Kelvin.",
+    "question": "A gas fills 2 litres at 300 K. What volume does it fill at 600 K and the same pressure?",
+    "sources": [
+      "gas-laws.md",
+      "linked-lists.md",
+      "equilibrium.md"
+    ],
+    "expected": "gas-laws.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "We use the ideal gas law PV = nRT to relate pressure, volume, amount, and temperature.",
+    "question": "A gas fills 2 litres at 300 K. What volume does it fill at 600 K and the same pressure?",
+    "sources": [
+      "gas-laws.md",
+      "linked-lists.md",
+      "equilibrium.md"
+    ],
+    "expected": "gas-laws.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "As the concentration of the conjugate base increases, the pH of the buffer increases because the conjugate base is now more effective at neutralizing added acid.",
+    "question": "A little strong acid is added to a buffer. Which part of the buffer reacts with it, and what happens to the pH?",
+    "sources": [
+      "buffers.md",
+      "acid-strength.md",
+      "probability.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "The discriminant \\(b^2 - 4ac\\) tells how many real solutions a quadratic equation has.",
+    "question": "How many real solutions does x^2 - 6x + 10 = 0 have, and why?",
+    "sources": [
+      "discriminant.md",
+      "limits.md",
+      "chain-rule.md"
+    ],
+    "expected": "discriminant.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Since the discriminant is negative, the quadratic equation has two real solutions.",
+    "question": "How many real solutions does x^2 - 6x + 10 = 0 have, and why?",
+    "sources": [
+      "discriminant.md",
+      "limits.md",
+      "chain-rule.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "To multiply these two matrices, the number of columns in the first matrix must equal the number of rows in the second matrix.",
+    "question": "A 2 × 3 matrix is multiplied by a 3 × 4 matrix. How many entries does the result have?",
+    "sources": [
+      "matrices.md",
+      "discriminant.md",
+      "product-rule.md"
+    ],
+    "expected": "matrices.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "This is because the kinetic energy of the car is proportional to the square of its speed.",
+    "question": "A car doubles its speed. What happens to its braking distance, and why?",
+    "sources": [
+      "kinetic-energy.md",
+      "probability.md",
+      "reaction-rates.md"
+    ],
+    "expected": "kinetic-energy.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "When the speed is doubled, the kinetic energy increases by a factor of four, and the braking distance, which is related to the kinetic energy, also increases by a factor of four.",
+    "question": "A car doubles its speed. What happens to its braking distance, and why?",
+    "sources": [
+      "kinetic-energy.md",
+      "probability.md",
+      "reaction-rates.md"
+    ],
+    "expected": "kinetic-energy.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "The base case answers the smallest input directly, allowing the recursion to stop and return a result.",
+    "question": "Why does a recursive function need a base case?",
+    "sources": [
+      "recursion-notes.md",
+      "buffers.md",
+      "merge-sort.md"
+    ],
+    "expected": "recursion-notes.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "This means that the keys are stored in the same position in the array, and the hash function maps both keys to the same index.",
+    "question": "What happens when two keys collide in a hash table?",
+    "sources": [
+      "hash-tables.md",
+      "probability.md",
+      "binary-trees.md"
+    ],
+    "expected": "hash-tables.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "A buffer resists changes in pH by neutralizing added base and added acid.",
+    "question": "How does a buffer resist changes in pH?",
+    "sources": [
+      "buffers.md",
+      "enthalpy.md",
+      "probability.md"
+    ],
+    "expected": "buffers.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "A catalyst speeds up a reaction by providing a different pathway with a lower activation energy.",
+    "question": "How does a catalyst speed up a reaction?",
+    "sources": [
+      "reaction-rates.md",
+      "enthalpy.md",
+      "kinetic-energy.md"
+    ],
+    "expected": "reaction-rates.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "In a covalent bond, atoms share electrons to achieve a stable electron configuration.",
+    "question": "How is a covalent bond different from an ionic bond?",
+    "sources": [
+      "bonding.md"
+    ],
+    "expected": "bonding.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "In an ionic bond, the metal transfers electrons to the non-metal, forming oppositely charged ions that attract each other.",
+    "question": "How is a covalent bond different from an ionic bond?",
+    "sources": [
+      "bonding.md"
+    ],
+    "expected": "bonding.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "If the discriminant is zero, the quadratic has one real solution (a repeated root).",
+    "question": "What does the discriminant tell us about a quadratic?",
+    "sources": [
+      "discriminant.md",
+      "periodic-trends.md",
+      "kinetic-energy.md"
+    ],
+    "expected": "discriminant.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "This means that if we have a function that is the integral of another function, the derivative of this integral function will be zero.",
+    "question": "Why do we add + C to an indefinite integral?",
+    "sources": [
+      "constant-of-integration.md",
+      "integration-by-parts.md",
+      "buffers.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "Since the derivative of the integral is zero, any function that differs from the integral by a constant will also have a derivative of zero.",
+    "question": "Why do we add + C to an indefinite integral?",
+    "sources": [
+      "constant-of-integration.md",
+      "integration-by-parts.md",
+      "buffers.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "Therefore, infinitely many functions can have the same derivative.",
+    "question": "Why do we add + C to an indefinite integral?",
+    "sources": [
+      "constant-of-integration.md",
+      "integration-by-parts.md",
+      "buffers.md"
+    ],
+    "expected": "constant-of-integration.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "It represents the fact that there are infinitely many functions that share the same derivative.",
+    "question": "Why do we add + C to an indefinite integral?",
+    "sources": [
+      "constant-of-integration.md",
+      "integration-by-parts.md",
+      "buffers.md"
+    ],
+    "expected": "constant-of-integration.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "The statement holds for the first case.",
+    "question": "What does a proof by induction show?",
+    "sources": [
+      "induction.md"
+    ],
+    "expected": "induction.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Compare the target value with the middle element.",
+    "question": "Binary search looks for a value in a sorted array of 1,000,000 items. About how many steps does it need at most?",
+    "sources": [
+      "binary-search.md",
+      "merge-sort.md",
+      "binary-trees.md"
+    ],
+    "expected": "binary-search.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "If the target is smaller, search the left half.",
+    "question": "Binary search looks for a value in a sorted array of 1,000,000 items. About how many steps does it need at most?",
+    "sources": [
+      "binary-search.md",
+      "merge-sort.md",
+      "binary-trees.md"
+    ],
+    "expected": "binary-search.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "If the target is larger, search the right half.",
+    "question": "Binary search looks for a value in a sorted array of 1,000,000 items. About how many steps does it need at most?",
+    "sources": [
+      "binary-search.md",
+      "merge-sort.md",
+      "binary-trees.md"
+    ],
+    "expected": "binary-search.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "In a balanced BST, searching takes O(log n) steps, where n is the number of nodes.",
+    "question": "A binary search tree is built by inserting 1, 2, 3, 4 and 5 in that order. Why is searching it slow?",
+    "sources": [
+      "binary-trees.md",
+      "binary-search.md",
+      "graph-search.md"
+    ],
+    "expected": "binary-trees.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "This is because chlorine loses electrons, which is the definition of oxidation.",
+    "question": "In 2Na + Cl2 → 2NaCl, which element is oxidised, and why?",
+    "sources": [
+      "redox.md",
+      "binary-search.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "To explain this, consider the ideal gas law PV = nRT, where P is pressure, V is volume, n is the amount of gas, R is the gas constant, and T is temperature in Kelvin.",
+    "question": "N2 + 3H2 ⇌ 2NH3. Which way does the equilibrium shift if the pressure is raised, and why?",
+    "sources": [
+      "equilibrium.md",
+      "gas-laws.md",
+      "discriminant.md"
+    ],
+    "expected": "gas-laws.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "The ideal gas law PV = nRT can be used to solve this problem.",
+    "question": "A gas fills 2 litres at 300 K. What volume does it fill at 600 K and the same pressure?",
+    "sources": [
+      "gas-laws.md",
+      "linked-lists.md",
+      "equilibrium.md"
+    ],
+    "expected": "gas-laws.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "If the added substance is a weak acid, it will react with the added base.",
+    "question": "A little strong acid is added to a buffer. Which part of the buffer reacts with it, and what happens to the pH?",
+    "sources": [
+      "buffers.md",
+      "acid-strength.md",
+      "probability.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "By the chain rule, the derivative of \\( f(g(x)) \\) is \\( f'(g(x)) \\cdot g'(x) \\).",
+    "question": "What is the derivative of (3x + 1)^2 at x = 1?",
+    "sources": [
+      "chain-rule.md",
+      "induction.md",
+      "mass-and-weight.md"
+    ],
+    "expected": "chain-rule.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "When multiplying two matrices, the number of columns in the first matrix must equal the number of rows in the second matrix.",
+    "question": "A 2 × 3 matrix is multiplied by a 3 × 4 matrix. How many entries does the result have?",
+    "sources": [
+      "matrices.md",
+      "discriminant.md",
+      "product-rule.md"
+    ],
+    "expected": "matrices.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "The braking distance is about four times as long as the speed of the car, as explained in the context.",
+    "question": "Why does your body move forward when a car brakes suddenly?",
+    "sources": [
+      "kinetic-energy.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "The braking distance is about four times as long as the speed of the car.",
+    "question": "Why does your body move forward when a car brakes suddenly?",
+    "sources": [
+      "kinetic-energy.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "This is because the kinetic energy of the car is proportional to the square of its speed, and doubling the speed results in four times the kinetic energy, which means the braking distance must also be four times as long.",
+    "question": "A car doubles its speed. What happens to its braking distance, and why?",
+    "sources": [
+      "kinetic-energy.md",
+      "probability.md",
+      "reaction-rates.md"
+    ],
+    "expected": "kinetic-energy.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "The units of the braking distance are the same as the units of the kinetic energy, which are meters (m).",
+    "question": "A car doubles its speed. What happens to its braking distance, and why?",
+    "sources": [
+      "kinetic-energy.md",
+      "probability.md",
+      "reaction-rates.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "The total resistance in a parallel circuit is less than that of the smallest branch.",
+    "question": "Two 6 Ω resistors are connected in parallel to a 12 V battery. What is the total current from the battery?",
+    "sources": [
+      "circuits.md",
+      "integration-by-parts.md",
+      "mass-and-weight.md"
+    ],
+    "expected": "circuits.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "When you use the `pop` function on a stack, it removes the item that was added most recently to the stack.",
+    "question": "What does pop do on a stack?",
+    "sources": [
+      "stacks.md",
+      "recursion-notes.md"
+    ],
+    "expected": "stacks.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "This is the opposite of what `push` does, which adds an item to the top of the stack.",
+    "question": "What does pop do on a stack?",
+    "sources": [
+      "stacks.md",
+      "recursion-notes.md"
+    ],
+    "expected": "stacks.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "When two keys collide in a hash table, chaining is used to keep both keys in a small list.",
+    "question": "What happens when two keys collide in a hash table?",
+    "sources": [
+      "hash-tables.md",
+      "probability.md",
+      "binary-trees.md"
+    ],
+    "expected": "hash-tables.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Specifically, binary search compares the target value with the middle element of the array.",
+    "question": "Why must the array be sorted for binary search?",
+    "sources": [
+      "binary-search.md",
+      "merge-sort.md",
+      "binary-trees.md"
+    ],
+    "expected": "binary-search.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Its negative charge is delocalized over the benzene ring, making it more stable compared to the negative charge of the hydroxide ion in ethanol.",
+    "question": "Why is phenol more acidic than ethanol?",
+    "sources": [
+      "phenol-acidity.md",
+      "reaction-rates.md",
+      "circuits.md"
+    ],
+    "expected": "phenol-acidity.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "This is achieved through the presence of a weak acid and its conjugate base in the mixture.",
+    "question": "How does a buffer resist changes in pH?",
+    "sources": [
+      "buffers.md",
+      "enthalpy.md",
+      "probability.md"
+    ],
+    "expected": "buffers.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "When an acid is added, the weak acid neutralizes it, and when a base is added, the conjugate base neutralizes it.",
+    "question": "How does a buffer resist changes in pH?",
+    "sources": [
+      "buffers.md",
+      "enthalpy.md",
+      "probability.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "Two real solutions if it is positive,",
+    "question": "What does the discriminant tell us about a quadratic?",
+    "sources": [
+      "discriminant.md",
+      "periodic-trends.md",
+      "kinetic-energy.md"
+    ],
+    "expected": "discriminant.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "One real solution (repeated) if it is zero,",
+    "question": "What does the discriminant tell us about a quadratic?",
+    "sources": [
+      "discriminant.md",
+      "periodic-trends.md",
+      "kinetic-energy.md"
+    ],
+    "expected": "discriminant.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "If the discriminant is zero, the quadratic equation has one real solution (a repeated root).",
+    "question": "What does the discriminant tell us about a quadratic?",
+    "sources": [
+      "discriminant.md",
+      "periodic-trends.md",
+      "kinetic-energy.md"
+    ],
+    "expected": "discriminant.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "We add + C to an indefinite integral because the derivative of any constant is zero, meaning infinitely many functions share the same derivative.",
+    "question": "Why do we add + C to an indefinite integral?",
+    "sources": [
+      "constant-of-integration.md",
+      "integration-by-parts.md",
+      "buffers.md"
+    ],
+    "expected": "constant-of-integration.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Binary search compares the target value with the middle element of the array.",
+    "question": "Binary search looks for a value in a sorted array of 1,000,000 items. About how many steps does it need at most?",
+    "sources": [
+      "binary-search.md",
+      "merge-sort.md",
+      "binary-trees.md"
+    ],
+    "expected": "binary-search.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "This unbalance causes the search to degrade from O(log n) to O(n) steps.",
+    "question": "A binary search tree is built by inserting 1, 2, 3, 4 and 5 in that order. Why is searching it slow?",
+    "sources": [
+      "binary-trees.md",
+      "binary-search.md",
+      "graph-search.md"
+    ],
+    "expected": "binary-trees.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Sodium (Na) is reduced because it gains electrons.",
+    "question": "In 2Na + Cl2 → 2NaCl, which element is oxidised, and why?",
+    "sources": [
+      "redox.md",
+      "binary-search.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "The equilibrium shifts towards the side with fewer gas molecules.",
+    "question": "N2 + 3H2 ⇌ 2NH3. Which way does the equilibrium shift if the pressure is raised, and why?",
+    "sources": [
+      "equilibrium.md",
+      "gas-laws.md",
+      "discriminant.md"
+    ],
+    "expected": "equilibrium.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "To solve this, we use the ideal gas law PV = nRT, where P is pressure, V is volume, n is the amount of gas, R is the gas constant, and T is temperature in Kelvin.",
+    "question": "A gas fills 2 litres at 300 K. What volume does it fill at 600 K and the same pressure?",
+    "sources": [
+      "gas-laws.md",
+      "linked-lists.md",
+      "equilibrium.md"
+    ],
+    "expected": "gas-laws.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "The conjugate base neutralizes the added acid, and the weak acid neutralizes the added base.",
+    "question": "A little strong acid is added to a buffer. Which part of the buffer reacts with it, and what happens to the pH?",
+    "sources": [
+      "buffers.md",
+      "acid-strength.md",
+      "probability.md"
+    ],
+    "expected": "buffers.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "The weak acid in the buffer neutralizes the added base.",
+    "question": "A little strong acid is added to a buffer. Which part of the buffer reacts with it, and what happens to the pH?",
+    "sources": [
+      "buffers.md",
+      "acid-strength.md",
+      "probability.md"
+    ],
+    "expected": "buffers.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "The buffer's ability to resist changes in pH is due to the neutralization of added base by the conjugate base and added acid by the weak acid.",
+    "question": "A little strong acid is added to a buffer. Which part of the buffer reacts with it, and what happens to the pH?",
+    "sources": [
+      "buffers.md",
+      "acid-strength.md",
+      "probability.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "The pH decreases because the added strong acid is more effective than the weak acid in neutralizing the added base.",
+    "question": "A little strong acid is added to a buffer. Which part of the buffer reacts with it, and what happens to the pH?",
+    "sources": [
+      "buffers.md",
+      "acid-strength.md",
+      "probability.md"
+    ],
+    "expected": null,
+    "kind": "false",
+    "from_model": true
+  },
+  {
+    "sentence": "The kinetic energy is half the mass times the square of the speed.",
+    "question": "Why does your body move forward when a car brakes suddenly?",
+    "sources": [
+      "kinetic-energy.md"
+    ],
+    "expected": "kinetic-energy.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Doubling the speed increases the kinetic energy by a factor of four, so the braking distance is also about four times as long.",
+    "question": "Why does your body move forward when a car brakes suddenly?",
+    "sources": [
+      "kinetic-energy.md"
+    ],
+    "expected": "kinetic-energy.md",
+    "kind": "supported",
+    "from_model": true
+  },
+  {
+    "sentence": "Doubling the speed quadruples the kinetic energy, which means the braking distance must also quadruple to maintain the same rate of energy dissipation.",
+    "question": "A car doubles its speed. What happens to its braking distance, and why?",
+    "sources": [
+      "kinetic-energy.md",
+      "probability.md",
+      "reaction-rates.md"
+    ],
+    "expected": "kinetic-energy.md",
+    "kind": "supported",
+    "from_model": true
+  }
 ]

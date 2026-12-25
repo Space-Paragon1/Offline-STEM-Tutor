@@ -32,29 +32,50 @@ Without a model, and with keyword search only (what CI measures):
 
 | Metric | Score |
 |---|---:|
-| Right tool, or rightly none (50 questions) | 100% |
+| Right tool, or rightly none (66 questions) | 100% |
 | Right answer from that tool | 100% |
 | Retrieval, question shares words with the passage: recall@1 | 100% |
-| Retrieval, question is reworded: recall@3 | 47% |
-| Retrieval, all 44 questions: recall@3 / MRR | 82% / 0.76 |
-| Citations the app adds: the right source | 93% |
-| Sentences backed by a source that get it (42) | 93% |
-| Unrelated sentences that get none (21) | 100% |
-| False sentences in a source's own words that get none (10) | 70% |
+| Retrieval, question is reworded: recall@3 | 35% |
+| Retrieval, all 54 questions: recall@3 / MRR | 76% / 0.72 |
+| Citations the app adds: the right source | 91% |
+| Sentences backed by a source that get it (75) | 93% |
+| Unrelated sentences that get none (25) | 100% |
+| False sentences in a source's own words that get none (37) | 81% |
+| **Real answers:** citations that are right (159 judged sentences) | 85% |
+| **Real answers:** backed sentences that keep their citation (123) | 89% |
 
 How to read them:
 
-- **A citation says where to check, not that a sentence is true.** "A weak acid ionises
-  completely" still gets the note that says the opposite: the app compares words. The 73
-  sentences were written by hand, and the rule for opposite words was added after seeing
-  some of them, so expect real answers to score lower.
+- **A citation says where to check, not that a sentence is true.** The app compares words,
+  clause by clause, so it notices that "a weak acid ionises completely" swaps two things.
+  It still links some false sentences, such as "doubling the speed doubles the kinetic
+  energy".
+- **Real answers are worse than made-up ones.** In December 2026, every citation in 186
+  answers from two models was read and judged by eye. Most wrong ones repeated the
+  question's words and added little, such as "the weak acid reacts with the buffer". Such a
+  sentence now needs a complete match. The rule was made with the answers of the first
+  model, so the second is the fair test, and there it helped much less:
+
+    | Citations that were right, leaving out unclear ones | Before | After |
+    |---|---:|---:|
+    | Qwen2.5 0.5B, used to make the rule | 58 of 81 (72%) | 52 of 62 (84%) |
+    | Qwen2.5 1.5B, not seen before | 70 of 86 (81%) | 61 of 73 (84%) |
+
+    So about one citation in six is still wrong. Many of those swap two things, such as
+    which part of a buffer neutralises the acid. These answers were chosen because they had
+    a citation, so they say nothing about those that were missed.
+- **The 137 other sentences were made up, which flatters the score.** The rules
+  were also adjusted after seeing most of them.
+- **The retrieval average fell when physics was added, not because search changed.** Five
+  of the ten new questions are reworded ones that keyword search can't find. The first 44
+  score as before.
 - **100% routing means "no known mistakes", not "no mistakes".** The first run scored
   90%, and the failures were then fixed, so these questions now guard against
   regressions. New wordings will still find gaps; add them as cases.
 - **Reworded questions are the weak spot of keyword search.** "How does blood keep its
   acidity steady?" shares no words with the note on buffers. That is what the
-  `[vector]` extra is for. With it, all 44 questions find
-  their passage in the top 3, and 47% of reworded ones find it first (MRR 0.90 overall).
+  `[vector]` extra is for. With it, all of the first 44 questions found
+  their passage in the top 3, and 47% of reworded ones found it first (MRR 0.90 overall).
 
 With Qwen2.5 0.5B, the smallest model in the catalogue, on 22 December 2026:
 
@@ -85,7 +106,8 @@ With Qwen2.5 1.5B, the next size up, on the same day:
 | Right tool, or rightly none (53 questions) | 96% | – | – |
 
 - **Size matters more than the prompt.** The 1.5B model got nearly every question right,
-  so these 15 can no longer tell good models apart. Harder ones are needed.
+  so these 15 can no longer tell good models apart. 16 harder ones were added later and
+  are scored apart, as `hard_correct`.
 - **v2 is now the default.** It did at least as well as v1 on both models, and doesn't get
   its format repeated back. The difference in score alone would be too small to decide.
 - **Neither model cites its sources**, with either prompt. The app lists the passages it
@@ -94,7 +116,28 @@ With Qwen2.5 1.5B, the next size up, on the same day:
   counts only the model's own, and `answers_with_app_citations` what the student sees.
 - It chose the right tool for 1 of the 3 questions that need the model to choose.
 
+With the harder questions, on 25 December 2026, scored with today's grading:
+
+| Metric | 0.5B: v2, run 1 | v2, run 2 | v1 | 1.5B: v2, run 1 | v2, run 2 | v1 |
+|---|---:|---:|---:|---:|---:|---:|
+| Basic questions correct (of 15) | 10 | 10 | 8 | 15 | 13 | 13 |
+| Hard questions correct (of 16) | 8 | 6 | 5 | 14 | 12 | 10 |
+| Answers cut off by the length limit (of 31) | 2 | 2 | 13 | 1 | 1 | 1 |
+
+- **The 1.5B model is clearly better**, and v2 did at least as well as v1 on both.
+- **The hard scores are a little generous.** Three of the 14 answers that passed in the best
+  run are wrong when read: one gives 8 on the way to a final 12, for example. Key words can't
+  tell.
+- **The grading was corrected after reading the answers.** A number now counts only if it is
+  the answer given, not a step on the way, and a few rules accepted wrong answers or refused
+  right ones. So don't compare these scores with the older ones above.
+- **The length limit was raised from 350 to 512 tokens**, after one answer was cut off a
+  line before the right result. These scores are from before that.
+
 ## How answers are graded
+
+The JSON report keeps every answer, with the source links a student would see and the names
+of the sources. Read those before trusting a score.
 
 Numbers must match within 1%. Prose is matched against key ideas, each with several
 accepted phrasings, the same rubric that grades practice answers. It is repeatable and
@@ -112,7 +155,7 @@ Every pull request runs `stem-tutor eval --check` against
 [`thresholds.json`](../backend/stem_tutor/evals/thresholds.json). Raise a minimum when a
 score improves. [`evals.yml`](../.github/workflows/evals.yml) runs all suites and the
 benchmarks each night with Qwen2.5 0.5B, skipping days without commits, and attaches the
-results to the run. Model scores have no minimum yet, because there is no baseline.
+results to the run. Model scores have no minimum yet, because they change from run to run.
 
 ## Prompt versions
 

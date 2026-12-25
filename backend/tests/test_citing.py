@@ -71,11 +71,62 @@ def test_what_a_source_does_not_say() -> None:
         assert best_source(wrong, [source]) is None
 
 
+@pytest.mark.parametrize(
+    ("sentence", "backed"),
+    [
+        ("A weak acid only partly ionises in water.", True),
+        ("A weak acid ionises completely in water.", False),
+        ("In water, a strong acid ionises completely, whereas a weak acid does so partly.", True),
+        ("A strong acid ionises only partly in water.", False),
+        # The "not" belongs to another clause of the source.
+        ("Litmus shows which acid is present by its colour.", True),
+        ("Litmus does not show which acid is present by its colour.", False),
+    ],
+)
+def test_which_thing_is_said_of_which(sentence: str, backed: bool) -> None:
+    source = (
+        "A strong acid ionises completely in water, while a weak acid ionises only partly. "
+        "Litmus shows which acid is present by its colour, but not how strong it is."
+    )
+    assert (best_source(sentence, [source]) == 1) is backed
+
+
 def test_repeating_the_question_is_not_evidence() -> None:
     source = "Phenol is a weak acid in water."
     question = "Why is phenol a weak acid in water?"
     assert best_source("Phenol is a weak acid in water.", [source], question) is None
     assert best_source("Phenol is a weak acid in water.", [source]) == 1
+
+
+BUFFERS = (
+    "A buffer is a mixture of a weak acid and its conjugate base. It resists changes in pH "
+    "because the acid neutralises added base and the conjugate base neutralises added acid."
+)
+ADDED = "A little strong acid is added to a buffer. What happens to the pH?"
+
+
+@pytest.mark.parametrize(
+    ("sentence", "backed"),
+    [
+        ("The weak acid reacts with the buffer, and the pH changes.", False),
+        ("A buffer is a mixture of a weak acid and its conjugate base.", True),
+        ("Remember that a buffer is a mixture of a weak acid and its conjugate base.", True),
+    ],
+)
+def test_a_sentence_with_little_new_must_match_completely(sentence: str, backed: bool) -> None:
+    assert best_source(sentence, [BUFFERS], ADDED) == (1 if backed else None)
+
+
+@pytest.mark.parametrize("copied", ["[Source N]", "[Source N] (stacks.md p0)"])
+def test_the_prompts_placeholder_is_removed(copied: str) -> None:
+    assert add_citations(f"It is 6.\n\n{copied}", ["Something else."]) == "It is 6."
+    assert add_citations(f"It is 6 {copied} here.", []) == "It is 6 here."
+
+
+@pytest.mark.parametrize("label", [" (chain-rule.md p0)", "(notes.pdf#page-2)"])
+def test_the_prompts_label_for_a_passage_is_removed(label: str) -> None:
+    assert add_citations(f"It is 24. [Source 1]{label}", ["x"]) == "It is 24. [Source 1]"
+    assert add_citations("Use f(x) [Source 1] (see above).", ["x"]).endswith("(see above).")
 
 
 def test_the_models_own_citations_are_kept_if_the_source_exists() -> None:

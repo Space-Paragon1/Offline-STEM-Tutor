@@ -9,7 +9,7 @@ from typing import Any, Protocol
 
 @dataclass(frozen=True)
 class GenerationParams:
-    max_tokens: int = 350
+    max_tokens: int = 512
     temperature: float = 0.2
     top_p: float = 0.9
     stop: tuple[str, ...] = field(default_factory=tuple)

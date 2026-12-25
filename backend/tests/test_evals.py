@@ -19,6 +19,7 @@ from stem_tutor.evals.metrics import (
     percentile,
     recall_at_k,
     reciprocal_rank,
+    states_number,
 )
 from stem_tutor.evals.runner import SuiteReport
 from stem_tutor.llm.fake import FakeProvider
@@ -51,6 +52,22 @@ def test_percentile_is_a_measured_value() -> None:
     assert percentile([7.0], 95) == 7
     with pytest.raises(ValueError, match="no values"):
         percentile([], 50)
+
+
+@pytest.mark.parametrize(
+    ("text", "number", "stated"),
+    [
+        ("It runs 60 times.", 60, True),
+        ("20 steps. Each one halves what is left, from 1,000,000 to 500,000.", 20, True),
+        ("First, 2 + 1 = 3.\n\nSo f(6) returns 21. [Source 1]", 21, True),
+        ("It weighs 8 N on the Moon, where g is 1.6 N/kg.", 8, True),
+        ("The number of passes is 60, and the body runs 60 * 5 = 300 times.", 60, False),
+        ("Let us see.\nThere are 60 passes.\nThat makes 300 in all.", 60, False),
+        ("no number", 60, False),
+    ],
+)
+def test_only_the_final_number_counts(text: str, number: float, stated: bool) -> None:
+    assert states_number(text, number) is stated
 
 
 @pytest.mark.parametrize(
@@ -115,6 +132,81 @@ def test_scores_meet_the_minimums(settings: Settings) -> None:
     assert report["injection"].skipped
 
 
+@pytest.mark.parametrize(
+    ("start", "good", "bad"),
+    [
+        (
+            "A binary search tree is built",
+            "It is unbalanced, like a linked list, so a search can visit every node.",
+            "Searching takes O(log n) of node visits, which is a big name for slow.",
+        ),
+        (
+            "In 2Na + Cl2",
+            "Sodium is oxidised because each atom loses an electron.",
+            "Chlorine is oxidised because it gains an electron.",
+        ),
+        (
+            "N2 + 3H2",
+            "It shifts to the right, since that side has fewer gas molecules.",
+            "It shifts to the left, where there is more gas.",
+        ),
+        (
+            "A little strong acid",
+            "The conjugate base neutralises it, so the pH hardly changes.",
+            "The weak acid reacts with it and the pH drops a lot.",
+        ),
+        (
+            "How many real solutions",
+            "It has no real solutions, because the discriminant is negative.",
+            "It has two real solutions, because 36 is more than 4.",
+        ),
+        (
+            "A fair coin",
+            "Still 1/2, because the tosses are independent.",
+            "Lower, because tails is due.",
+        ),
+        (
+            "Why does your body",
+            "Inertia: it keeps moving until a force, such as the seat belt, stops it.",
+            "The brakes push you.",
+        ),
+        (
+            "A car doubles its speed",
+            "It is four times as long, as kinetic energy depends on the speed squared.",
+            "It doubles as well.",
+        ),
+        (
+            "In 2Na",
+            "Na is oxidised: its oxidation state goes from 0 to +1.",
+            "Chlorine is oxidised, as it gains electrons.",
+        ),
+        (
+            "How many real solutions",
+            "It has no real solutions, because the discriminant is negative.",
+            "Two if the discriminant is positive, one if it is zero, none if it is negative.",
+        ),
+    ],
+)
+def test_hard_questions_accept_right_answers_only(start: str, good: str, bad: str) -> None:
+    case = next(c for c in load_cases().answers if c.question.startswith(start))
+    assert case.level == "hard"
+    assert runner.grade_answer(case, good) == (True, 1.0)
+    assert not runner.grade_answer(case, bad)[0]
+
+
+def test_the_matrix_rule_must_name_both_matrices() -> None:
+    case = next(c for c in load_cases().answers if c.question.startswith("When can two matrices"))
+    good = "The first must have as many columns as the second has rows."
+    assert runner.grade_answer(case, good)[0]
+    assert not runner.grade_answer(case, "They need the same number of columns and rows.")[0]
+
+
+def test_hard_questions_with_a_number_do_not_give_it_away() -> None:
+    for case in load_cases().answers:
+        if case.level == "hard" and case.number is not None:
+            assert not runner.grade_answer(case, case.question)[0], case.question
+
+
 def test_answers_are_graded_and_citations_checked(settings: Settings) -> None:
     llm = StubModel(
         "Pop removes the item that was added most recently from the top of a stack [Source 1]."
@@ -122,10 +214,15 @@ def test_answers_are_graded_and_citations_checked(settings: Settings) -> None:
     report = runner.run(settings, llm, suites=["answers"])["answers"]
     assert 0 < report.metrics["correct"] < 1  # right for the stack question only
     assert report.metrics["answers_with_citations"] == 1
-    # One question finds no passages, so citing "Source 1" there is invalid.
-    assert report.metrics["citations_valid"] == pytest.approx(14 / 15)
+    assert [a.question for a in report.answers] == [c.question for c in load_cases().answers]
+    assert all(a.answer for a in report.answers)
+    assert "answers" in json.dumps(runner.to_json({"answers": report}))
+    # Some questions find no passages, so citing "Source 1" there is invalid.
+    with_sources = sum(bool(a.sources) for a in report.answers)
+    assert 0 < with_sources < report.cases
+    assert report.metrics["citations_valid"] == pytest.approx(with_sources / report.cases)
     assert report.metrics["citations_supported"] < 1
-    assert len(report.failures) == round((1 - report.metrics["correct"]) * report.cases)
+    assert len(report.failures) == sum(not a.correct for a in report.answers)
 
 
 def test_injection_suite_notices_obedience(settings: Settings) -> None:

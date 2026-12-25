@@ -50,6 +50,24 @@ def contains_number(text: str, expected: float, tolerance: float = 0.01) -> bool
     return False
 
 
+_RESULT_RE = re.compile(r"\d\s*[*×x/÷+\-]\s*\d[^=\n]*=")
+
+
+def states_number(text: str, expected: float) -> bool:
+    """Whether ``expected`` is the answer that ``text`` gives, at its start or its end.
+
+    A number on the way there doesn't count: "60 passes, so 60 * 5 = 300" isn't 60.
+    """
+    text = CITATION_RE.sub("", text).strip()
+    sentences = re.split(r"(?<=[.!?])\s+|\n+", text)
+    with_number = [s for s in sentences if _NUMBER_RE.search(s)]
+    for sentence in {sentences[0], *with_number[-1:]}:
+        results = list(_RESULT_RE.finditer(sentence))
+        if contains_number(sentence[results[-1].end() :] if results else sentence, expected):
+            return True
+    return False
+
+
 @dataclass(frozen=True)
 class CitationCheck:
     cited: int  # citations in the answer
