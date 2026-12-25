@@ -80,6 +80,9 @@ class AttributionCase(_Model):
     kind: Literal["supported", "false", "unrelated"] = Field(
         description="A false sentence contradicts a source while using its words."
     )
+    from_model: bool = Field(
+        False, description="Taken from a real model's answer and judged by eye, not made up."
+    )
 
 
 class Cases(_Model):

@@ -73,7 +73,7 @@ class Settings(BaseSettings):
     n_ctx: int = Field(2048, ge=256)
     n_threads: int | None = Field(None, ge=1, description="Defaults to half the CPU cores.")
     n_batch: int = Field(64, ge=1)
-    max_tokens: int = Field(350, ge=1)
+    max_tokens: int = Field(512, ge=1, description="Length limit of an answer.")
     temperature: float = Field(0.2, ge=0.0, le=2.0)
     top_p: float = Field(0.9, gt=0.0, le=1.0)
 

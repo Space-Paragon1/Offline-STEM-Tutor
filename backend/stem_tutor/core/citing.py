@@ -18,10 +18,17 @@ from stem_tutor.rag.chunking import tokenize
 MIN_COVERAGE = 0.6  # share of a sentence's words that the passage must contain
 MIN_SHARED = 3  # …and how many, at least
 MIN_NEW = 2  # …of which this many aren't just the question repeated
+FEW_NEW = 3  # with no more than this, the match must be complete: see _coverage
 MIN_AGAINST = 0.5  # share at which a sentence that says the opposite counts against a passage
 
 CITATION_RE = re.compile(r"\[Sources?\s+(\d+(?:\s*(?:,|and|&)\s*(?:Source\s+)?\d+)*)\]", re.I)
 
+# Small models copy the prompt's "[Source N]" as it is, and its label for a passage:
+# "[Source 1] (stacks.md p0)", or with no space, which would show as a broken link.
+_PLACEHOLDER_RE = re.compile(r"[ \t]*\[Source N\](?:[ \t]*\([^()\n]*\))?")
+_LABEL_RE = re.compile(
+    r"(\[Sources?\s+[\d, and&]+\])[ \t]*\([^()\n]*\.(?:md|txt|pdf)\b[^()\n]*\)", re.IGNORECASE
+)
 _BREAK_RE = re.compile(r"(?<=[.!?:])[\"')*_]*\s+(?=\S)")
 _ABBREVIATION_RE = re.compile(
     r"(?:\b(?:e\.g|i\.e|etc|vs|cf|fig|eq|approx|dr|mr|ms)|^\W*\d+)\.$", re.I
@@ -106,6 +113,7 @@ def add_citations(answer: str, passages: Sequence[str], question: str = "") -> s
     If the model cited sources itself, its citations stay as they are, except those of
     sources that don't exist. Code, headings, tables and questions are left alone.
     """
+    answer = _LABEL_RE.sub(r"\1", _PLACEHOLDER_RE.sub("", answer)).rstrip()
     if CITATION_RE.search(answer):
         return _drop_invalid(answer, len(passages))
     sources = [_source(p) for p in passages]
@@ -254,10 +262,18 @@ def _coverage(said: _Statement, source: _Source, asked: frozenset[str]) -> float
     for statement in (*agreeing, *(p for p in source.pairs if not said.contradicts(p))):
         shared = said.words & statement.words
         coverage = covered(statement)
+        new = len(shared - asked)
+        # Repeating the question's words proves little: "the weak acid reacts with the
+        # buffer" has most of the words of a note on buffers, and none of its meaning.
+        # So the passage must have all of the sentence, or the sentence a whole clause of it.
+        complete = coverage == 1 or any(
+            len(c.words) >= MIN_SHARED and c.words <= said.words for c in statement.clauses
+        )
         if (
             coverage >= max(MIN_COVERAGE, best)
+            and (new > FEW_NEW or complete)
             and len(shared) >= MIN_SHARED
-            and len(shared - asked) >= MIN_NEW
+            and new >= MIN_NEW
             and said.numbers <= statement.numbers
         ):
             best = coverage

@@ -21,10 +21,10 @@ from stem_tutor.core.types import Mode, TutorAnswer
 from stem_tutor.evals.cases import AnswerCase, Cases, RoutingCase, load_cases
 from stem_tutor.evals.metrics import (
     check_citations,
-    contains_number,
     mean,
     recall_at_k,
     reciprocal_rank,
+    states_number,
 )
 from stem_tutor.learning.grading import grade
 from stem_tutor.learning.models import ShortAnswer
@@ -153,7 +153,7 @@ def _retrieval(cases: Cases, settings: Settings, encoder: Encoder | None) -> Sui
 
 def grade_answer(case: AnswerCase, answer: str) -> tuple[bool, float]:
     if case.number is not None:
-        right = contains_number(answer, case.number)
+        right = states_number(answer, case.number)
         return right, float(right)
     question = ShortAnswer(
         id="eval", skill="eval", prompt=case.question, rubric=case.rubric(), sample_answer="-"
@@ -168,13 +168,18 @@ def _attribution(cases: Cases) -> SuiteReport:
     documents = cases.retrieval.documents
     right: dict[str, list[float]] = {"supported": [], "false": [], "unrelated": []}
     made: list[float] = []
+    model_made: list[float] = []
+    model_supported: list[float] = []
     for case in cases.attribution:
         number = best_source(case.sentence, [documents[s] for s in case.sources], case.question)
         source = case.sources[number - 1] if number else None
         ok = source == case.expected
-        right[case.kind].append(ok)
+        if not case.from_model:
+            right[case.kind].append(ok)
+        elif case.kind == "supported":
+            model_supported.append(ok)
         if source:
-            made.append(ok)
+            (model_made if case.from_model else made).append(ok)
         if not ok:
             report.failures.append(f"{case.kind}: {case.sentence!r} got {source}")
     report.metrics = {
@@ -182,6 +187,8 @@ def _attribution(cases: Cases) -> SuiteReport:
         "supported_cited": mean(right["supported"]) or 0.0,
         "unrelated_left_alone": mean(right["unrelated"]) or 0.0,
         "false_left_alone": mean(right["false"]) or 0.0,
+        "model_citations_right": mean(model_made) or 0.0,
+        "model_supported_cited": mean(model_supported) or 0.0,
     }
     return report
 

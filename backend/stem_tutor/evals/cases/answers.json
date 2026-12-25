@@ -169,10 +169,16 @@
     "subject": "math",
     "ideas": [
       [
-        "column"
+        "as many columns",
+        "number of columns",
+        "columns of the first",
+        "columns in the first"
       ],
       [
-        "row"
+        "second",
+        "other",
+        "rows in b",
+        "rows of b"
       ]
     ]
   },
@@ -232,9 +238,9 @@
       [
         "linear",
         "every node",
-        "each node",
         "all the nodes",
-        "all nodes"
+        "all nodes",
+        "takes O(n)"
       ]
     ],
     "level": "hard"
@@ -244,7 +250,9 @@
     "subject": "chem",
     "ideas": [
       [
-        "sodium"
+        "sodium",
+        "na is oxidised",
+        "na is oxidized"
       ],
       [
         "loses",
@@ -252,7 +260,9 @@
         "loss",
         "losing",
         "gives up",
-        "donates"
+        "donates",
+        "oxidation state",
+        "oxidation number"
       ]
     ],
     "level": "hard"
@@ -314,8 +324,8 @@
       [
         "no real",
         "zero real",
-        "none",
-        "0 real"
+        "0 real",
+        "no solutions"
       ],
       [
         "negative",
@@ -367,9 +377,12 @@
         "inertia",
         "first law",
         "keeps moving",
-        "continue",
         "keep moving",
-        "constant velocity"
+        "constant velocity",
+        "continues",
+        "continue to move",
+        "continue moving",
+        "continue forward"
       ],
       [
         "force",

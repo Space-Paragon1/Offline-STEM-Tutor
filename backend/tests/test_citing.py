@@ -98,6 +98,37 @@ def test_repeating_the_question_is_not_evidence() -> None:
     assert best_source("Phenol is a weak acid in water.", [source]) == 1
 
 
+BUFFERS = (
+    "A buffer is a mixture of a weak acid and its conjugate base. It resists changes in pH "
+    "because the acid neutralises added base and the conjugate base neutralises added acid."
+)
+ADDED = "A little strong acid is added to a buffer. What happens to the pH?"
+
+
+@pytest.mark.parametrize(
+    ("sentence", "backed"),
+    [
+        ("The weak acid reacts with the buffer, and the pH changes.", False),
+        ("A buffer is a mixture of a weak acid and its conjugate base.", True),
+        ("Remember that a buffer is a mixture of a weak acid and its conjugate base.", True),
+    ],
+)
+def test_a_sentence_with_little_new_must_match_completely(sentence: str, backed: bool) -> None:
+    assert best_source(sentence, [BUFFERS], ADDED) == (1 if backed else None)
+
+
+@pytest.mark.parametrize("copied", ["[Source N]", "[Source N] (stacks.md p0)"])
+def test_the_prompts_placeholder_is_removed(copied: str) -> None:
+    assert add_citations(f"It is 6.\n\n{copied}", ["Something else."]) == "It is 6."
+    assert add_citations(f"It is 6 {copied} here.", []) == "It is 6 here."
+
+
+@pytest.mark.parametrize("label", [" (chain-rule.md p0)", "(notes.pdf#page-2)"])
+def test_the_prompts_label_for_a_passage_is_removed(label: str) -> None:
+    assert add_citations(f"It is 24. [Source 1]{label}", ["x"]) == "It is 24. [Source 1]"
+    assert add_citations("Use f(x) [Source 1] (see above).", ["x"]).endswith("(see above).")
+
+
 def test_the_models_own_citations_are_kept_if_the_source_exists() -> None:
     assert (
         add_citations(f"A. [Source 1] B. [Source 7] {POP}", [STACK]) == f"A. [Source 1] B.  {POP}"

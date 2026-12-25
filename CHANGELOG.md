@@ -9,8 +9,15 @@ All notable changes to this project are documented here. The format follows
 ### Changed
 - Source links are given more carefully. Sentences are compared clause by clause, so "a weak
   acid ionises completely" is no longer linked to a source that says it of a strong acid.
-- `stem-tutor eval` has 16 harder questions, physics notes and 64 more sentences for source
-  links. Its JSON report keeps the model's answers with their links.
+  One that adds little to the question is linked only if it matches the source completely.
+- Answers can be about half as long again (512 tokens, was 350), so fewer are cut off.
+- `stem-tutor eval` has 16 harder questions, physics notes and 223 more sentences for source
+  links, 159 of them from real answers. Its JSON report keeps the model's answers with their
+  links. A number on the way to a wrong result no longer counts as right.
+
+### Fixed
+- Answers no longer show a stray "[Source N]" or "(notes.md p0)" that small models copied
+  from the prompt.
 
 ## [0.9.1] — Physics, updates and a teacher's page
 

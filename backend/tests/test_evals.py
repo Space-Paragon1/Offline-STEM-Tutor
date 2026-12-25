@@ -19,6 +19,7 @@ from stem_tutor.evals.metrics import (
     percentile,
     recall_at_k,
     reciprocal_rank,
+    states_number,
 )
 from stem_tutor.evals.runner import SuiteReport
 from stem_tutor.llm.fake import FakeProvider
@@ -51,6 +52,22 @@ def test_percentile_is_a_measured_value() -> None:
     assert percentile([7.0], 95) == 7
     with pytest.raises(ValueError, match="no values"):
         percentile([], 50)
+
+
+@pytest.mark.parametrize(
+    ("text", "number", "stated"),
+    [
+        ("It runs 60 times.", 60, True),
+        ("20 steps. Each one halves what is left, from 1,000,000 to 500,000.", 20, True),
+        ("First, 2 + 1 = 3.\n\nSo f(6) returns 21. [Source 1]", 21, True),
+        ("It weighs 8 N on the Moon, where g is 1.6 N/kg.", 8, True),
+        ("The number of passes is 60, and the body runs 60 * 5 = 300 times.", 60, False),
+        ("Let us see.\nThere are 60 passes.\nThat makes 300 in all.", 60, False),
+        ("no number", 60, False),
+    ],
+)
+def test_only_the_final_number_counts(text: str, number: float, stated: bool) -> None:
+    assert states_number(text, number) is stated
 
 
 @pytest.mark.parametrize(
@@ -158,6 +175,16 @@ def test_scores_meet_the_minimums(settings: Settings) -> None:
             "It is four times as long, as kinetic energy depends on the speed squared.",
             "It doubles as well.",
         ),
+        (
+            "In 2Na",
+            "Na is oxidised: its oxidation state goes from 0 to +1.",
+            "Chlorine is oxidised, as it gains electrons.",
+        ),
+        (
+            "How many real solutions",
+            "It has no real solutions, because the discriminant is negative.",
+            "Two if the discriminant is positive, one if it is zero, none if it is negative.",
+        ),
     ],
 )
 def test_hard_questions_accept_right_answers_only(start: str, good: str, bad: str) -> None:
@@ -165,6 +192,13 @@ def test_hard_questions_accept_right_answers_only(start: str, good: str, bad: st
     assert case.level == "hard"
     assert runner.grade_answer(case, good) == (True, 1.0)
     assert not runner.grade_answer(case, bad)[0]
+
+
+def test_the_matrix_rule_must_name_both_matrices() -> None:
+    case = next(c for c in load_cases().answers if c.question.startswith("When can two matrices"))
+    good = "The first must have as many columns as the second has rows."
+    assert runner.grade_answer(case, good)[0]
+    assert not runner.grade_answer(case, "They need the same number of columns and rows.")[0]
 
 
 def test_hard_questions_with_a_number_do_not_give_it_away() -> None:

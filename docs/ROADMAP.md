@@ -163,7 +163,7 @@ auto-updating Tauri shell and bundled Python backend.*
 **Goal:** show the finished project to the world. Do this last, when everything else we
 want is built.
 
-- [ ] **Answer quality**: check the source links with a real model, using the nightly evaluation, and improve the matching
+- [x] **Answer quality**: check the source links with a real model, using the nightly evaluation, and improve the matching
 - [ ] **Signing certificates**: pay for an [Apple Developer](https://developer.apple.com/programs/) membership and a Windows code signing certificate, so nobody sees a warning when installing *(Alex; then follow [RELEASING.md](RELEASING.md#signing-the-installers))*
 - [ ] **README showcase**: screenshots and a short demo GIF
 - [ ] **Landing page**: turn the documentation home page into one with download links for each system
